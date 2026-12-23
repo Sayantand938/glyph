@@ -22,6 +22,7 @@ class AppCard extends StatefulWidget {
     super.key,
     required this.child,
     this.onTap,
+    this.onLongPress,
     this.color,
     this.borderColor,
     this.borderWidth = AppTokens.borderThin,
@@ -34,6 +35,7 @@ class AppCard extends StatefulWidget {
 
   final Widget child;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   /// Card fill; defaults to [ColorScheme.surfaceContainer].
   final Color? color;
@@ -80,6 +82,7 @@ class _AppCardState extends State<AppCard> {
       child: InkWell(
         borderRadius: radius,
         onTap: widget.onTap,
+        onLongPress: widget.onLongPress,
         mouseCursor: widget.mouseCursor,
         // No ripple, highlight or hover overlay — the strict
         // monochrome theme has no gray for them to tint with.

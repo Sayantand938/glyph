@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:glyph/app.dart';
+import 'package:glyph/shared/widgets/flag_badge.dart';
 import 'helpers/fake_glyph_backend.dart';
 
 /// Deck info stats groups: the expanded per-deck statistics served by
@@ -90,10 +91,25 @@ void main() {
     expect(statValue(tester, 'retention'), '50%'); // 2 passes of 4
     expect(statValue(tester, 'suspended'), '0');
     expect(statValue(tester, 'leeches'), '0');
-    // Flag chips: letter + count, with the hue swatch.
-    expect(find.text('R 1'), findsOneWidget);
-    expect(find.text('G 1'), findsOneWidget);
-    expect(find.text('Y 0'), findsOneWidget);
+    // Flag chips: color block + count (user-approved hue exception).
+    for (final entry in [
+      ('red', '1'),
+      ('green', '1'),
+      ('yellow', '0'),
+    ]) {
+      final chip = find.byKey(ValueKey('flag-chip-${entry.$1}'));
+      expect(chip, findsOneWidget, reason: entry.$1);
+      expect(
+        find.descendant(of: chip, matching: find.byType(FlagBadge)),
+        findsOneWidget,
+        reason: '${entry.$1} color block',
+      );
+      expect(
+        find.descendant(of: chip, matching: find.text(entry.$2)),
+        findsOneWidget,
+        reason: '${entry.$1} count',
+      );
+    }
 
     // Reviewed cards exist, so the FSRS averages are real numbers.
     expect(statValue(tester, 'avg_stability'), isNot('—'));
@@ -142,9 +158,21 @@ void main() {
     expect(statValue(tester, 'avg_recall'), '—');
     expect(statValue(tester, 'retention'), '—');
     expect(statValue(tester, 'reviews_30d'), '0');
-    expect(find.text('R 0'), findsOneWidget);
-    expect(find.text('G 0'), findsOneWidget);
-    expect(find.text('Y 0'), findsOneWidget);
+    // All three flag chips render with color blocks and zero counts.
+    for (final name in ['red', 'green', 'yellow']) {
+      final chip = find.byKey(ValueKey('flag-chip-$name'));
+      expect(chip, findsOneWidget, reason: name);
+      expect(
+        find.descendant(of: chip, matching: find.byType(FlagBadge)),
+        findsOneWidget,
+        reason: '$name color block',
+      );
+      expect(
+        find.descendant(of: chip, matching: find.text('0')),
+        findsOneWidget,
+        reason: '$name count',
+      );
+    }
   });
 
   testWidgets('stats grid does not overflow on a narrow surface', (

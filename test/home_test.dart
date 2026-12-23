@@ -102,7 +102,7 @@ void main() {
     expect(tester.getSize(find.byWidget(box)).width, lessThanOrEqualTo(840));
   });
 
-  testWidgets('compact (phone) layout: FAB add button, no inline button', (
+  testWidgets('compact (phone) layout: add button, no inline button', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(360, 740);
@@ -114,12 +114,11 @@ void main() {
 
     expect(find.text('Glyph'), findsOneWidget);
     expect(find.text('No decks yet'), findsOneWidget);
-    expect(find.byType(FloatingActionButton), findsOneWidget);
-    // The only FilledButton is the empty state's 'Create deck' action —
-    // the search row has no inline add button on compact layouts.
-    expect(find.byType(FilledButton), findsOneWidget);
+    expect(find.text('Add'), findsOneWidget);
+    // Two FilledButtons: the empty state's 'Create deck' action and
+    // the compact-layout 'Add' button (AppButton wraps FilledButton).
+    expect(find.byType(FilledButton), findsNWidgets(2));
     expect(find.text('Create deck'), findsOneWidget);
-    expect(find.text('Add'), findsNothing);
 
     final scaffold = tester.getSize(find.byType(Scaffold).first);
     expect(scaffold.width, 360);
@@ -176,7 +175,7 @@ void main() {
     expect(find.text('Add deck'), findsNothing);
   });
 
-  testWidgets('compact: FAB opens add-deck bottom sheet', (tester) async {
+  testWidgets('compact: add button opens add-deck bottom sheet', (tester) async {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
@@ -184,13 +183,19 @@ void main() {
     await tester.pumpWidget(GlyphApp(backend: FakeGlyphBackend()));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byType(FloatingActionButton));
+    await tester.tap(find.text('Add'));
     await tester.pumpAndSettle();
 
     expect(find.text('Add deck'), findsOneWidget);
     expect(find.text('Deck name'), findsOneWidget);
     expect(find.text('Cancel'), findsOneWidget);
-    expect(find.text('Add'), findsOneWidget);
+    // Scope to the bottom sheet — the compact 'Add' button behind it
+    // also has text 'Add'.
+    final sheet = find.byType(BottomSheet);
+    expect(
+      find.descendant(of: sheet, matching: find.text('Add')),
+      findsOneWidget,
+    );
 
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();

@@ -3,12 +3,17 @@ import 'dart:async';
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../shared/search/query_ast.dart';
+import '../../shared/search/query_evaluator.dart';
+import '../../shared/search/query_parser.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/error_state.dart';
 import '../../shared/widgets/flag_badge.dart';
 import '../../shared/widgets/grid_background.dart';
+import '../../ui/components/app_button.dart';
+import '../../ui/components/app_clear_button.dart';
 import '../../ui/components/app_icon_button.dart';
-import '../../ui/tokens.dart';
+import '../../ui/components/app_input.dart';
 import '../notes/note_editor_screen.dart';
 import 'widgets/note_card.dart';
 
@@ -23,13 +28,18 @@ import 'widgets/note_card.dart';
 /// whole note (question, options with the correct one marked,
 /// explanation, tags) on one card, so nothing needs a tap-through
 /// preview. Each card header carries a kebab menu with the note
-/// actions: edit, delete, suspend/unsuspend and flags. A Select mode
-/// enables bulk suspend/unsuspend across cards.
+/// actions: edit, delete, suspend/unsuspend and flags. Long-pressing a
+/// card enters select mode (with that card checked) for bulk
+/// suspend/unsuspend/flag/delete; the header's back button becomes a
+/// × that exits select mode.
 ///
-/// Search is served by [GlyphBackend.searchNotes]: every token of the
-/// query must match the note's fields or deck name. Keystrokes are
-/// debounced and stale in-flight responses are discarded. Tag and flag
-/// filters narrow the result set server-side.
+/// Search uses a DSL query language parsed by [parseQuery] and
+/// evaluated client-side by [evaluateQuery] against every note.
+/// Fields: `tag:`, `deck:`, `flag:`, `is:` (suspended/flagged/due/new/
+/// leeched), plus free-text and quoted phrases. Operators: implicit
+/// AND (space), `OR`, `NOT` / `-` prefix, parentheses. The numeric
+/// FSRS fields (`stability:`, `difficulty:`, `retrievability:`) parse
+/// but no-op until the contract serves memory-state data.
 class BrowseScreen extends StatefulWidget {
   const BrowseScreen({
     super.key,
@@ -50,12 +60,8 @@ class BrowseScreen extends StatefulWidget {
 class _BrowseScreenState extends State<BrowseScreen> {
   late final TextEditingController _search;
   List<BrowseNote> _results = [];
-  List<TagInfo> _tags = [];
   bool _loading = true;
   String? _error;
-
-  String? _tagFilter;
-  CardFlag? _flagFilter;
 
   bool _selectionMode = false;
   final Set<int> _selectedCardIds = {};
@@ -69,7 +75,6 @@ class _BrowseScreenState extends State<BrowseScreen> {
     _search = TextEditingController(text: widget.initialQuery);
     _search.addListener(_onQueryChanged);
     _load();
-    unawaited(_loadTags());
   }
 
   @override
@@ -81,33 +86,42 @@ class _BrowseScreenState extends State<BrowseScreen> {
   }
 
   void _onQueryChanged() {
+    // Rebuild so the clear button appears/disappears with text.
+    setState(() {});
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 300), _load);
-  }
-
-  Future<void> _loadTags() async {
-    try {
-      final list = await widget.backend.listTags();
-      if (!mounted) return;
-      setState(() => _tags = list.items);
-    } on ApiFailure {
-      // Tag filters degrade gracefully — search still works.
-    }
   }
 
   Future<void> _load() async {
     // Discard responses that arrive out of order — only the latest
     // query's result may reach the UI.
     final seq = ++_requestSeq;
+
+    // Parse the DSL query. Parse errors surface inline.
+    QueryNode? ast;
     try {
-      final list = await widget.backend.searchNotes(
-        _search.text,
-        tag: _tagFilter,
-        flag: _flagFilter,
-      );
+      ast = parseQuery(_search.text);
+    } on FormatException catch (e) {
       if (!mounted || seq != _requestSeq) return;
       setState(() {
-        _results = list.items;
+        _error = e.message;
+        _loading = false;
+      });
+      return;
+    }
+
+    try {
+      // Fetch all notes — DSL filtering happens client-side so the
+      // full query language (AND/OR/NOT, field filters) works without
+      // backend changes. FSRS fields (stability, difficulty, is:due)
+      // are parsed but no-op until the contract serves that data.
+      final list = await widget.backend.searchNotes('');
+      if (!mounted || seq != _requestSeq) return;
+      final filtered = list.items
+          .where((note) => evaluateQuery(ast, note))
+          .toList();
+      setState(() {
+        _results = filtered;
         _loading = false;
         _error = null;
         // Drop selected cards that left the result set.
@@ -141,6 +155,15 @@ class _BrowseScreenState extends State<BrowseScreen> {
     });
   }
 
+  /// Long-press entry into select mode: the pressed card starts out
+  /// checked, and the header switches to the bulk-actions chrome.
+  void _enterSelectMode(BrowseNote browseNote) {
+    setState(() {
+      _selectionMode = true;
+      _selectedCardIds.add(browseNote.cardId);
+    });
+  }
+
   /// Opens the editor in edit mode; a saved note reloads the list and
   /// confirms through a snackbar.
   Future<void> _openEdit(BrowseNote browseNote) async {
@@ -157,12 +180,10 @@ class _BrowseScreenState extends State<BrowseScreen> {
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('Note updated')));
       await _load();
-      await _loadTags();
     }
   }
 
-  /// Delete after explicit confirmation, then reload — tag counts
-  /// change too, so the tag list reloads as well.
+  /// Delete after explicit confirmation, then reload.
   Future<void> _deleteNote(BrowseNote browseNote) async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -173,13 +194,14 @@ class _BrowseScreenState extends State<BrowseScreen> {
           'history will be permanently deleted.',
         ),
         actions: [
-          TextButton(
+          AppButton(
+            label: 'Cancel',
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
           ),
-          FilledButton(
+          AppButton(
+            label: 'Delete',
+            primary: true,
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
           ),
         ],
       ),
@@ -197,7 +219,6 @@ class _BrowseScreenState extends State<BrowseScreen> {
     ScaffoldMessenger.of(context)
         .showSnackBar(const SnackBar(content: Text('Note deleted')));
     await _load();
-    await _loadTags();
   }
 
   Future<void> _onRowAction(String action, BrowseNote browseNote) async {
@@ -246,6 +267,122 @@ class _BrowseScreenState extends State<BrowseScreen> {
     await _load();
   }
 
+  /// Bulk-delete all selected notes after explicit confirmation.
+  Future<void> _bulkDelete() async {
+    final count = _selectedCardIds.length;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete selected?'),
+        content: Text(
+          '$count note${count == 1 ? '' : 's'} and their cards, review '
+          'history will be permanently deleted.',
+        ),
+        actions: [
+          AppButton(
+            label: 'Cancel',
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
+          AppButton(
+            label: 'Delete',
+            primary: true,
+            onPressed: () => Navigator.of(context).pop(true),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    final ids = [..._selectedCardIds];
+    for (final cardId in ids) {
+      final note = _results.firstWhere((b) => b.cardId == cardId);
+      try {
+        await widget.backend.deleteNote(note.note.id);
+      } on ApiFailure catch (f) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(f.message)));
+        return;
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _selectedCardIds.clear();
+      _selectionMode = false;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('$count note${count == 1 ? '' : 's'} deleted')),
+    );
+    await _load();
+  }
+
+  /// Bulk-set flag on all selected cards.
+  Future<void> _bulkSetFlag(CardFlag flag) async {
+    final ids = [..._selectedCardIds];
+    for (final id in ids) {
+      await widget.backend.setCardFlag(id, flag);
+    }
+    if (!mounted) return;
+    setState(() {
+      _selectedCardIds.clear();
+      _selectionMode = false;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '${ids.length} card${ids.length == 1 ? '' : 's'} flagged '
+          '${flagLabel(flag)}',
+        ),
+      ),
+    );
+    await _load();
+  }
+
+  /// Bulk actions popup — shown in the header when cards are selected.
+  /// Replaces the old persistent selection bar: suspend, unsuspend,
+  /// delete, and flag changes all live here.
+  Widget _bulkActionsMenu(ColorScheme scheme) {
+    final count = _selectedCardIds.length;
+    return PopupMenuButton<String>(
+      icon: const Icon(Icons.more_vert),
+      tooltip: '$count selected — bulk actions',
+      onSelected: (action) {
+        switch (action) {
+          case 'suspend':
+            _setSelectedSuspended(true);
+          case 'unsuspend':
+            _setSelectedSuspended(false);
+          case 'delete':
+            _bulkDelete();
+          default:
+            if (action.startsWith('flag_')) {
+              final name = action.substring('flag_'.length);
+              _bulkSetFlag(
+                CardFlag.values.asNameMap()[name] ?? CardFlag.none,
+              );
+            }
+        }
+      },
+      itemBuilder: (context) => [
+        const PopupMenuItem(value: 'suspend', child: Text('Suspend')),
+        const PopupMenuItem(value: 'unsuspend', child: Text('Unsuspend')),
+        const PopupMenuDivider(),
+        for (final flag in CardFlag.values)
+          PopupMenuItem(
+            value: 'flag_${flag.name}',
+            child: Row(
+              children: [
+                FlagBadge(flag: flag),
+                const SizedBox(width: 8),
+                Text('Flag: ${flagLabel(flag)}'),
+              ],
+            ),
+          ),
+        const PopupMenuDivider(),
+        const PopupMenuItem(value: 'delete', child: Text('Delete')),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -273,14 +410,26 @@ class _BrowseScreenState extends State<BrowseScreen> {
                           Row(
                             children: [
                               AppIconButton(
-                                icon: Icons.arrow_back,
-                                tooltip: 'Back',
-                                onTap: () => Navigator.of(context).pop(),
+                                icon: _selectionMode
+                                    ? Icons.close
+                                    : Icons.arrow_back,
+                                tooltip: _selectionMode
+                                    ? 'Exit select mode'
+                                    : 'Back',
+                                bordered: false,
+                                onTap: _selectionMode
+                                    ? () => setState(() {
+                                        _selectionMode = false;
+                                        _selectedCardIds.clear();
+                                      })
+                                    : () => Navigator.of(context).pop(),
                               ),
                               const SizedBox(width: 16),
                               Expanded(
                                 child: Text(
-                                  'Browse',
+                                  _selectionMode
+                                      ? '${_selectedCardIds.length} selected'
+                                      : 'Browse',
                                   overflow: TextOverflow.ellipsis,
                                   style:
                                       (isWide
@@ -292,12 +441,17 @@ class _BrowseScreenState extends State<BrowseScreen> {
                                           ),
                                 ),
                               ),
+                              if (_selectionMode &&
+                                  _selectedCardIds.isNotEmpty)
+                                _bulkActionsMenu(scheme),
                             ],
                           ),
                           SizedBox(height: isWide ? 28 : 20),
-                          _searchField(scheme),
-                          const SizedBox(height: 12),
-                          _filterBar(scheme, textTheme),
+                          Row(
+                            children: [
+                              Expanded(child: _searchField(scheme)),
+                            ],
+                          ),
                           SizedBox(height: isWide ? 16 : 12),
                           Expanded(child: _content(scheme, textTheme)),
                         ],
@@ -314,128 +468,26 @@ class _BrowseScreenState extends State<BrowseScreen> {
   }
 
   Widget _searchField(ColorScheme scheme) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
-        boxShadow: hardShadow(scheme),
-      ),
-      child: TextField(
-        controller: _search,
-        decoration: InputDecoration(
-          hintText: 'Search notes, decks, tags',
-          prefixIcon: const Icon(Icons.search),
-          suffixIcon: _search.text.isEmpty
-              ? null
-              : IconButton(
-                  onPressed: _search.clear,
-                  icon: const Icon(Icons.close),
-                  tooltip: 'Clear',
-                ),
-        ),
-        style: TextStyle(color: scheme.onSurface),
-      ),
-    );
-  }
-
-  /// Tag + flag filter dropdowns and the Select-mode toggle.
-  Widget _filterBar(ColorScheme scheme, TextTheme textTheme) {
-    return Row(
-      children: [
-        Expanded(child: _tagDropdown(scheme, textTheme)),
-        const SizedBox(width: 12),
-        Expanded(child: _flagDropdown(scheme, textTheme)),
-        const SizedBox(width: 12),
-        if (_selectionMode)
-          TextButton(
-            onPressed: () => setState(() {
-              _selectionMode = false;
-              _selectedCardIds.clear();
-            }),
-            style: TextButton.styleFrom(foregroundColor: scheme.onSurface),
-            child: const Text('Done'),
-          )
-        else
-          TextButton.icon(
-            onPressed: _results.isEmpty
-                ? null
-                : () => setState(() => _selectionMode = true),
-            icon: const Icon(Icons.check_box_outlined, size: 18),
-            label: const Text('Select'),
-            style: TextButton.styleFrom(foregroundColor: scheme.onSurface),
-          ),
-      ],
-    );
-  }
-
-  Widget _tagDropdown(ColorScheme scheme, TextTheme textTheme) {
-    return _dropdownFrame(
-      scheme,
-      child: DropdownButton<String?>(
-        value: _tagFilter,
-        isExpanded: true,
-        underline: const SizedBox.shrink(),
-        icon: const Icon(Icons.arrow_drop_down),
-        style: textTheme.bodyMedium?.copyWith(color: scheme.onSurface),
-        dropdownColor: scheme.surfaceContainer,
-        items: [
-          const DropdownMenuItem<String?>(value: null, child: Text('All tags')),
-          for (final tag in _tags)
-            DropdownMenuItem<String?>(
-              value: tag.name,
-              child: Text(
-                '${tag.name} (${tag.noteCount})',
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-        ],
-        onChanged: (value) {
-          setState(() => _tagFilter = value);
-          _load();
-        },
-      ),
-    );
-  }
-
-  Widget _flagDropdown(ColorScheme scheme, TextTheme textTheme) {
-    return _dropdownFrame(
-      scheme,
-      child: DropdownButton<CardFlag?>(
-        value: _flagFilter,
-        isExpanded: true,
-        underline: const SizedBox.shrink(),
-        icon: const Icon(Icons.arrow_drop_down),
-        style: textTheme.bodyMedium?.copyWith(color: scheme.onSurface),
-        dropdownColor: scheme.surfaceContainer,
-        items: [
-          const DropdownMenuItem<CardFlag?>(
-            value: null,
-            child: Text('All flags'),
-          ),
-          for (final flag in CardFlag.values)
-            DropdownMenuItem<CardFlag?>(
-              value: flag,
-              child: Text('Flag: ${flagLabel(flag)}'),
-            ),
-        ],
-        onChanged: (value) {
-          setState(() => _flagFilter = value);
-          _load();
-        },
-      ),
-    );
-  }
-
-  Widget _dropdownFrame(ColorScheme scheme, {required Widget child}) {
-    return Container(
-      height: 48,
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 12),
-      alignment: Alignment.centerLeft,
-      child: child,
+    return AppInput(
+      controller: _search,
+      hint: 'tag:spanish is:due OR deck:French -flag:red',
+      prefixIcon: Icon(Icons.search, size: 18, color: scheme.onSurface.withValues(alpha: 0.55)),
+      textInputAction: TextInputAction.search,
+      onSubmitted: (_) {
+        // Enter on PC / the keyboard's search key on mobile runs the
+        // search immediately and dismisses the keyboard.
+        _debounce?.cancel();
+        _load();
+        FocusManager.instance.primaryFocus?.unfocus();
+      },
+      suffixIcon: _search.text.isNotEmpty
+          ? AppClearButton(
+              onTap: () => _search.clear(),
+              tooltip: 'Clear search',
+              size: 24,
+              iconSize: 14,
+            )
+          : null,
     );
   }
 
@@ -452,53 +504,15 @@ class _BrowseScreenState extends State<BrowseScreen> {
     }
     if (_results.isEmpty) {
       final query = _search.text.trim();
-      final filtered =
-          query.isNotEmpty || _tagFilter != null || _flagFilter != null;
       return EmptyState(
         icon: Icons.search_off_outlined,
-        title: filtered ? 'No results' : 'No notes yet',
-        subtitle: filtered
-            ? 'No notes match the current search and filters.'
+        title: query.isNotEmpty ? 'No results' : 'No notes yet',
+        subtitle: query.isNotEmpty
+            ? 'No notes match the current query.'
             : 'Notes you add to any deck will show up here.',
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (_selectionMode) _selectionBar(scheme, textTheme),
-        Expanded(child: _resultList(scheme)),
-      ],
-    );
-  }
-
-  /// Bulk-action bar shown in Select mode.
-  Widget _selectionBar(ColorScheme scheme, TextTheme textTheme) {
-    final count = _selectedCardIds.length;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        children: [
-          Text(
-            '$count selected',
-            style: textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              color: scheme.onSurface,
-            ),
-          ),
-          const Spacer(),
-          TextButton(
-            onPressed: count == 0 ? null : () => _setSelectedSuspended(true),
-            style: TextButton.styleFrom(foregroundColor: scheme.onSurface),
-            child: const Text('Suspend'),
-          ),
-          TextButton(
-            onPressed: count == 0 ? null : () => _setSelectedSuspended(false),
-            style: TextButton.styleFrom(foregroundColor: scheme.onSurface),
-            child: const Text('Unsuspend'),
-          ),
-        ],
-      ),
-    );
+    return _resultList(scheme);
   }
 
   /// The full note cards, one per result. In Select mode the whole
@@ -518,6 +532,9 @@ class _BrowseScreenState extends State<BrowseScreen> {
           browseNote: browseNote,
           selected: selected,
           onTap: _selectionMode ? () => _toggleSelect(browseNote) : null,
+          onLongPress: _selectionMode
+              ? null
+              : () => _enterSelectMode(browseNote),
           trailing: _selectionMode
               ? Icon(
                   selected ? Icons.check_box : Icons.check_box_outline_blank,

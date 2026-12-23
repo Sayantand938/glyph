@@ -66,6 +66,19 @@ ThemeData buildGlyphTheme(Brightness brightness) {
     colorScheme: scheme,
     fontFamily: 'JetBrains Mono',
     scaffoldBackgroundColor: scheme.surface,
+    // Tooltips wait 2s of hover before appearing (the default is
+    // instant, which made them feel stuck to the trigger) and sit
+    // further from it (default vertical offset is 24).
+    tooltipTheme: const TooltipThemeData(
+      waitDuration: Duration(seconds: 2),
+      verticalOffset: 40,
+    ),
+    // Root-level splash killer: every InkWell/InkResponse that doesn't
+    // explicitly set a splashFactory inherits this — including
+    // PopupMenuItem internals, which render in a separate popup route
+    // and can't be reached by per-widget Theme wrapping. The strict
+    // monochrome theme has no gray for a ripple to tint with.
+    splashFactory: NoSplash.splashFactory,
     appBarTheme: AppBarTheme(
       backgroundColor: scheme.surface,
       foregroundColor: scheme.onSurface,

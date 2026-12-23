@@ -15,7 +15,8 @@ import '../../../ui/tokens.dart';
 /// shadow, no ink splash); this widget owns only the note layout.
 /// [trailing] sits in the header — browse passes the kebab action menu,
 /// or a checkbox in select mode. [onTap] makes the whole card tappable
-/// (the select-mode toggle) and [selected] draws the heavy border.
+/// (the select-mode toggle), [onLongPress] enters select mode from a
+/// card, and [selected] draws the heavy border.
 class NoteCard extends StatelessWidget {
   const NoteCard({
     super.key,
@@ -23,12 +24,14 @@ class NoteCard extends StatelessWidget {
     this.selected = false,
     this.trailing,
     this.onTap,
+    this.onLongPress,
   });
 
   final BrowseNote browseNote;
   final bool selected;
   final Widget? trailing;
   final VoidCallback? onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
@@ -39,6 +42,7 @@ class NoteCard extends StatelessWidget {
 
     return AppCard(
       onTap: onTap,
+      onLongPress: onLongPress,
       borderColor: selected ? scheme.onSurface : scheme.outlineVariant,
       borderWidth: selected ? AppTokens.borderHeavy : AppTokens.borderThin,
       child: Padding(
@@ -80,6 +84,7 @@ class NoteCard extends StatelessWidget {
             const SizedBox(height: 8),
             RichContent(
               text: note.question,
+              selectable: false,
               textStyle: textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w700,
                 color: scheme.onSurface,
@@ -102,6 +107,7 @@ class NoteCard extends StatelessWidget {
               const SizedBox(height: 6),
               RichContent(
                 text: note.explanation,
+                selectable: false,
                 textStyle: textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurface,
                 ),
@@ -149,7 +155,7 @@ class NoteCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
         border: Border.all(
           color: correct ? scheme.primary : scheme.outlineVariant,
         ),
@@ -175,6 +181,7 @@ class NoteCard extends StatelessWidget {
           Expanded(
             child: RichContent(
               text: text,
+              selectable: false,
               textStyle: textTheme.bodyMedium?.copyWith(
                 color: foreground,
                 fontWeight: correct ? FontWeight.w700 : FontWeight.w400,

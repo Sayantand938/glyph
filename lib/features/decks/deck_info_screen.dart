@@ -2,35 +2,26 @@ import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/widgets/error_state.dart';
+import '../../shared/widgets/flag_badge.dart';
 import '../../shared/widgets/grid_background.dart';
 import '../../ui/components/app_button.dart';
 import '../../ui/components/app_icon_button.dart';
+import '../../ui/components/app_text_input_dialog.dart';
 import '../../ui/tokens.dart';
 import '../browse/browse_screen.dart';
 import '../notes/note_editor_screen.dart';
 import '../study/study_screen.dart';
 
-// Danger and flag hues from the deck info comp. These deliberately
-// break the app's strict monochrome rule at the user's request: the
-// delete action reads as danger, and flag chips carry a hue swatch
-// next to their letter.
-const _danger = Color(0xFFF87171);
-const _dangerBg = Color(0x14F87171); // 8% alpha
-const _flagHues = <CardFlag, Color>{
-  CardFlag.red: Color(0xFFEF4444),
-  CardFlag.yellow: Color(0xFFEAB308),
-  CardFlag.green: Color(0xFF22C55E),
-};
-
 /// Deck info screen — opened by tapping a deck on home.
 ///
-/// Follows the deck comp: a topbar (back, title, more menu), an
-/// actions column (Study now, Add note / Browse cards, Rename /
-/// Delete), and grouped stat cards served by
-/// [GlyphBackend.getDeckStats]. The deck's notes are NOT listed here
-/// — "Browse cards" pushes the browse screen preset to this deck.
-/// Every data action goes through the [GlyphBackend] contract;
-/// loading, empty and error states are explicit.
+/// Follows the deck comp: a topbar (back, title), the CARD STATES
+/// group, an actions block under its own ACTIONS label (Study now,
+/// Add note / Browse cards, Rename / Delete), then the remaining
+/// grouped stat cards served by [GlyphBackend.getDeckStats]. The
+/// deck's notes are NOT listed here — "Browse cards" pushes the
+/// browse screen preset to this deck. Every data action goes through
+/// the [GlyphBackend] contract; loading, empty and error states are
+/// explicit.
 class DeckInfoScreen extends StatefulWidget {
   const DeckInfoScreen({super.key, required this.backend, required this.deck});
 
@@ -107,14 +98,18 @@ class _DeckInfoScreenState extends State<DeckInfoScreen> {
     }
   }
 
-  /// Pushes the browse screen preset to this deck's name, so the list
-  /// opens scoped to this deck's notes. Reload on return — notes may
+  /// Pushes the browse screen preset to this deck's notes, so the list
+  /// opens scoped to this deck. Reload on return — notes may
   /// have been edited, flagged, or suspended from browse.
   Future<void> _openBrowse() async {
+    // DSL filter: deck names with spaces need quotes.
+    final query = _deckName.contains(' ')
+        ? 'deck:"$_deckName"'
+        : 'deck:$_deckName';
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) =>
-            BrowseScreen(backend: widget.backend, initialQuery: _deckName),
+            BrowseScreen(backend: widget.backend, initialQuery: query),
       ),
     );
     await _load();
@@ -137,7 +132,12 @@ class _DeckInfoScreenState extends State<DeckInfoScreen> {
   Future<void> _renameDeck() async {
     final name = await showDialog<String>(
       context: context,
-      builder: (context) => _RenameDeckDialog(initialName: _deckName),
+      builder: (context) => AppTextInputDialog(
+        title: 'Rename deck',
+        hint: 'Deck name',
+        initialText: _deckName,
+        confirmLabel: 'Rename',
+      ),
     );
     if (name == null || name.trim() == _deckName) return;
     try {
@@ -163,13 +163,14 @@ class _DeckInfoScreenState extends State<DeckInfoScreen> {
           'will be permanently deleted.',
         ),
         actions: [
-          TextButton(
+          AppButton(
+            label: 'Cancel',
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
           ),
-          FilledButton(
+          AppButton(
+            label: 'Delete',
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Delete'),
+            primary: true,
           ),
         ],
       ),
@@ -238,8 +239,8 @@ class _DeckInfoScreenState extends State<DeckInfoScreen> {
     );
   }
 
-  /// Topbar per the comp: square back button, deck title, square
-  /// more menu (rename / delete live here and in the actions column).
+  /// Topbar per the comp: bare back button and the deck title.
+  /// Rename / delete live in the actions column below — no kebab here.
   Widget _topbar(
     ColorScheme scheme,
     TextTheme textTheme, {
@@ -250,6 +251,7 @@ class _DeckInfoScreenState extends State<DeckInfoScreen> {
         AppIconButton(
           icon: Icons.arrow_back,
           tooltip: 'Back',
+          bordered: false,
           onTap: () => Navigator.of(context).pop(),
         ),
         const SizedBox(width: 16),
@@ -263,37 +265,6 @@ class _DeckInfoScreenState extends State<DeckInfoScreen> {
                   letterSpacing: 0.02 * 28,
                   color: scheme.onSurface,
                 ),
-          ),
-        ),
-        const SizedBox(width: 16),
-        Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: Colors.transparent,
-            borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: scheme.onSurface.withValues(alpha: 0.15)),
-          ),
-          child: PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert, size: 18),
-            tooltip: 'Deck settings',
-            style: IconButton.styleFrom(
-              minimumSize: const Size(40, 40),
-              fixedSize: const Size(40, 40),
-              padding: EdgeInsets.zero,
-            ),
-            onSelected: (action) {
-              switch (action) {
-                case 'rename':
-                  _renameDeck();
-                case 'delete':
-                  _deleteDeck();
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(value: 'rename', child: Text('Rename deck')),
-              const PopupMenuItem(value: 'delete', child: Text('Delete deck')),
-            ],
           ),
         ),
       ],
@@ -325,93 +296,108 @@ class _DeckInfoScreenState extends State<DeckInfoScreen> {
     // shadows paint into instead of clipping at the edge. Extra
     // top/bottom room covers the scroll extremes.
     final h = windowWidth >= 600 ? 32.0 : 20.0;
+    final groups = stats == null
+        ? <Widget>[]
+        : _statGroups(scheme, textTheme, stats, windowWidth);
     return SingleChildScrollView(
       child: Padding(
         padding: EdgeInsets.fromLTRB(h, 2, h, 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _actions(scheme),
-            if (stats != null) ...[
-              const SizedBox(height: 8),
-              _statsGroups(scheme, textTheme, stats, windowWidth),
-            ],
+            // Card states lead the page; the actions block follows
+            // under its own ACTIONS label; the remaining stat groups
+            // come after it.
+            if (groups.isNotEmpty) groups.first,
+            _actions(scheme, textTheme),
+            ...groups.skip(1),
           ],
         ),
       ),
     );
   }
 
-  /// The actions column per the comp: full-width Study now, then two
-  /// two-column rows (Add note / Browse cards, Rename / Delete).
-  Widget _actions(ColorScheme scheme) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _StudyButton(onPressed: _openStudy),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: AppButton(
-                label: 'Add note',
-                icon: Icons.add,
-                onPressed: _openAddNote,
-                borderWidth: 2,
+  /// The actions block per the comp, under its own ACTIONS label:
+  /// full-width Study now, then two two-column rows (Add note /
+  /// Browse cards, Rename / Delete). Sits between the CARD STATES
+  /// group and the remaining stat groups.
+  Widget _actions(ColorScheme scheme, TextTheme textTheme) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _groupLabel(scheme, textTheme, 'ACTIONS'),
+          AppButton(
+            label: 'Study now',
+            onPressed: _openStudy,
+            primary: true,
+            height: 54,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: 'Add note',
+                  icon: Icons.add,
+                  onPressed: _openAddNote,
+                  borderWidth: 2,
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: AppButton(
-                label: 'Browse cards',
-                icon: Icons.format_list_bulleted,
-                onPressed: _openBrowse,
-                borderWidth: 2,
+              const SizedBox(width: 12),
+              Expanded(
+                child: AppButton(
+                  label: 'Browse cards',
+                  icon: Icons.format_list_bulleted,
+                  onPressed: _openBrowse,
+                  borderWidth: 2,
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: AppButton(
-                label: 'Rename deck',
-                icon: Icons.edit_outlined,
-                onPressed: _renameDeck,
-                height: 42,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                background: scheme.surfaceContainer,
-                borderWidth: 2,
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              Expanded(
+                child: AppButton(
+                  label: 'Rename deck',
+                  icon: Icons.edit_outlined,
+                  onPressed: _renameDeck,
+                  height: 42,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  background: scheme.surfaceContainer,
+                  borderWidth: 2,
+                ),
               ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: AppButton(
-                label: 'Delete deck',
-                icon: Icons.delete_outline,
-                onPressed: _deleteDeck,
-                height: 42,
-                fontSize: 13,
-                fontWeight: FontWeight.w500,
-                background: _dangerBg,
-                foreground: _danger,
-                borderWidth: 2,
+              const SizedBox(width: 12),
+              Expanded(
+                child: AppButton(
+                  label: 'Delete deck',
+                  icon: Icons.delete_outline,
+                  onPressed: _deleteDeck,
+                  height: 42,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  foreground: scheme.error,
+                  borderWidth: 2,
+                ),
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
-      ],
+            ],
+          ),
+        ],
+      ),
     );
   }
 
   /// The grouped stats dashboard per the comp: five labeled groups of
-  /// stat cards, served by [GlyphBackend.getDeckStats]. Cards in a row
-  /// stretch to the tallest, so heights stay even without fixed
-  /// extents (the flags card wraps its chips on narrow widths).
-  Widget _statsGroups(
+  /// stat cards, served by [GlyphBackend.getDeckStats], returned as a
+  /// list so the body can interleave the actions block after the first
+  /// group (CARD STATES). Cards in a row stretch to the tallest, so
+  /// heights stay even without fixed extents (the flags card wraps its
+  /// chips on narrow widths).
+  List<Widget> _statGroups(
     ColorScheme scheme,
     TextTheme textTheme,
     DeckStatsDetail stats,
@@ -440,74 +426,88 @@ class _DeckInfoScreenState extends State<DeckInfoScreen> {
       value: value,
     );
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _statGroup(
-          scheme,
-          textTheme,
-          label: 'CARD STATES',
-          cols: cols(4),
-          cards: [
-            card('new', 'New', '${stats.newCount}'),
-            card('learning', 'Learning', '${stats.learningCount}'),
-            card('review', 'Review', '${stats.reviewCount}'),
-            card('relearning', 'Relearning', '${stats.relearningCount}'),
-          ],
+    return [
+      _statGroup(
+        scheme,
+        textTheme,
+        label: 'CARD STATES',
+        cols: cols(4),
+        cards: [
+          card('new', 'New', '${stats.newCount}'),
+          card('learning', 'Learning', '${stats.learningCount}'),
+          card('review', 'Review', '${stats.reviewCount}'),
+          card('relearning', 'Relearning', '${stats.relearningCount}'),
+        ],
+      ),
+      _statGroup(
+        scheme,
+        textTheme,
+        label: 'QUEUE & SCHEDULE',
+        cols: cols(3),
+        cards: [
+          card('due_today', 'Due today', '${stats.dueTodayCount}'),
+          card('next_due', 'Next due', nextDueText),
+          card(
+            'totals',
+            'Total notes / cards',
+            '${stats.totalNotes} / ${stats.totalCards}',
+          ),
+        ],
+      ),
+      _statGroup(
+        scheme,
+        textTheme,
+        label: 'MEMORY & FSRS',
+        cols: cols(3),
+        cards: [
+          card(
+            'avg_stability',
+            'Avg stability',
+            num(stats.avgStability, suffix: 'd'),
+          ),
+          card('avg_difficulty', 'Avg difficulty', num(stats.avgDifficulty)),
+          card('avg_recall', 'Avg recall', pct(stats.avgRetrievability)),
+        ],
+      ),
+      _statGroup(
+        scheme,
+        textTheme,
+        label: 'ACTIVITY & RETENTION',
+        cols: cols(3),
+        cards: [
+          card('reviews_7d', 'Reviews (7d)', '${stats.reviewsLast7Days}'),
+          card('reviews_30d', 'Reviews (30d)', '${stats.reviewsLast30Days}'),
+          card('retention', 'Retention', pct(stats.retentionRate)),
+        ],
+      ),
+      _statGroup(
+        scheme,
+        textTheme,
+        label: 'EXCEPTIONS & FLAGS',
+        cols: cols(3),
+        cards: [
+          card('suspended', 'Suspended', '${stats.suspendedCount}'),
+          card('leeches', 'Leeches', '${stats.leechCount}'),
+          _FlagsCard(scheme, textTheme, stats.flagCounts),
+        ],
+      ),
+    ];
+  }
+
+  /// The uppercase caption over a labeled group — shared by the stat
+  /// groups and the actions block so every section reads the same.
+  Widget _groupLabel(ColorScheme scheme, TextTheme textTheme, String label) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 2, bottom: 10),
+      child: Text(
+        label,
+        style: textTheme.labelSmall?.copyWith(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          letterSpacing: 1.32,
+          color: scheme.onSurface,
         ),
-        _statGroup(
-          scheme,
-          textTheme,
-          label: 'QUEUE & SCHEDULE',
-          cols: cols(3),
-          cards: [
-            card('due_today', 'Due today', '${stats.dueTodayCount}'),
-            card('next_due', 'Next due', nextDueText),
-            card(
-              'totals',
-              'Total notes / cards',
-              '${stats.totalNotes} / ${stats.totalCards}',
-            ),
-          ],
-        ),
-        _statGroup(
-          scheme,
-          textTheme,
-          label: 'MEMORY & FSRS',
-          cols: cols(3),
-          cards: [
-            card(
-              'avg_stability',
-              'Avg stability',
-              num(stats.avgStability, suffix: 'd'),
-            ),
-            card('avg_difficulty', 'Avg difficulty', num(stats.avgDifficulty)),
-            card('avg_recall', 'Avg recall', pct(stats.avgRetrievability)),
-          ],
-        ),
-        _statGroup(
-          scheme,
-          textTheme,
-          label: 'ACTIVITY & RETENTION',
-          cols: cols(3),
-          cards: [
-            card('reviews_7d', 'Reviews (7d)', '${stats.reviewsLast7Days}'),
-            card('reviews_30d', 'Reviews (30d)', '${stats.reviewsLast30Days}'),
-            card('retention', 'Retention', pct(stats.retentionRate)),
-          ],
-        ),
-        _statGroup(
-          scheme,
-          textTheme,
-          label: 'EXCEPTIONS & FLAGS',
-          cols: cols(3),
-          cards: [
-            card('suspended', 'Suspended', '${stats.suspendedCount}'),
-            card('leeches', 'Leeches', '${stats.leechCount}'),
-            _FlagsCard(scheme, textTheme, stats.flagCounts),
-          ],
-        ),
-      ],
+      ),
     );
   }
 
@@ -548,18 +548,7 @@ class _DeckInfoScreenState extends State<DeckInfoScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 2, bottom: 10),
-            child: Text(
-              label,
-              style: textTheme.labelSmall?.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                letterSpacing: 1.32,
-                color: scheme.onSurface.withValues(alpha: 0.6),
-              ),
-            ),
-          ),
+          _groupLabel(scheme, textTheme, label),
           ...rows,
         ],
       ),
@@ -592,7 +581,7 @@ class _StatCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: scheme.surface,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
         border: Border.all(color: scheme.onSurface),
         boxShadow: hardShadow(scheme),
       ),
@@ -606,7 +595,7 @@ class _StatCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: textTheme.labelSmall?.copyWith(
               fontSize: 12,
-              color: scheme.onSurface.withValues(alpha: 0.6),
+              color: scheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
@@ -626,9 +615,9 @@ class _StatCard extends StatelessWidget {
   }
 }
 
-/// The Flags stat card: a chip per flag — hue swatch plus letter and
-/// count — in a grid that exactly fills the card width (no dead space
-/// on the right of a row), collapsing to fewer columns on narrow cards.
+/// The Flags stat card: a chip per flag — color block plus count —
+/// in a grid that exactly fills the card width (no dead space on the
+/// right of a row), collapsing to fewer columns on narrow cards.
 class _FlagsCard extends StatelessWidget {
   const _FlagsCard(this.scheme, this.textTheme, this.counts);
 
@@ -641,7 +630,7 @@ class _FlagsCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: scheme.surface,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
         border: Border.all(color: scheme.onSurface),
         boxShadow: hardShadow(scheme),
       ),
@@ -655,7 +644,7 @@ class _FlagsCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: textTheme.labelSmall?.copyWith(
               fontSize: 12,
-              color: scheme.onSurface.withValues(alpha: 0.6),
+              color: scheme.onSurface,
             ),
           ),
           const SizedBox(height: 8),
@@ -719,8 +708,10 @@ class _FlagGrid extends StatelessWidget {
   }
 }
 
-/// One flag chip: 8px hue swatch, then the letter and count, centered
-/// in the cell so stretched chips read as deliberate segments.
+/// One flag chip: the flag's color block (the user-approved
+/// monochrome exception, shared with browse via FlagBadge) plus its
+/// count, centered in the cell so stretched chips read as deliberate
+/// segments.
 class _FlagChip extends StatelessWidget {
   const _FlagChip({
     required this.scheme,
@@ -736,30 +727,22 @@ class _FlagChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final letter = flag.name[0].toUpperCase();
     return Container(
+      key: ValueKey('flag-chip-${flag.name}'),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
         border: Border.all(color: scheme.onSurface.withValues(alpha: 0.35)),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Container(
-            width: 8,
-            height: 8,
-            decoration: BoxDecoration(
-              color: _flagHues[flag],
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-          const SizedBox(width: 6),
-          Flexible(
-            child: Text(
-              '$letter $count',
+      child: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FlagBadge(flag: flag),
+            const SizedBox(width: 6),
+            Text(
+              '$count',
               overflow: TextOverflow.ellipsis,
               style: textTheme.labelSmall?.copyWith(
                 fontSize: 12,
@@ -767,150 +750,7 @@ class _FlagChip extends StatelessWidget {
                 color: scheme.onSurface,
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Rename dialog — owns its controller so it is disposed with the
-/// route, never while the route is still animating out.
-class _RenameDeckDialog extends StatefulWidget {
-  const _RenameDeckDialog({required this.initialName});
-
-  final String initialName;
-
-  @override
-  State<_RenameDeckDialog> createState() => _RenameDeckDialogState();
-}
-
-class _RenameDeckDialogState extends State<_RenameDeckDialog> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.initialName,
-  );
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Text('Rename deck'),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        decoration: const InputDecoration(labelText: 'Deck name'),
-        onSubmitted: (value) => Navigator.of(context).pop(value),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('Rename'),
-        ),
-      ],
-    );
-  }
-}
-
-/// The primary Study now action in the home add-button's style: solid
-/// ink fill with a gray-tone shadow — a solid translucent-ink box
-/// (ink at 50% alpha, a medium gray on both themes) offset 5px behind
-/// the button. The shadow is static; the button lifts 1px up-left on
-/// hover and presses 4px down-right into the shadow when tapped.
-///
-/// The tap itself stays on the FilledButton (semantics and tests
-/// target it); press and hover are observed through a raw [Listener]
-/// and [MouseRegion], which never compete with the button's own
-/// gestures in the arena.
-class _StudyButton extends StatefulWidget {
-  const _StudyButton({required this.onPressed});
-
-  final VoidCallback onPressed;
-
-  @override
-  State<_StudyButton> createState() => _StudyButtonState();
-}
-
-class _StudyButtonState extends State<_StudyButton> {
-  static const _height = 54.0;
-  static const _shadowOffset = 5.0;
-  static const _radius = 6.0;
-
-  bool _hover = false;
-  bool _press = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final ink = scheme.onSurface;
-    final offset = _press ? 4.0 : (_hover ? -1.0 : 0.0);
-
-    return Listener(
-      onPointerDown: (_) => setState(() => _press = true),
-      onPointerUp: (_) => setState(() => _press = false),
-      onPointerCancel: (_) => setState(() => _press = false),
-      child: MouseRegion(
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        cursor: SystemMouseCursors.click,
-        child: SizedBox(
-          width: double.infinity,
-          height: _height,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              // Gray-tone shadow — a solid translucent-ink box, not
-              // an outline. Static; the button moves over it.
-              Positioned(
-                left: _shadowOffset,
-                top: _shadowOffset,
-                right: -_shadowOffset,
-                bottom: -_shadowOffset,
-                child: IgnorePointer(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: ink.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(_radius),
-                    ),
-                  ),
-                ),
-              ),
-              Transform.translate(
-                offset: Offset(offset, offset),
-                child: SizedBox(
-                  width: double.infinity,
-                  height: _height,
-                  child: FilledButton(
-                    onPressed: widget.onPressed,
-                    style: FilledButton.styleFrom(
-                      backgroundColor: scheme.primary,
-                      foregroundColor: scheme.onPrimary,
-                      enabledMouseCursor: SystemMouseCursors.click,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(_radius),
-                        side: BorderSide(color: ink, width: 2),
-                      ),
-                    ),
-                    child: const Text(
-                      'Study now',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+          ],
         ),
       ),
     );

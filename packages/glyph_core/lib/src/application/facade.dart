@@ -93,6 +93,18 @@ abstract interface class GlyphBackend {
   /// Deletes every tag no note references. Returns the number deleted.
   Future<int> deleteUnusedTags();
 
+  /// Creates a standalone tag with [name], normalized like any tag
+  /// input (trimmed; at most NoteRules.tagNameMaxLength characters).
+  /// Returns the new tag with noteCount 0.
+  /// Throws [ApiFailure] (400) on invalid input, (409) when the name
+  /// is taken by another tag (case-insensitive).
+  Future<TagInfo> createTag(String name);
+
+  /// Deletes a tag and removes it from every note carrying it — the
+  /// note_tags links go too; the notes themselves are untouched.
+  /// Throws [ApiFailure] (404) for an unknown tag.
+  Future<void> deleteTag(int tagId);
+
   /// Suspends or unsuspends a card. Suspended cards are excluded from
   /// due calculations and the study queue.
   ///

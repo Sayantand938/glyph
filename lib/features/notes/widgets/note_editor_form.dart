@@ -395,7 +395,7 @@ class _NoteEditorFormState extends State<NoteEditorForm> {
                 color: scheme.surface,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
                   side: BorderSide(color: ink),
                 ),
                 child: ConstrainedBox(
@@ -409,6 +409,8 @@ class _NoteEditorFormState extends State<NoteEditorForm> {
                       return InkWell(
                         onTap: () => onSelected(option),
                         mouseCursor: SystemMouseCursors.click,
+                        splashColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
                         hoverColor: ink.withValues(alpha: 0.12),
                         child: Padding(
                           padding: const EdgeInsets.symmetric(
@@ -557,7 +559,7 @@ class _NoteEditorFormState extends State<NoteEditorForm> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: scheme.surface,
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(AppTokens.radiusMd),
                   border: Border(
                     top: BorderSide(color: ink),
                     right: BorderSide(color: ink),
@@ -642,7 +644,8 @@ class _SectionHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 11,
-                  color: ink.withValues(alpha: 0.35),
+                  fontWeight: FontWeight.w500,
+                  color: ink.withValues(alpha: 0.6),
                 ),
               ),
             ),
@@ -668,7 +671,7 @@ class _TagChip extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: scheme.surfaceContainer,
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
         border: Border.all(color: ink.withValues(alpha: 0.35)),
       ),
       child: Text('#$label', style: TextStyle(fontSize: 12, color: ink)),
@@ -688,7 +691,7 @@ class _Kbd extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(3),
+        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
         border: Border.all(color: ink.withValues(alpha: 0.35)),
       ),
       child: Text(
@@ -722,7 +725,7 @@ class _PreviewOption extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         color: isCorrect ? ink : canvas,
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
         border: Border.all(color: ink, width: isCorrect ? 2 : 1),
         // An ink-filled (correct) card can't cast an ink shadow — it
         // would merge into the fill — so it casts a gray-tone shadow.

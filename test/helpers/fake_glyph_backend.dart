@@ -282,6 +282,7 @@ class FakeGlyphBackend implements GlyphBackend {
       if (!noteMatchesQuery(n, deckName, query)) continue;
       final cardFlag = cardFlags[n.id] ?? CardFlag.none;
       if (flag != null && cardFlag != flag) continue;
+      final card = cardStates[n.id] ?? _newCard(n);
       items.add(
         BrowseNote(
           note: n,
@@ -289,6 +290,9 @@ class FakeGlyphBackend implements GlyphBackend {
           cardId: n.id, // 1:1 rule: card id == note id
           suspended: suspendedCards[n.id] ?? false,
           flag: cardFlag,
+          reps: card.reps,
+          lapses: card.lapses,
+          due: card.due,
         ),
       );
     }
@@ -373,6 +377,43 @@ class FakeGlyphBackend implements GlyphBackend {
     final before = tags.length;
     tags.removeWhere((t) => !used.contains(t.id));
     return before - tags.length;
+  }
+
+  @override
+  Future<TagInfo> createTag(String rawName) async {
+    final failure = failureToThrow;
+    if (failure != null) throw failure;
+    final name = rawName.trim();
+    if (name.isEmpty) {
+      throw const ApiFailure(400, 'Tag name is required', field: 'name');
+    }
+    if (name.length > NoteRules.tagNameMaxLength) {
+      throw ApiFailure(
+        400,
+        'Tag names must be at most ${NoteRules.tagNameMaxLength} characters',
+        field: 'name',
+      );
+    }
+    if (tags.any((t) => t.name.toLowerCase() == name.toLowerCase())) {
+      throw ApiFailure(409, 'A tag named "$name" already exists',
+          field: 'name');
+    }
+    final tag = (id: _nextTagId++, name: name);
+    tags.add(tag);
+    return TagInfo(id: tag.id, name: name, noteCount: 0);
+  }
+
+  @override
+  Future<void> deleteTag(int tagId) async {
+    final failure = failureToThrow;
+    if (failure != null) throw failure;
+    if (tags.every((t) => t.id != tagId)) {
+      throw ApiFailure(404, 'Tag $tagId not found', field: 'tagId');
+    }
+    tags.removeWhere((t) => t.id == tagId);
+    noteTags.removeWhere((j) => j.tagId == tagId);
+    // Keep denormalized note tag strings in sync.
+    _syncAllNoteTagStrings();
   }
 
   @override

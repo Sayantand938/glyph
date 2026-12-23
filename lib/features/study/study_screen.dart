@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/error_state.dart';
 import '../../shared/widgets/grid_background.dart';
+import '../../ui/components/app_icon_button.dart';
 import 'widgets/grade_buttons.dart';
 import 'widgets/study_prompt.dart';
 
@@ -179,11 +180,17 @@ class _StudyScreenState extends State<StudyScreen> {
   Widget _header(ColorScheme scheme, TextTheme textTheme, bool isWide) {
     return Row(
       children: [
-        IconButton(
-          onPressed: _grading ? null : () => Navigator.of(context).pop(),
-          icon: const Icon(Icons.arrow_back),
-          tooltip: 'Back',
-          color: scheme.onSurface,
+        IgnorePointer(
+          ignoring: _grading,
+          child: Opacity(
+            opacity: _grading ? 0.5 : 1,
+            child: AppIconButton(
+              icon: Icons.arrow_back,
+              tooltip: 'Back',
+              bordered: false,
+              onTap: () => Navigator.of(context).pop(),
+            ),
+          ),
         ),
         const SizedBox(width: 8),
         Expanded(
@@ -208,11 +215,16 @@ class _StudyScreenState extends State<StudyScreen> {
               color: scheme.onSurface,
             ),
           ),
-          IconButton(
-            onPressed: _grading ? null : _suspendCurrent,
-            icon: const Icon(Icons.pause_circle_outline),
-            tooltip: 'Suspend card',
-            color: scheme.onSurface,
+          IgnorePointer(
+            ignoring: _grading,
+            child: Opacity(
+              opacity: _grading ? 0.5 : 1,
+              child: AppIconButton(
+                icon: Icons.pause_circle_outline,
+                tooltip: 'Suspend card',
+                onTap: _suspendCurrent,
+              ),
+            ),
           ),
         ],
       ],

@@ -4,10 +4,15 @@ import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/widgets/grid_background.dart';
+import '../../ui/components/app_button.dart';
+import '../../ui/components/app_card.dart';
+import '../../ui/components/app_icon_button.dart';
+import '../../ui/components/app_segmented_button.dart';
 import '../../ui/tokens.dart';
+import '../tags/tag_management_page.dart';
 
-/// Settings screen — hosts the light/dark theme switcher and tag
-/// management (rename, merge, delete unused).
+/// Settings screen — hosts the light/dark theme switcher, the entry
+/// point to tag management (a dedicated page), and FSRS scheduling.
 ///
 /// Keeps the theme selection in local state (route content does not
 /// rebuild from parent props) and pushes changes up via
@@ -31,8 +36,6 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   late ThemeMode _themeMode = widget.initialThemeMode;
-  List<TagInfo> _tags = [];
-  bool _tagsLoading = true;
 
   int _reviewCount = 0;
   List<double> _fsrsWeights = [];
@@ -43,7 +46,6 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   void initState() {
     super.initState();
-    unawaited(_loadTags());
     unawaited(_loadFsrs());
   }
 
@@ -88,89 +90,6 @@ class _SettingsPageState extends State<SettingsPage> {
     }
   }
 
-  Future<void> _loadTags() async {
-    try {
-      final list = await widget.backend.listTags();
-      if (!mounted) return;
-      setState(() {
-        _tags = list.items;
-        _tagsLoading = false;
-      });
-    } on ApiFailure catch (f) {
-      if (!mounted) return;
-      setState(() => _tagsLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(f.message)),
-      );
-    }
-  }
-
-  Future<void> _renameTag(TagInfo tag) async {
-    final name = await showDialog<String>(
-      context: context,
-      builder: (context) => _TextInputDialog(
-        title: 'Rename tag',
-        label: 'Tag name',
-        initialText: tag.name,
-        confirmLabel: 'Rename',
-      ),
-    );
-    if (name == null || name.trim() == tag.name) return;
-    try {
-      await widget.backend.renameTag(tag.id, name);
-    } on ApiFailure catch (f) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(f.message)),
-      );
-      return;
-    }
-    await _loadTags();
-  }
-
-  Future<void> _mergeTag(TagInfo tag) async {
-    final others = _tags.where((t) => t.id != tag.id).toList();
-    if (others.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No other tag to merge into')),
-      );
-      return;
-    }
-    final target = await showDialog<TagInfo>(
-      context: context,
-      builder: (context) => _MergeDialog(source: tag, targets: others),
-    );
-    if (target == null) return;
-    try {
-      await widget.backend.mergeTags(tag.id, target.id);
-    } on ApiFailure catch (f) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(f.message)),
-      );
-      return;
-    }
-    await _loadTags();
-  }
-
-  Future<void> _deleteUnusedTags() async {
-    int deleted;
-    try {
-      deleted = await widget.backend.deleteUnusedTags();
-    } on ApiFailure catch (f) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(f.message)),
-      );
-      return;
-    }
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('$deleted unused tag(s) deleted')),
-    );
-    await _loadTags();
-  }
-
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
@@ -198,11 +117,11 @@ class _SettingsPageState extends State<SettingsPage> {
                           // Header: back + title
                           Row(
                             children: [
-                              IconButton(
-                                onPressed: () => Navigator.of(context).pop(),
-                                icon: const Icon(Icons.arrow_back),
+                              AppIconButton(
+                                icon: Icons.arrow_back,
                                 tooltip: 'Back',
-                                color: scheme.onSurface,
+                                bordered: false,
+                                onTap: () => Navigator.of(context).pop(),
                               ),
                               const SizedBox(width: 8),
                               Text(
@@ -274,7 +193,7 @@ class _SettingsPageState extends State<SettingsPage> {
         Container(
           decoration: BoxDecoration(
             color: scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
             border: Border.all(color: scheme.outlineVariant),
             boxShadow: hardShadow(scheme),
           ),
@@ -290,7 +209,7 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ),
               const SizedBox(height: 12),
-              SegmentedButton<ThemeMode>(
+              AppSegmentedButton<ThemeMode>(
                 // Segment height is driven by content intrinsics in this
                 // material_ui version, so fixed-height boxes force 64px
                 // total (48px content + 16px padding = 64px total).
@@ -353,16 +272,6 @@ class _SettingsPageState extends State<SettingsPage> {
                   setState(() => _themeMode = mode);
                   widget.onThemeModeChanged(mode);
                 },
-                style: SegmentedButton.styleFrom(
-                  selectedBackgroundColor: scheme.primary,
-                  selectedForegroundColor: scheme.onPrimary,
-                  backgroundColor: scheme.surface,
-                  foregroundColor: scheme.onSurface,
-                  side: BorderSide(color: scheme.outline),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
               ),
             ],
           ),
@@ -371,64 +280,55 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  /// Tags entry point — the full tag library (add, rename, merge,
+  /// delete, delete-unused) lives on its own page.
   Widget _tagsSection(ColorScheme scheme, TextTheme textTheme) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(child: _sectionLabel(textTheme, scheme, 'Tags')),
-            TextButton(
-              onPressed: _tagsLoading ? null : _deleteUnusedTags,
-              style: TextButton.styleFrom(
-                foregroundColor: scheme.onSurface,
-              ),
-              child: const Text('Delete unused'),
-            ),
-          ],
-        ),
+        _sectionLabel(textTheme, scheme, 'Tags'),
         const SizedBox(height: 12),
-        if (_tagsLoading)
-          const Padding(
-            padding: EdgeInsets.all(20),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (_tags.isEmpty)
-          Container(
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainer,
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: scheme.outlineVariant),
+        AppCard(
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  TagManagementPage(backend: widget.backend),
             ),
-            padding: const EdgeInsets.all(20),
-            child: Text(
-              'No tags yet. Tags are created from note fields.',
-              style: textTheme.bodyMedium?.copyWith(
-                color: scheme.onSurface.withValues(alpha: 0.45),
-              ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 14,
             ),
-          )
-        else
-          Container(
-            decoration: BoxDecoration(
-              color: scheme.surfaceContainer,
-              borderRadius: BorderRadius.circular(4),
-              border: Border.all(color: scheme.outlineVariant),
-              boxShadow: hardShadow(scheme),
-            ),
-            child: Column(
+            child: Row(
               children: [
-                for (var i = 0; i < _tags.length; i++) ...[
-                  _tagRow(scheme, textTheme, _tags[i]),
-                  if (i < _tags.length - 1)
-                    Divider(
-                      height: 1,
-                      color: scheme.outlineVariant,
-                    ),
-                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Manage tags',
+                        style: textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Add, rename, merge, delete',
+                        style: textTheme.bodySmall?.copyWith(
+                          color:
+                              scheme.onSurface.withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right, color: scheme.onSurface),
               ],
             ),
           ),
+        ),
       ],
     );
   }
@@ -452,7 +352,7 @@ class _SettingsPageState extends State<SettingsPage> {
         Container(
           decoration: BoxDecoration(
             color: scheme.surfaceContainer,
-            borderRadius: BorderRadius.circular(4),
+            borderRadius: BorderRadius.circular(AppTokens.radiusMd),
             border: Border.all(color: scheme.outlineVariant),
             boxShadow: hardShadow(scheme),
           ),
@@ -518,27 +418,13 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(height: 16),
                 Align(
                   alignment: Alignment.centerLeft,
-                  child: FilledButton.icon(
+                  child: AppButton(
+                    label: _optimizing ? 'Optimizing…' : 'Optimize now',
+                    icon: Icons.tune,
+                    primary: true,
                     onPressed: (unlocked && !_optimizing)
                         ? _optimizeFsrs
                         : null,
-                    icon: _optimizing
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.tune, size: 18),
-                    label: Text(
-                      _optimizing ? 'Optimizing…' : 'Optimize now',
-                    ),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: scheme.primary,
-                      foregroundColor: scheme.onPrimary,
-                      disabledBackgroundColor: scheme.surface,
-                      disabledForegroundColor:
-                          scheme.onSurface.withValues(alpha: 0.38),
-                    ),
                   ),
                 ),
               ],
@@ -549,162 +435,4 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  Widget _tagRow(ColorScheme scheme, TextTheme textTheme, TagInfo tag) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              tag.name,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.bodyLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: scheme.onSurface,
-              ),
-            ),
-          ),
-          Text(
-            '${tag.noteCount} note${tag.noteCount == 1 ? '' : 's'}',
-            style: textTheme.bodySmall?.copyWith(
-              color: scheme.onSurface.withValues(alpha: 0.45),
-            ),
-          ),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert),
-            tooltip: 'Tag actions',
-            onSelected: (action) {
-              switch (action) {
-                case 'rename':
-                  _renameTag(tag);
-                case 'merge':
-                  _mergeTag(tag);
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(value: 'rename', child: Text('Rename')),
-              const PopupMenuItem(
-                value: 'merge',
-                child: Text('Merge into…'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Simple single-field input dialog used for tag renaming. Owns its
-/// controller so it is disposed with the dialog route, never while the
-/// route is still animating out.
-class _TextInputDialog extends StatefulWidget {
-  const _TextInputDialog({
-    required this.title,
-    required this.label,
-    required this.initialText,
-    required this.confirmLabel,
-  });
-
-  final String title;
-  final String label;
-  final String initialText;
-  final String confirmLabel;
-
-  @override
-  State<_TextInputDialog> createState() => _TextInputDialogState();
-}
-
-class _TextInputDialogState extends State<_TextInputDialog> {
-  late final TextEditingController _controller = TextEditingController(
-    text: widget.initialText,
-  );
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return AlertDialog(
-      backgroundColor: scheme.surfaceContainer,
-      title: Text(widget.title, style: TextStyle(color: scheme.onSurface)),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        decoration: InputDecoration(labelText: widget.label),
-        style: TextStyle(color: scheme.onSurface),
-        onSubmitted: (value) => Navigator.of(context).pop(value),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: TextButton.styleFrom(foregroundColor: scheme.onSurface),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () =>
-              Navigator.of(context).pop(_controller.text),
-          style: FilledButton.styleFrom(
-            backgroundColor: scheme.primary,
-            foregroundColor: scheme.onPrimary,
-          ),
-          child: Text(widget.confirmLabel),
-        ),
-      ],
-    );
-  }
-}
-
-/// Dialog picking the merge target for a tag.
-class _MergeDialog extends StatelessWidget {
-  const _MergeDialog({required this.source, required this.targets});
-
-  final TagInfo source;
-  final List<TagInfo> targets;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return AlertDialog(
-      backgroundColor: scheme.surfaceContainer,
-      title: Text(
-        'Merge "${source.name}" into…',
-        style: TextStyle(color: scheme.onSurface),
-      ),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: ListView.builder(
-          shrinkWrap: true,
-          itemCount: targets.length,
-          itemBuilder: (context, index) {
-            final target = targets[index];
-            return ListTile(
-              title: Text(
-                target.name,
-                style: TextStyle(color: scheme.onSurface),
-              ),
-              subtitle: Text(
-                '${target.noteCount} note(s)',
-                style: TextStyle(
-                  color: scheme.onSurface.withValues(alpha: 0.45),
-                ),
-              ),
-              onTap: () => Navigator.of(context).pop(target),
-            );
-          },
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: TextButton.styleFrom(foregroundColor: scheme.onSurface),
-          child: const Text('Cancel'),
-        ),
-      ],
-    );
-  }
 }

@@ -2,6 +2,7 @@ import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../ui/components/app_card.dart';
+import '../../../ui/tokens.dart';
 
 /// A single deck card in the home grid.
 ///
@@ -137,7 +138,7 @@ class _BarSegment extends StatelessWidget {
     return Container(
       height: 8,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.circular(AppTokens.radiusSm),
         border: Border.all(color: scheme.outlineVariant),
       ),
       child: Align(
@@ -147,7 +148,7 @@ class _BarSegment extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               color: scheme.onSurface,
-              borderRadius: BorderRadius.circular(2),
+              borderRadius: BorderRadius.circular(AppTokens.radiusSm),
             ),
           ),
         ),
@@ -170,7 +171,7 @@ class _CountTile extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
         border: Border.all(color: scheme.outlineVariant),
       ),
       child: Column(

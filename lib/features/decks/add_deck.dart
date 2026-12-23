@@ -1,6 +1,8 @@
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../ui/components/app_button.dart';
+import '../../ui/components/app_input.dart';
 import '../../ui/tokens.dart';
 
 /// Opens the add-deck flow: modal dialog on wide (desktop/web) layouts,
@@ -28,7 +30,7 @@ Future<void> showAddDeck(BuildContext context, GlyphBackend backend) async {
             width: 420,
             decoration: BoxDecoration(
               color: scheme.surface,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
               border: Border.all(color: scheme.outline),
               boxShadow: hardShadow(scheme),
             ),
@@ -48,7 +50,7 @@ Future<void> showAddDeck(BuildContext context, GlyphBackend backend) async {
       isScrollControlled: true,
       backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(4)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTokens.radiusMd)),
       ),
       builder: (sheetContext) {
         final scheme = Theme.of(sheetContext).colorScheme;
@@ -142,51 +144,28 @@ class _AddDeckFormState extends State<AddDeckForm> {
           ),
         ),
         const SizedBox(height: 16),
-        TextField(
+        AppInput(
           controller: _controller,
-          autofocus: true,
+          hint: 'Deck name',
           enabled: !_submitting,
-          // The cap is served by the backend — never hard-coded here.
+          autofocus: true,
           maxLength: widget.backend.limits.deckNameMaxLength,
-          buildCounter:
-              (
-                context, {
-                required currentLength,
-                required isFocused,
-                required maxLength,
-              }) {
-                return null;
-              },
-          decoration: InputDecoration(hintText: 'Deck name', errorText: _error),
-          style: TextStyle(color: scheme.onSurface),
+          errorText: _error,
           onSubmitted: (_) => _submit(),
         ),
         const SizedBox(height: 20),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            OutlinedButton(
+            AppButton(
+              label: 'Cancel',
               onPressed: _submitting ? null : widget.onClose,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: scheme.onSurface,
-                side: BorderSide(color: scheme.outline),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              child: const Text('Cancel'),
             ),
             const SizedBox(width: 12),
-            FilledButton(
+            AppButton(
+              label: 'Add',
               onPressed: _submitting ? null : _submit,
-              style: FilledButton.styleFrom(
-                backgroundColor: scheme.primary,
-                foregroundColor: scheme.onPrimary,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              child: const Text('Add'),
+              primary: true,
             ),
           ],
         ),

@@ -42,24 +42,56 @@ glyph/                          # Flutter app shell
 
 1. **`glyph_core` must stay pure Dart.** No `flutter` imports, no `dart:ui`, no `dart:io` in `domain/` or `application/`. Only `infrastructure/` may import Drift/`dart:io`. The barrel `glyph_core.dart` exports only domain + application; `glyph_core_infra.dart` additionally exports the Drift opener.
 2. **All backend access goes through the `GlyphBackend` contract** (`application/contract.dart`). UI layers never import Drift directly. Tests inject a `FakeGlyphBackend`.
-3. **Monochrome only.** The entire app is black/white/grey. No color accents. Font is always JetBrains Mono.
+3. **Monochrome by default — but break it when the user asks.** The app is black/white/grey with no color accents, font always JetBrains Mono. **When the user explicitly asks to break from monochrome, do it** — user request overrides this rule. Standing exception: flag indicators render as filled color blocks (red/yellow/green) in `shared/widgets/flag_badge.dart`, per explicit user request.
 4. **FSRS for scheduling.** Review grading uses the FSRS algorithm in `domain/fsrs.dart`. Do not hand-roll spacing intervals.
 
 5. **UI kit first (`lib/ui/`).** Feature screens compose kit
    components — `AppButton`, `AppCard`, `AppInput`, `AppBadge`,
-   `AppIconButton` — for styled interactive surfaces; never raw
-   `FilledButton`/`ElevatedButton`/`OutlinedButton`/`Card`/`Chip`/
-   `TextField` for new ones. Structural Material (`Scaffold`,
-   `AppBar`, `ListView`, `SnackBar`, `AlertDialog`, `Navigator`)
-   stays allowed. Style constants come from `lib/ui/tokens.dart`
-   (`AppTokens`, `hardShadow`, `hardShadowGray`) — no hardcoded
-   `BorderRadius`, `BoxShadow` or `Color(0x…)` in feature screens.
-   `lib/ui/` itself must stay self-contained: no imports from
-   `lib/features/`, `lib/theme/` or `glyph_core` (it is the SDK
-   extraction candidate — see `lib/ui/README.md`). Domain wrappers
-   (e.g. `FlagBadge`) live outside the kit and compose it. New
-   patterns are extracted into `lib/ui/components/` just-in-time,
-   before being used on a screen.
+   `AppIconButton`, `AppClearButton`, `AppDropdown`, `AppToggle`,
+   `AppSegmentedButton`, `AppTextInputDialog` — for styled interactive
+   surfaces; never raw `FilledButton`/`ElevatedButton`/`OutlinedButton`/
+   `Card`/`Chip`/`TextField`/`ListTile`/`DropdownButton`/
+   `SegmentedButton`/`FloatingActionButton` for new ones. Structural
+   Material (`Scaffold`, `AppBar`, `ListView`, `SnackBar`,
+   `AlertDialog`, `Navigator`, `PopupMenuButton`) stays allowed. Style
+   constants come from `lib/ui/tokens.dart` (`AppTokens`, `hardShadow`,
+   `hardShadowGray`) — no hardcoded `BorderRadius`, `BoxShadow` or
+   `Color(0x…)` in feature screens. `lib/ui/` itself must stay
+   self-contained: no imports from `lib/features/`, `lib/theme/` or
+   `glyph_core` (it is the SDK extraction candidate — see
+   `lib/ui/README.md`). Domain wrappers (e.g. `FlagBadge`) live outside
+   the kit and compose it. New patterns are extracted into
+   `lib/ui/components/` just-in-time, before being used on a screen.
+
+6. **Extend the SDK, never work around it.** When a kit component
+   lacks a capability a feature needs (`autofocus`, `onSubmitted`,
+   `prefixIcon`, `iconSize`, etc.), add the parameter to the kit
+   component in `lib/ui/components/` — never drop the behavior,
+   never fall back to a raw Material widget, never build a one-off
+   custom wrapper in a feature directory. The kit is the SDK
+   extraction candidate; every capability a feature needs belongs
+   in the kit so the extracted SDK stays complete. If a pattern
+   repeats across two or more features, extract it into the kit
+   before using it a third time.
+
+7. **No ink splash anywhere.** The monochrome theme has no gray for
+   a ripple to tint with. Three layers of defense, all required:
+   - **Root:** `ThemeData(splashFactory: NoSplash.splashFactory)` in
+     `buildGlyphTheme()` — catches `PopupMenuItem`, `ListTile`,
+     `DropdownMenuItem`, `FloatingActionButton`, and any future
+     Material widget with an internal `InkWell`.
+   - **Widget-level:** every `styleFrom()` call must pass
+     `splashFactory: NoSplash.splashFactory` explicitly — widget-level
+     styles merge with (and can override) theme styles.
+   - **Separate themes:** any new `ThemeData` creation (e.g.
+     `FlutterMaterialScope` for third-party packages) must also set
+     `splashFactory: NoSplash.splashFactory` — a separate theme does
+     NOT inherit from the root.
+8. **Tooltips wait 2s and keep their distance.** `tooltipTheme` in
+   `buildGlyphTheme()` sets `waitDuration: Duration(seconds: 2)`
+   (the default is instant, which made tooltips feel stuck to their
+   trigger) and `verticalOffset: 40` (default 24). Any separate
+   `ThemeData` creation must mirror both — same trap as rule 7.
 
 ## Commands
 

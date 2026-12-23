@@ -104,6 +104,9 @@ class BrowseNote {
     required this.cardId,
     required this.suspended,
     required this.flag,
+    required this.reps,
+    required this.lapses,
+    required this.due,
   });
 
   final Note note;
@@ -111,6 +114,15 @@ class BrowseNote {
   final int cardId;
   final bool suspended;
   final CardFlag flag;
+
+  /// Total reviews — 0 means the card is new (never reviewed).
+  final int reps;
+
+  /// Reviews graded Fail; at [CardRules.leechLimit] the card is a leech.
+  final int lapses;
+
+  /// When the card becomes due (UTC). New cards are due at creation.
+  final DateTime due;
 }
 
 /// Envelope for note search responses. [totalItems] is the authoritative

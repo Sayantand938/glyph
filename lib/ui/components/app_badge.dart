@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../tokens.dart';
 
 /// A small monochrome badge: a bordered square carrying a short
-/// label (a flag initial, a count, a status letter). The strict
-/// monochrome rule distinguishes badges by letter and label, never
-/// by hue.
+/// label (a count, a status letter). Distinguishes by letter and
+/// label, never by hue. (Flag indicators deliberately do NOT use
+/// this — they render as color blocks per the user-approved
+/// monochrome exception; see AGENTS.md rule 3.)
 class AppBadge extends StatelessWidget {
   const AppBadge({
     super.key,

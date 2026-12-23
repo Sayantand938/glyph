@@ -3,6 +3,7 @@ import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:glyph/app.dart';
 import 'package:glyph/features/settings/settings_page.dart';
+import 'package:glyph/ui/components/app_input.dart';
 import 'helpers/fake_glyph_backend.dart';
 
 /// Phase 4 responsive audit — every screen pumped at the two target
@@ -141,7 +142,7 @@ void main() {
         expect(tester.getSize(pass).height, greaterThanOrEqualTo(48));
       });
 
-      testWidgets('browse: list, filters, and cards render', (tester) async {
+      testWidgets('browse: list, search, and cards render', (tester) async {
         final backend = await seededBackend();
         await pumpAt(tester, size, backend);
         // Browse is reached through the deck info screen.
@@ -150,8 +151,14 @@ void main() {
         await tester.tap(find.text('Browse cards'));
         await tester.pumpAndSettle();
         expect(find.text('How do you say hello?'), findsOneWidget);
-        expect(find.text('All tags'), findsOneWidget);
-        expect(find.text('All flags'), findsOneWidget);
+        // Search field with DSL hint; long-press enters select mode.
+        expect(find.byType(AppInput), findsOneWidget);
+        final question = find.text('How do you say hello?');
+        await tester.ensureVisible(question);
+        await tester.pumpAndSettle();
+        await tester.longPressAt(tester.getCenter(question));
+        await tester.pumpAndSettle();
+        expect(find.text('1 selected'), findsOneWidget);
       });
 
       testWidgets('settings: all sections render without overflow', (

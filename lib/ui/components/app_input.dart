@@ -39,6 +39,12 @@ class AppInput extends StatefulWidget {
     this.focusNode,
     this.minLines,
     this.maxLines = 1,
+    this.autofocus = false,
+    this.onSubmitted,
+    this.onChanged,
+    this.prefixIcon,
+    this.suffixIcon,
+    this.textInputAction,
   });
 
   final TextEditingController controller;
@@ -53,6 +59,18 @@ class AppInput extends StatefulWidget {
   /// math can be authored in the UI. Single-line is the default.
   final int? minLines;
   final int? maxLines;
+
+  /// Passed through to the inner [TextField].
+  final bool autofocus;
+  final ValueChanged<String>? onSubmitted;
+  final ValueChanged<String>? onChanged;
+  final TextInputAction? textInputAction;
+
+  /// Optional leading/trailing widgets inside the field's padding
+  /// (search icon, clear button, etc.). Rendered via [InputDecoration]
+  /// so they sit inside the border, not outside it.
+  final Widget? prefixIcon;
+  final Widget? suffixIcon;
 
   @override
   State<AppInput> createState() => _AppInputState();
@@ -115,14 +133,20 @@ class _AppInputState extends State<AppInput> {
                 controller: widget.controller,
                 focusNode: _node,
                 enabled: widget.enabled,
+                autofocus: widget.autofocus,
                 maxLength: widget.maxLength,
                 minLines: widget.minLines,
                 maxLines: widget.maxLines,
+                onSubmitted: widget.onSubmitted,
+                onChanged: widget.onChanged,
+                textInputAction: widget.textInputAction,
                 buildCounter: appNoCounter,
                 decoration: InputDecoration(
                   hintText: widget.hint,
                   hintStyle: TextStyle(color: ink.withValues(alpha: 0.55)),
                   hintMaxLines: (widget.minLines ?? 1) > 1 ? 2 : 1,
+                  prefixIcon: widget.prefixIcon,
+                  suffixIcon: widget.suffixIcon,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,

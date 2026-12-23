@@ -25,6 +25,7 @@ class AppButton extends StatefulWidget {
     required this.label,
     required this.onPressed,
     this.icon,
+    this.iconSize = 16,
     this.height = 48,
     this.primary = false,
     this.background,
@@ -38,6 +39,7 @@ class AppButton extends StatefulWidget {
   final String label;
   final VoidCallback? onPressed;
   final IconData? icon;
+  final double iconSize;
   final double height;
 
   final bool primary;
@@ -93,6 +95,7 @@ class _AppButtonState extends State<AppButton> {
                 backgroundColor: background,
                 foregroundColor: foreground,
                 enabledMouseCursor: SystemMouseCursors.click,
+                splashFactory: NoSplash.splashFactory,
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(AppTokens.radiusMd),
@@ -108,7 +111,7 @@ class _AppButtonState extends State<AppButton> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (widget.icon != null) ...[
-                    Icon(widget.icon, size: 16),
+                    Icon(widget.icon, size: widget.iconSize),
                     const SizedBox(width: 10),
                   ],
                   Flexible(

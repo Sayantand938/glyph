@@ -33,9 +33,8 @@ void main() {
     await tester.tap(find.text('Spanish'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Deck settings'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Rename deck'));
+    // Rename lives in the actions column (the topbar kebab is gone).
+    await tester.tap(find.text('Rename deck'));
     await tester.pumpAndSettle();
 
     // The dialog title, scoped — the actions column also has a
@@ -66,9 +65,7 @@ void main() {
     await tester.tap(find.text('Spanish'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Deck settings'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Rename deck'));
+    await tester.tap(find.text('Rename deck'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'French');
     await tester.tap(find.widgetWithText(FilledButton, 'Rename'));
@@ -93,9 +90,7 @@ void main() {
     await tester.tap(find.text('Spanish'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Deck settings'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Delete deck'));
+    await tester.tap(find.text('Delete deck'));
     await tester.pumpAndSettle();
 
     // Confirmation dialog describes the cascade.
@@ -108,9 +103,7 @@ void main() {
     expect(backend.decks, hasLength(1));
 
     // Confirm deletes and returns home.
-    await tester.tap(find.byTooltip('Deck settings'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.widgetWithText(PopupMenuItem<String>, 'Delete deck'));
+    await tester.tap(find.text('Delete deck'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FilledButton, 'Delete'));
     await tester.pumpAndSettle();

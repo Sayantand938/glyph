@@ -101,12 +101,9 @@ class _GlyphBootstrapAppState extends State<GlyphBootstrapApp> {
           refs.addAll(extractMediaRefs(field));
         }
       }
-      final deleted = await widget.mediaStore.cleanupOrphans(refs);
-      if (deleted > 0) {
-        debugPrint('[media] cleaned up $deleted orphaned file(s)');
-      }
+      await widget.mediaStore.cleanupOrphans(refs);
     } catch (e) {
-      debugPrint('[media] orphan cleanup failed: $e');
+      // Orphan cleanup is best-effort; failures are non-fatal.
     }
   }
 

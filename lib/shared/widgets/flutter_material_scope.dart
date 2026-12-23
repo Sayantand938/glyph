@@ -54,6 +54,17 @@ class FlutterMaterialScope extends StatelessWidget {
         colorScheme: fltScheme,
         fontFamily: 'JetBrains Mono',
         scaffoldBackgroundColor: scheme.surface,
+        // Match the app's root theme: no ink splash anywhere, including
+        // inside third-party flutter/material widgets (markdown, math).
+        // Without this, their internal InkWells fall back to the default
+        // blue Material ripple — the same bug class as PopupMenuItem.
+        splashFactory: flt.NoSplash.splashFactory,
+        // Same tooltip behavior as the root theme (see glyph_theme.dart):
+        // 2s hover delay, extra distance from the trigger.
+        tooltipTheme: const flt.TooltipThemeData(
+          waitDuration: Duration(seconds: 2),
+          verticalOffset: 40,
+        ),
       ),
       child: child,
     );

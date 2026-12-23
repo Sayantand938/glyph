@@ -1,5 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">
-  <!-- One grid cell: lines inset by 0.5 so they tile seamlessly.
-       Stroke is black; the app recolors it per theme via a srcIn filter. -->
-  <path d="M0.5 0 V48 M0 0.5 H48" stroke="#000000" stroke-width="1" fill="none"/>
-</svg>

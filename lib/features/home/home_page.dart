@@ -2,7 +2,7 @@ import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../shared/widgets/grid_background.dart';
-import '../../ui/tokens.dart';
+import '../../ui/components/app_button.dart';
 import '../decks/add_deck.dart';
 import '../decks/deck_info_screen.dart';
 import 'widgets/deck_grid.dart';
@@ -41,12 +41,10 @@ class _GlyphHomePageState extends State<GlyphHomePage> {
   }
 
   Future<void> _loadDecks() async {
-    debugPrint('[home] _loadDecks: start');
     try {
       final list = await widget.backend.listDecks().timeout(
         const Duration(seconds: 10),
       );
-      debugPrint('[home] _loadDecks: got ${list.items.length} decks');
       if (!mounted) return;
       setState(() {
         _decks = list.items;
@@ -54,7 +52,6 @@ class _GlyphHomePageState extends State<GlyphHomePage> {
         _decksError = null;
       });
     } on ApiFailure catch (e) {
-      debugPrint('[home] _loadDecks: ApiFailure ${e.message}');
       if (!mounted) return;
       setState(() {
         _loadingDecks = false;
@@ -63,7 +60,6 @@ class _GlyphHomePageState extends State<GlyphHomePage> {
     } catch (e) {
       // Any other failure (timeout, drift isolate error, ...) must still
       // leave the loading state — never spin forever.
-      debugPrint('[home] _loadDecks: unexpected error: $e');
       if (!mounted) return;
       setState(() {
         _loadingDecks = false;
@@ -99,8 +95,6 @@ class _GlyphHomePageState extends State<GlyphHomePage> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
     return Scaffold(
       body: Stack(
         children: [
@@ -159,28 +153,11 @@ class _GlyphHomePageState extends State<GlyphHomePage> {
                             Positioned(
                               right: 0,
                               bottom: 0,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(4),
-                                  // The FAB fills with primary (ink):
-                                  // gray-tone shadow so it doesn't
-                                  // merge into the fill.
-                                  boxShadow: hardShadowGray(scheme),
-                                ),
-                                child: FloatingActionButton(
-                                  onPressed: _openAddDeck,
-                                  tooltip: 'Add',
-                                  elevation: 0,
-                                  focusElevation: 0,
-                                  hoverElevation: 0,
-                                  highlightElevation: 0,
-                                  backgroundColor: scheme.primary,
-                                  foregroundColor: scheme.onPrimary,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: const Icon(Icons.add),
-                                ),
+                              child: AppButton(
+                                label: 'Add',
+                                icon: Icons.add,
+                                onPressed: _openAddDeck,
+                                primary: true,
                               ),
                             ),
                         ],

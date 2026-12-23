@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../shared/widgets/grid_background.dart';
 import '../../ui/components/app_icon_button.dart';
+import '../../ui/components/app_toggle.dart';
 import 'widgets/note_editor_form.dart';
 
 /// Note editor screen — a full pushed screen (not a modal) so the same
@@ -72,11 +73,12 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                     child: AppIconButton(
                       icon: Icons.arrow_back,
                       tooltip: 'Back',
+                      bordered: false,
                       onTap: () => Navigator.of(context).pop(),
                     ),
                   ),
                 );
-                final toggle = _buildModeToggle(scheme);
+                final toggle = _buildModeToggle();
                 final header = isWide
                     ? Row(
                         children: [
@@ -163,95 +165,16 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
     );
   }
 
-  /// The comp's segmented Edit/Preview control in app style: an
-  /// ink-bordered track (header chrome, no shadow — same as the square
-  /// icon buttons) with the active segment inverted to solid ink.
-  Widget _buildModeToggle(ColorScheme scheme) {
-    final ink = scheme.onSurface;
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.surface,
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: ink),
-      ),
-      padding: const EdgeInsets.all(3),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _ModeToggleButton(
-            label: 'Edit',
-            active: !_previewMode,
-            onTap: () => setState(() => _previewMode = false),
-          ),
-          const SizedBox(width: 3),
-          _ModeToggleButton(
-            label: 'Preview',
-            active: _previewMode,
-            onTap: () => setState(() => _previewMode = true),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// One segment of the Edit/Preview toggle: inverted (solid ink) while
-/// active, with a faint ink wash on hover otherwise.
-class _ModeToggleButton extends StatefulWidget {
-  const _ModeToggleButton({
-    required this.label,
-    required this.active,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool active;
-  final VoidCallback onTap;
-
-  @override
-  State<_ModeToggleButton> createState() => _ModeToggleButtonState();
-}
-
-class _ModeToggleButtonState extends State<_ModeToggleButton> {
-  bool _hovered = false;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final ink = scheme.onSurface;
-    final canvas = scheme.surface;
-    final active = widget.active;
-
-    return Semantics(
-      button: true,
-      label: widget.label,
-      selected: active,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hovered = true),
-        onExit: (_) => setState(() => _hovered = false),
-        child: GestureDetector(
-          onTap: widget.onTap,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 100),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: active
-                  ? ink
-                  : (_hovered ? ink.withValues(alpha: 0.12) : Colors.transparent),
-              borderRadius: BorderRadius.circular(3),
-            ),
-            child: Text(
-              widget.label,
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: active ? FontWeight.w600 : FontWeight.w400,
-                color: active ? canvas : ink.withValues(alpha: 0.55),
-              ),
-            ),
-          ),
-        ),
-      ),
+  /// The comp's segmented Edit/Preview control, delegated to the
+  /// kit's [AppToggle] (active segment inverted to solid ink).
+  Widget _buildModeToggle() {
+    return AppToggle<bool>(
+      options: const [
+        AppToggleOption(label: 'Edit', value: false),
+        AppToggleOption(label: 'Preview', value: true),
+      ],
+      selected: _previewMode,
+      onChanged: (value) => setState(() => _previewMode = value),
     );
   }
 }

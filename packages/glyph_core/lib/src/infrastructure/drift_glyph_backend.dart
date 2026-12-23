@@ -419,6 +419,9 @@ class DriftGlyphBackend implements GlyphBackend {
           cardId: state.cardId,
           suspended: state.suspended,
           flag: state.flag,
+          reps: state.reps,
+          lapses: state.lapses,
+          due: state.due,
         ),
       );
     }
@@ -474,6 +477,57 @@ class DriftGlyphBackend implements GlyphBackend {
           ..where((t) => t.tagId.equals(tagId)))
         .get();
     return TagInfo(id: tagId, name: name, noteCount: joins.length);
+  }
+
+  @override
+  Future<TagInfo> createTag(String rawName) async {
+    final name = rawName.trim();
+    if (name.isEmpty) {
+      throw const ApiFailure(400, 'Tag name is required', field: 'name');
+    }
+    if (name.length > NoteRules.tagNameMaxLength) {
+      throw ApiFailure(
+        400,
+        'Tag names must be at most ${NoteRules.tagNameMaxLength} characters',
+        field: 'name',
+      );
+    }
+    final conflict = await (_db.select(_db.tags)
+          ..where((t) => t.name.lower().equals(name.toLowerCase())))
+        .getSingleOrNull();
+    if (conflict != null) {
+      throw ApiFailure(409, 'A tag named "$name" already exists',
+          field: 'name');
+    }
+    try {
+      final id = await _db.into(_db.tags).insert(
+            db.TagsCompanion.insert(name: name),
+          );
+      return TagInfo(id: id, name: name, noteCount: 0);
+    } on Object catch (e) {
+      // Race-safe: the unique index is the final arbiter.
+      if (_isUniqueViolation(e)) {
+        throw ApiFailure(409, 'A tag named "$name" already exists',
+            field: 'name');
+      }
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> deleteTag(int tagId) async {
+    await _db.transaction(() async {
+      final row = await (_db.select(_db.tags)
+            ..where((t) => t.id.equals(tagId)))
+          .getSingleOrNull();
+      if (row == null) {
+        throw ApiFailure(404, 'Tag $tagId not found', field: 'tagId');
+      }
+      await (_db.delete(_db.noteTags)
+            ..where((t) => t.tagId.equals(tagId)))
+          .go();
+      await (_db.delete(_db.tags)..where((t) => t.id.equals(tagId))).go();
+    });
   }
 
   @override
@@ -880,6 +934,9 @@ class DriftGlyphBackend implements GlyphBackend {
           cardId: r.id,
           suspended: r.suspended,
           flag: CardFlag.fromStorage(r.flag),
+          reps: r.reps,
+          lapses: r.lapses,
+          due: r.due,
         ),
     };
   }
@@ -896,9 +953,15 @@ class _CardState {
     required this.cardId,
     required this.suspended,
     required this.flag,
+    required this.reps,
+    required this.lapses,
+    required this.due,
   });
 
   final int cardId;
   final bool suspended;
   final CardFlag flag;
+  final int reps;
+  final int lapses;
+  final DateTime due;
 }

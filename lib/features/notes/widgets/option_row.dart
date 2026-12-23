@@ -97,7 +97,7 @@ class _OptionRowState extends State<OptionRow> {
             Container(
               decoration: BoxDecoration(
                 color: canvas,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
                 border: Border.all(color: ink, width: isCorrect ? 2 : 1),
                 boxShadow: hardShadow(scheme),
               ),
@@ -122,9 +122,9 @@ class _OptionRowState extends State<OptionRow> {
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: badgeInverted ? ink : Colors.transparent,
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(3),
-                                bottomLeft: Radius.circular(3),
+                              borderRadius: BorderRadius.only(
+                                topLeft: Radius.circular(AppTokens.radiusSm),
+                                bottomLeft: Radius.circular(AppTokens.radiusSm),
                               ),
                               border: Border(right: BorderSide(color: ink)),
                             ),
@@ -175,7 +175,7 @@ class _OptionRowState extends State<OptionRow> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(3),
+                              borderRadius: BorderRadius.circular(AppTokens.radiusSm),
                               border: Border.all(color: ink),
                             ),
                             child: Text(
@@ -206,7 +206,7 @@ class _OptionRowState extends State<OptionRow> {
                   child: Container(
                     margin: const EdgeInsets.all(1),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(3),
+                      borderRadius: BorderRadius.circular(AppTokens.radiusSm),
                       border: Border.all(color: ink),
                     ),
                   ),

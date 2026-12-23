@@ -1,6 +1,7 @@
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../ui/components/app_icon_button.dart';
 import '../../settings/settings_page.dart';
 
 /// Home header: brand name on the left, settings gear on the right.
@@ -35,8 +36,10 @@ class HomeHeader extends StatelessWidget {
               ),
         ),
         const Spacer(),
-        IconButton(
-          onPressed: () {
+        AppIconButton(
+          icon: Icons.settings_outlined,
+          tooltip: 'Settings',
+          onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute<void>(
                 builder: (_) => SettingsPage(
@@ -47,9 +50,6 @@ class HomeHeader extends StatelessWidget {
               ),
             );
           },
-          icon: const Icon(Icons.settings_outlined),
-          tooltip: 'Settings',
-          color: scheme.onSurface,
         ),
       ],
     );

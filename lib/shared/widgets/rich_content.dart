@@ -28,7 +28,12 @@ import 'flutter_material_scope.dart';
 /// Used by the study prompt, the browse preview, and the note editor's
 /// live preview so every surface renders note content identically.
 class RichContent extends StatelessWidget {
-  const RichContent({super.key, required this.text, this.textStyle});
+  const RichContent({
+    super.key,
+    required this.text,
+    this.textStyle,
+    this.selectable = true,
+  });
 
   final String text;
 
@@ -36,6 +41,12 @@ class RichContent extends StatelessWidget {
   /// callers keep their visual hierarchy (question vs option vs
   /// explanation) while still getting rich rendering.
   final TextStyle? textStyle;
+
+  /// Whether the text supports long-press selection. Browse cards
+  /// pass `false` so a long-press anywhere on the card enters select
+  /// mode instead of starting a text selection (which would win the
+  /// gesture arena over the card's own long-press handler).
+  final bool selectable;
 
   @override
   Widget build(BuildContext context) {
@@ -100,7 +111,7 @@ class RichContent extends StatelessWidget {
     );
     return MarkdownBody(
       data: text,
-      selectable: true,
+      selectable: selectable,
       styleSheet: styleSheet,
       inlineSyntaxes: [MathInlineSyntax()],
       builders: {'math': MathInlineBuilder()},
@@ -324,6 +335,9 @@ class _MediaImageState extends State<MediaImage> {
       child: InkWell(
         onTap: () => setState(() => _attempt++),
         borderRadius: BorderRadius.circular(4),
+        splashColor: Colors.transparent,
+        highlightColor: Colors.transparent,
+        hoverColor: Colors.transparent,
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,

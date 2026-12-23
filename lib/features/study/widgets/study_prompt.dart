@@ -2,6 +2,7 @@ import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../shared/widgets/rich_content.dart';
+import '../../../ui/components/app_button.dart';
 import '../../../ui/tokens.dart';
 
 /// The study prompt: question, the four options, and the reveal.
@@ -70,7 +71,7 @@ class StudyPrompt extends StatelessWidget {
     final isCorrect = revealed && note.answer == index + 1;
     final background = isCorrect ? scheme.primary : scheme.surface;
     final foreground = isCorrect ? scheme.onPrimary : scheme.onSurface;
-    final radius = BorderRadius.circular(4);
+    final radius = BorderRadius.circular(AppTokens.radiusMd);
 
     return Container(
       decoration: BoxDecoration(
@@ -87,7 +88,7 @@ class StudyPrompt extends StatelessWidget {
             height: 28,
             decoration: BoxDecoration(
               color: isCorrect ? scheme.onPrimary : scheme.primary,
-              borderRadius: BorderRadius.circular(4),
+              borderRadius: BorderRadius.circular(AppTokens.radiusMd),
             ),
             alignment: Alignment.center,
             child: Text(
@@ -118,31 +119,12 @@ class StudyPrompt extends StatelessWidget {
   }
 
   Widget _revealButton(ColorScheme scheme) {
-    final radius = BorderRadius.circular(4);
-    return Container(
-      decoration: BoxDecoration(
-        color: scheme.primary,
-        borderRadius: radius,
-        // Ink-filled button: gray-tone shadow so it doesn't merge
-        // into the fill.
-        boxShadow: hardShadowGray(scheme),
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 56,
-        child: FilledButton(
-          onPressed: onReveal,
-          style: FilledButton.styleFrom(
-            backgroundColor: scheme.primary,
-            foregroundColor: scheme.onPrimary,
-            shape: RoundedRectangleBorder(borderRadius: radius),
-          ),
-          child: const Text(
-            'Show answer',
-            style: TextStyle(fontWeight: FontWeight.w700),
-          ),
-        ),
-      ),
+    return AppButton(
+      label: 'Show answer',
+      onPressed: onReveal,
+      primary: true,
+      height: 56,
+      fontWeight: FontWeight.w700,
     );
   }
 
@@ -155,7 +137,7 @@ class StudyPrompt extends StatelessWidget {
       decoration: BoxDecoration(
         color: scheme.surface,
         border: Border.all(color: scheme.outline),
-        borderRadius: BorderRadius.circular(4),
+        borderRadius: BorderRadius.circular(AppTokens.radiusMd),
       ),
       padding: const EdgeInsets.all(16),
       child: Column(

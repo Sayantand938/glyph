@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:glyph/app.dart';
+import 'package:glyph/ui/components/app_input.dart';
 
 import 'helpers/fake_glyph_backend.dart';
 
@@ -47,7 +48,7 @@ Future<void> openBrowse(WidgetTester tester, FakeGlyphBackend backend) async {
   await tester.tap(find.text('Browse cards'));
   await tester.pumpAndSettle();
   // Clear the deck-name preset to list notes across all decks.
-  await tester.enterText(find.byType(TextField), '');
+  await tester.enterText(find.byType(AppInput), '');
   await tester.pump(const Duration(milliseconds: 400));
   await tester.pumpAndSettle();
 }
@@ -78,9 +79,9 @@ void main() {
 
     expect(find.text('How do you say hello?'), findsOneWidget);
     expect(find.text('How do you say goodbye?'), findsOneWidget);
-    // Meta line: deck name · tags.
-    expect(find.textContaining('Spanish'), findsOneWidget);
-    expect(find.textContaining('French'), findsOneWidget);
+    // Meta line: deck name (exact match — hint text also contains "French").
+    expect(find.text('Spanish'), findsOneWidget);
+    expect(find.text('French'), findsOneWidget);
   });
 
   testWidgets('search filters notes and shows a no-results state', (
@@ -90,7 +91,7 @@ void main() {
     await seedBackend(backend);
     await openBrowse(tester, backend);
 
-    await tester.enterText(find.byType(TextField), 'goodbye');
+    await tester.enterText(find.byType(AppInput), 'goodbye');
     // Let the 300ms debounce fire, then the search future complete.
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
@@ -98,13 +99,13 @@ void main() {
     expect(find.text('How do you say goodbye?'), findsOneWidget);
     expect(find.text('How do you say hello?'), findsNothing);
 
-    await tester.enterText(find.byType(TextField), 'klingon');
+    await tester.enterText(find.byType(AppInput), 'klingon');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
     expect(find.text('No results'), findsOneWidget);
     expect(
-      find.text('No notes match the current search and filters.'),
+      find.text('No notes match the current query.'),
       findsOneWidget,
     );
   });
@@ -135,6 +136,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Browse cards'));
     await tester.pumpAndSettle();
+    // Clear the deck-name preset so the note is listed.
+    await tester.enterText(find.byType(AppInput), '');
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pumpAndSettle();
 
     expect(find.text('How do you say hello?'), findsOneWidget);
   });
@@ -148,7 +153,7 @@ void main() {
 
     // The backend starts failing; the next search surfaces the error.
     backend.failureToThrow = const ApiFailure(500, 'database is locked');
-    await tester.enterText(find.byType(TextField), 'hello');
+    await tester.enterText(find.byType(AppInput), 'hello');
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pumpAndSettle();
 
