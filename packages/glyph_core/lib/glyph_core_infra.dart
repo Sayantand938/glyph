@@ -5,3 +5,4 @@
 library;
 
 export 'src/infrastructure/open_backend.dart';
+export 'src/infrastructure/contract_guard.dart';

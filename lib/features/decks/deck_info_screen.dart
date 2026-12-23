@@ -330,6 +330,7 @@ class _DeckInfoScreenState extends State<DeckInfoScreen> {
           _groupLabel(scheme, textTheme, 'ACTIONS'),
           AppButton(
             label: 'Study now',
+            icon: Icons.play_arrow,
             onPressed: _openStudy,
             primary: true,
             height: 54,

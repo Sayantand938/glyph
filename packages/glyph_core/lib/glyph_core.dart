@@ -15,3 +15,6 @@ export 'src/domain/note_search.dart';
 export 'src/application/api_failure.dart';
 export 'src/application/contract.dart';
 export 'src/application/facade.dart';
+export 'src/application/search/query_ast.dart';
+export 'src/application/search/query_evaluator.dart';
+export 'src/application/search/query_parser.dart';

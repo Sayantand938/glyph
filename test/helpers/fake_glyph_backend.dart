@@ -259,6 +259,13 @@ class FakeGlyphBackend implements GlyphBackend {
   }) async {
     final failure = failureToThrow;
     if (failure != null) throw failure;
+    // Mirror the real backend: the DSL executes behind the contract.
+    QueryNode? ast;
+    try {
+      ast = parseQuery(query);
+    } on FormatException catch (e) {
+      throw ApiFailure(400, e.message);
+    }
     final deckNames = {for (final d in decks) d.id: d.name};
 
     Set<int>? tagNoteIds;
@@ -279,22 +286,21 @@ class FakeGlyphBackend implements GlyphBackend {
     for (final n in notes) {
       if (tagNoteIds != null && !tagNoteIds.contains(n.id)) continue;
       final deckName = deckNames[n.deckId] ?? '';
-      if (!noteMatchesQuery(n, deckName, query)) continue;
       final cardFlag = cardFlags[n.id] ?? CardFlag.none;
       if (flag != null && cardFlag != flag) continue;
       final card = cardStates[n.id] ?? _newCard(n);
-      items.add(
-        BrowseNote(
-          note: n,
-          deckName: deckName,
-          cardId: n.id, // 1:1 rule: card id == note id
-          suspended: suspendedCards[n.id] ?? false,
-          flag: cardFlag,
-          reps: card.reps,
-          lapses: card.lapses,
-          due: card.due,
-        ),
+      final browseNote = BrowseNote(
+        note: n,
+        deckName: deckName,
+        cardId: n.id, // 1:1 rule: card id == note id
+        suspended: suspendedCards[n.id] ?? false,
+        flag: cardFlag,
+        reps: card.reps,
+        lapses: card.lapses,
+        due: card.due,
       );
+      if (!evaluateQuery(ast, browseNote)) continue;
+      items.add(browseNote);
     }
     return BrowseList(items: items, totalItems: items.length);
   }

@@ -8,19 +8,20 @@ import '../../../ui/tokens.dart';
 
 /// A full note card in browse results — the whole note, no tap-through
 /// needed: deck name and status in the header, then the question, the
-/// four options with the correct one marked, the explanation and the
-/// tags.
+/// options with the correct one marked, the explanation and the tags.
 ///
 /// The shell is the shared [AppCard] (canvas fill, outline, hard
 /// shadow, no ink splash); this widget owns only the note layout.
 /// [trailing] sits in the header — browse passes the kebab action menu,
 /// or a checkbox in select mode. [onTap] makes the whole card tappable
 /// (the select-mode toggle), [onLongPress] enters select mode from a
-/// card, and [selected] draws the heavy border.
+/// card, and [selected] draws the heavy border. [optionCount] comes
+/// from the backend's [Limits.answerOptionCount] — never mirrored here.
 class NoteCard extends StatelessWidget {
   const NoteCard({
     super.key,
     required this.browseNote,
+    required this.optionCount,
     this.selected = false,
     this.trailing,
     this.onTap,
@@ -28,6 +29,9 @@ class NoteCard extends StatelessWidget {
   });
 
   final BrowseNote browseNote;
+
+  /// How many options to render, from the backend's [Limits].
+  final int optionCount;
   final bool selected;
   final Widget? trailing;
   final VoidCallback? onTap;
@@ -38,7 +42,7 @@ class NoteCard extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final note = browseNote.note;
-    final options = [note.option1, note.option2, note.option3, note.option4];
+    final options = note.options.take(optionCount).toList();
 
     return AppCard(
       onTap: onTap,

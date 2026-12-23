@@ -30,7 +30,7 @@ glyph/                          # Flutter app shell
     └── glyph_core/             # Pure Dart backend — no Flutter imports
         ├── lib/
         │   ├── glyph_core.dart        # Public barrel: domain + application only
-        │   ├── glyph_core_infra.dart  # Infra barrel: adds Drift opener
+        │   ├── glyph_core_infra.dart  # Infra barrel: Drift opener + contract guard
         │   └── src/
         │       ├── domain/            # deck, note, card, fsrs, fuzz — pure types
         │       ├── application/       # contract (GlyphBackend), facade, validation, api_failure
@@ -41,7 +41,7 @@ glyph/                          # Flutter app shell
 ## Hard rules
 
 1. **`glyph_core` must stay pure Dart.** No `flutter` imports, no `dart:ui`, no `dart:io` in `domain/` or `application/`. Only `infrastructure/` may import Drift/`dart:io`. The barrel `glyph_core.dart` exports only domain + application; `glyph_core_infra.dart` additionally exports the Drift opener.
-2. **All backend access goes through the `GlyphBackend` contract** (`application/contract.dart`). UI layers never import Drift directly. Tests inject a `FakeGlyphBackend`.
+2. **All backend access goes through the `GlyphBackend` contract** (`application/contract.dart`). UI layers never import Drift directly (only the composition root `main.dart` wires the infra). Tests inject a `FakeGlyphBackend`. Heavy work stays behind the contract — see rule 9. The openers (`infrastructure/open_backend.dart`) wrap the raw Drift backend in `ContractGuardBackend` (`infrastructure/contract_guard.dart`), so clients only ever see results or `ApiFailure` — any raw exception becomes a 500 `ApiFailure` carrying the original in `cause`. Clients read runtime bounds (`Limits`, e.g. `answerOptionCount`) from the contract and never mirror them; the domain exposes `Note.options` so clients never enumerate option fields.
 3. **Monochrome by default — but break it when the user asks.** The app is black/white/grey with no color accents, font always JetBrains Mono. **When the user explicitly asks to break from monochrome, do it** — user request overrides this rule. Standing exception: flag indicators render as filled color blocks (red/yellow/green) in `shared/widgets/flag_badge.dart`, per explicit user request.
 4. **FSRS for scheduling.** Review grading uses the FSRS algorithm in `domain/fsrs.dart`. Do not hand-roll spacing intervals.
 
@@ -92,6 +92,19 @@ glyph/                          # Flutter app shell
    (the default is instant, which made tooltips feel stuck to their
    trigger) and `verticalOffset: 40` (default 24). Any separate
    `ThemeData` creation must mirror both — same trap as rule 7.
+9. **Heavy work stays behind the contract — frontends never filter
+   datasets.** Query languages, search, filtering and aggregation
+   execute in the backend: the search DSL
+   (`packages/glyph_core/lib/src/application/search/`) is pure Dart in
+   the core, and `GlyphBackend.searchNotes(query)` parses and executes
+   it there. Frontends send query strings / requests and render
+   results — never fetch all rows and filter them locally (the Browse
+   screen once did exactly that; it was moved behind the contract).
+   Parse/validation errors cross the boundary as `ApiFailure` with
+   user-displayable messages. SQL pushdown is a backend-internal
+   optimization that must not change contract semantics. Light UI
+   concerns over small local lists (autocomplete, a deck-name filter
+   over a handful of decks) are fine.
 
 ## Commands
 
@@ -112,9 +125,96 @@ cd packages/glyph_core && dart test
 cd packages/glyph_core && dart run build_runner build
 ```
 
-## Testing with Marionette MCP
+## Testing with Marionette MCP (debug-only dev tooling)
 
-Use **Marionette MCP** to inspect the running app and test it interactively — navigate screens, tap widgets, verify UI behavior, and capture screenshots. Launch the app with `flutter run` first, then connect via Marionette to drive and validate the UI.
+Drive the running app with an agent: see the widget tree, tap, type,
+screenshot, sweep text scale. Setup is app-side plus one connect call.
+
+### Setup (once per project)
+
+1. Add the packages, **pinned to the same version as the Marionette MCP
+   server** — a mismatch fails `connect` with "Version mismatch":
+
+   ```sh
+   flutter pub add marionette_flutter:1.0.0 marionette_material:1.0.0
+   ```
+
+   `marionette_material` is required because this app imports
+   `package:material_ui/material_ui.dart` — without it the agent cannot
+   see or tap the app's buttons and fields.
+
+2. Wire `lib/main.dart` — debug-gated, release builds untouched.
+   Call `ensureInitialized` **before any plugin initialization**
+   (glyph opens Drift / path_provider in `main`), early in `main()`:
+
+   ```dart
+   import 'package:flutter/foundation.dart' show kDebugMode;
+   import 'package:marionette_flutter/marionette_flutter.dart';
+   import 'package:marionette_material/marionette_material.dart';
+
+   Future<void> main() async {
+     if (kDebugMode) {
+       MarionetteBinding.ensureInitialized(
+         const MarionetteConfiguration().withMaterialUi(),
+       );
+     } else {
+       WidgetsFlutterBinding.ensureInitialized();
+     }
+     // ... existing async setup (Drift, path_provider) ...
+     runApp(kDebugMode
+         ? MarionetteDeviceConfig(child: GlyphApp(...)) // enables set_device_config
+         : GlyphApp(...));
+   }
+   ```
+
+   Wrapping the root in `MarionetteDeviceConfig` enables the
+   `set_device_config` tool (text-scale / bold / brightness sweeps).
+
+### Checking the app
+
+1. `flutter run -d linux --debug`. Grab the VM service URI from the
+   output (`A Dart VM Service ... is available at: http://127.0.0.1:PORT/TOKEN=/`).
+   If the build spinner hides the line, find the app pid and check
+   `ss -tlnp | grep <pid>`.
+2. `connect({uri, required_ui_libraries: ['material_ui']})` — always the
+   first call; it reports whether the UI integration is configured.
+3. Inspect: `get_interactive_elements` (types, text, bounds),
+   `take_screenshots`.
+4. Act: `tap` (by key / identifier / text / type / coordinates),
+   `enter_text` (tap the field first, then `focused_element: true`).
+   IconButtons with only a tooltip have no text — tap them by
+   coordinates from their reported bounds.
+5. Responsiveness sweep: resize the window narrow (~600px) and wide,
+   screenshot each; `set_device_config({text_scale: 1.5})` then `2.0`,
+   screenshot; combine narrow + 2.0× as the worst case. Watch the
+   `flutter run` console for `A RenderFlex overflowed by ...` lines —
+   the objective overflow signal. (`get_logs` needs a `LogCollector`
+   configured in `MarionetteConfiguration`; the console works without
+   one.) Reset with `set_device_config({reset: true})` when done.
+
+### Hyprland window resizing (Wayland)
+
+wmctrl/xdotool are X11-only. On Hyprland use the Lua API — note that
+`hl.dsp.*` calls only *build* a dispatcher and must be wrapped in
+`hl.dispatch(...)` to execute, and tiled windows must be floated
+before an exact resize sticks:
+
+```sh
+hyprctl eval 'hl.dispatch(hl.dsp.window.float({window="address:0x..."}))'
+hyprctl eval 'hl.dispatch(hl.dsp.window.resize({x=600,y=810,window="address:0x..."}))'
+# window address from: hyprctl clients -j
+```
+
+### Caveats
+
+- **Secrets leak into the element tree.** `get_interactive_elements`
+  reports a TextField's real text even when `obscureText: true`
+  (visually masked). Anyone with the VM service URI can read API keys
+  this way — rotate keys after agent sessions that touched settings
+  pages.
+- The red DEBUG banner (debug builds) overlays the top-right corner
+  and can cover header icons in screenshots — not a layout bug.
+- The `kDebugMode` gate keeps release binaries free of the binding.
 
 ## Conventions
 

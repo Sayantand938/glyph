@@ -3,9 +3,6 @@ import 'dart:async';
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../shared/search/query_ast.dart';
-import '../../shared/search/query_evaluator.dart';
-import '../../shared/search/query_parser.dart';
 import '../../shared/widgets/empty_state.dart';
 import '../../shared/widgets/error_state.dart';
 import '../../shared/widgets/flag_badge.dart';
@@ -14,6 +11,7 @@ import '../../ui/components/app_button.dart';
 import '../../ui/components/app_clear_button.dart';
 import '../../ui/components/app_icon_button.dart';
 import '../../ui/components/app_input.dart';
+import '../../ui/components/app_menu_label.dart';
 import '../notes/note_editor_screen.dart';
 import 'widgets/note_card.dart';
 
@@ -33,13 +31,15 @@ import 'widgets/note_card.dart';
 /// suspend/unsuspend/flag/delete; the header's back button becomes a
 /// × that exits select mode.
 ///
-/// Search uses a DSL query language parsed by [parseQuery] and
-/// evaluated client-side by [evaluateQuery] against every note.
+/// Search sends a DSL query string to the backend, which parses and
+/// executes it behind the contract (see glyph_core's
+/// application/search) — the frontend never filters datasets itself.
 /// Fields: `tag:`, `deck:`, `flag:`, `is:` (suspended/flagged/due/new/
 /// leeched), plus free-text and quoted phrases. Operators: implicit
-/// AND (space), `OR`, `NOT` / `-` prefix, parentheses. The numeric
-/// FSRS fields (`stability:`, `difficulty:`, `retrievability:`) parse
-/// but no-op until the contract serves memory-state data.
+/// AND (space), `OR`, `NOT` / `-` prefix, parentheses. Parse errors
+/// arrive as ApiFailure(400) and surface inline. The numeric FSRS
+/// fields (`stability:`, `difficulty:`, `retrievability:`) parse but
+/// no-op until the contract serves memory-state data.
 class BrowseScreen extends StatefulWidget {
   const BrowseScreen({
     super.key,
@@ -97,31 +97,15 @@ class _BrowseScreenState extends State<BrowseScreen> {
     // query's result may reach the UI.
     final seq = ++_requestSeq;
 
-    // Parse the DSL query. Parse errors surface inline.
-    QueryNode? ast;
     try {
-      ast = parseQuery(_search.text);
-    } on FormatException catch (e) {
+      // The query language executes behind the contract — the
+      // frontend sends the string and renders what the backend
+      // returns. Parse errors arrive as ApiFailure(400) and surface
+      // inline through the same error path.
+      final list = await widget.backend.searchNotes(_search.text);
       if (!mounted || seq != _requestSeq) return;
       setState(() {
-        _error = e.message;
-        _loading = false;
-      });
-      return;
-    }
-
-    try {
-      // Fetch all notes — DSL filtering happens client-side so the
-      // full query language (AND/OR/NOT, field filters) works without
-      // backend changes. FSRS fields (stability, difficulty, is:due)
-      // are parsed but no-op until the contract serves that data.
-      final list = await widget.backend.searchNotes('');
-      if (!mounted || seq != _requestSeq) return;
-      final filtered = list.items
-          .where((note) => evaluateQuery(ast, note))
-          .toList();
-      setState(() {
-        _results = filtered;
+        _results = list.items;
         _loading = false;
         _error = null;
         // Drop selected cards that left the result set.
@@ -363,8 +347,20 @@ class _BrowseScreenState extends State<BrowseScreen> {
         }
       },
       itemBuilder: (context) => [
-        const PopupMenuItem(value: 'suspend', child: Text('Suspend')),
-        const PopupMenuItem(value: 'unsuspend', child: Text('Unsuspend')),
+        const PopupMenuItem(
+          value: 'suspend',
+          child: AppMenuLabel(
+            icon: Icons.pause_circle_outline,
+            label: 'Suspend',
+          ),
+        ),
+        const PopupMenuItem(
+          value: 'unsuspend',
+          child: AppMenuLabel(
+            icon: Icons.play_circle_outline,
+            label: 'Unsuspend',
+          ),
+        ),
         const PopupMenuDivider(),
         for (final flag in CardFlag.values)
           PopupMenuItem(
@@ -378,7 +374,10 @@ class _BrowseScreenState extends State<BrowseScreen> {
             ),
           ),
         const PopupMenuDivider(),
-        const PopupMenuItem(value: 'delete', child: Text('Delete')),
+        const PopupMenuItem(
+          value: 'delete',
+          child: AppMenuLabel(icon: Icons.delete_outline, label: 'Delete'),
+        ),
       ],
     );
   }
@@ -530,6 +529,7 @@ class _BrowseScreenState extends State<BrowseScreen> {
             _selectionMode && _selectedCardIds.contains(browseNote.cardId);
         return NoteCard(
           browseNote: browseNote,
+          optionCount: widget.backend.limits.answerOptionCount,
           selected: selected,
           onTap: _selectionMode ? () => _toggleSelect(browseNote) : null,
           onLongPress: _selectionMode
@@ -553,12 +553,23 @@ class _BrowseScreenState extends State<BrowseScreen> {
       tooltip: 'Card actions',
       onSelected: (action) => _onRowAction(action, browseNote),
       itemBuilder: (context) => [
-        const PopupMenuItem(value: 'edit', child: Text('Edit')),
-        const PopupMenuItem(value: 'delete', child: Text('Delete')),
+        const PopupMenuItem(
+          value: 'edit',
+          child: AppMenuLabel(icon: Icons.edit_outlined, label: 'Edit'),
+        ),
+        const PopupMenuItem(
+          value: 'delete',
+          child: AppMenuLabel(icon: Icons.delete_outline, label: 'Delete'),
+        ),
         const PopupMenuDivider(),
         PopupMenuItem(
           value: 'toggle_suspend',
-          child: Text(browseNote.suspended ? 'Unsuspend' : 'Suspend'),
+          child: AppMenuLabel(
+            icon: browseNote.suspended
+                ? Icons.play_circle_outline
+                : Icons.pause_circle_outline,
+            label: browseNote.suspended ? 'Unsuspend' : 'Suspend',
+          ),
         ),
         const PopupMenuDivider(),
         for (final flag in CardFlag.values)

@@ -329,13 +329,19 @@ class _TagManagementPageState extends State<TagManagementPage> {
               }
             },
             itemBuilder: (context) => [
-              const PopupMenuItem(value: 'rename', child: Text('Rename')),
+              const PopupMenuItem(
+                value: 'rename',
+                child: AppMenuLabel(icon: Icons.edit_outlined, label: 'Rename'),
+              ),
               const PopupMenuItem(
                 value: 'merge',
-                child: Text('Merge into…'),
+                child: AppMenuLabel(icon: Icons.merge, label: 'Merge into…'),
               ),
               const PopupMenuDivider(),
-              const PopupMenuItem(value: 'delete', child: Text('Delete')),
+              const PopupMenuItem(
+                value: 'delete',
+                child: AppMenuLabel(icon: Icons.delete_outline, label: 'Delete'),
+              ),
             ],
           ),
         ],

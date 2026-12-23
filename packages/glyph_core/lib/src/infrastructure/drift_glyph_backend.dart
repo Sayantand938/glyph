@@ -16,10 +16,12 @@ import '../domain/deck.dart';
 import '../domain/fsrs.dart';
 import '../domain/fsrs_optimizer.dart';
 import '../domain/note.dart';
-import '../domain/note_search.dart';
 import '../application/api_failure.dart';
 import '../application/contract.dart';
 import '../application/facade.dart';
+import '../application/search/query_ast.dart';
+import '../application/search/query_evaluator.dart';
+import '../application/search/query_parser.dart';
 import '../application/validation.dart';
 import 'database.dart' as db;
 import 'deck_stats.dart';
@@ -380,6 +382,16 @@ class DriftGlyphBackend implements GlyphBackend {
     String? tag,
     CardFlag? flag,
   }) async {
+    // The DSL executes here, behind the contract. Parse failures are
+    // client errors: the message carries the position for inline
+    // display in the frontend.
+    QueryNode? ast;
+    try {
+      ast = parseQuery(query);
+    } on FormatException catch (e) {
+      throw ApiFailure(400, e.message);
+    }
+
     final rows = await (_db.select(_db.notes)
           ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
         .get();
@@ -408,22 +420,22 @@ class DriftGlyphBackend implements GlyphBackend {
       if (tagNoteIds != null && !tagNoteIds.contains(r.id)) continue;
       final note = toNote(r, tags: tags[r.id] ?? '');
       final deckName = deckNames[note.deckId] ?? '';
-      if (!noteMatchesQuery(note, deckName, query)) continue;
       final state = cardStates[note.id];
       if (state == null) continue; // 1:1 rule — every note has a card
       if (flag != null && state.flag != flag) continue;
-      items.add(
-        BrowseNote(
-          note: note,
-          deckName: deckName,
-          cardId: state.cardId,
-          suspended: state.suspended,
-          flag: state.flag,
-          reps: state.reps,
-          lapses: state.lapses,
-          due: state.due,
-        ),
+      final browseNote = BrowseNote(
+        note: note,
+        deckName: deckName,
+        cardId: state.cardId,
+        suspended: state.suspended,
+        flag: state.flag,
+        reps: state.reps,
+        lapses: state.lapses,
+        due: state.due,
       );
+      // DSL evaluation happens in the backend, never in the frontend.
+      if (!evaluateQuery(ast, browseNote)) continue;
+      items.add(browseNote);
     }
     return BrowseList(items: items, totalItems: items.length);
   }

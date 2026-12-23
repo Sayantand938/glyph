@@ -511,7 +511,11 @@ class _NoteEditorFormState extends State<NoteEditorForm> {
   /// Rebuilds on every keystroke via the controllers as listenables.
   Widget _buildPreview(ColorScheme scheme) {
     final ink = scheme.onSurface;
-    final options = [_option1, _option2, _option3, _option4];
+    // The controllers are this form's own state; how many options
+    // exist is the backend's call (Limits.answerOptionCount).
+    final options = [_option1, _option2, _option3, _option4]
+        .take(widget.backend.limits.answerOptionCount)
+        .toList();
     return ListenableBuilder(
       listenable: Listenable.merge(_controllers),
       builder: (context, _) {

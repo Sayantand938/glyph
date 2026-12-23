@@ -44,6 +44,12 @@ class Note {
   final String tags;
 
   final DateTime createdAt;
+
+  /// The option texts in order (option1..option4). Clients read this
+  /// instead of enumerating the fields themselves, so the field
+  /// layout stays a backend-side concern; how many are shown comes
+  /// from [Limits.answerOptionCount].
+  List<String> get options => [option1, option2, option3, option4];
 }
 
 /// A deck together with its live counts. Counts are SQL aggregates

@@ -28,7 +28,7 @@ class GridBackground extends StatelessWidget {
       painter: _DotGridPainter(
         spacing: spacing,
         dotRadius: dotRadius,
-        color: scheme.onSurface.withValues(alpha: 0.5),
+        color: scheme.onSurface.withValues(alpha: 0.2),
       ),
       child: const SizedBox.expand(),
     );

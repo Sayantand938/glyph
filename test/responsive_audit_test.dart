@@ -123,23 +123,22 @@ void main() {
         expect(tester.getSize(add).height, greaterThanOrEqualTo(48));
       });
 
-      testWidgets('study: prompt and revealed states render', (tester) async {
+      testWidgets('study: prompt and answered states render', (tester) async {
         final backend = await seededBackend();
         await pumpAt(tester, size, backend);
         await tester.tap(find.text('Spanish'));
         await tester.pumpAndSettle();
         await tester.tap(find.text('Study now'));
         await tester.pumpAndSettle();
-        expect(find.text('Show answer'), findsOneWidget);
-        final show = find.widgetWithText(FilledButton, 'Show answer');
-        expect(tester.getSize(show).height, greaterThanOrEqualTo(48));
+        // No reveal button — the options themselves take the answer.
+        expect(find.text('Show answer'), findsNothing);
 
-        await tester.tap(show);
+        await tester.tap(find.text('Hola'));
         await tester.pumpAndSettle();
-        expect(find.text('Pass'), findsOneWidget);
-        expect(find.text('Fail'), findsOneWidget);
-        final pass = find.widgetWithText(FilledButton, 'Pass');
-        expect(tester.getSize(pass).height, greaterThanOrEqualTo(48));
+        // Feedback: correct option checked, Next is a 48dp-class target.
+        expect(find.byIcon(Icons.check), findsOneWidget);
+        final next = find.widgetWithText(FilledButton, 'Next');
+        expect(tester.getSize(next).height, greaterThanOrEqualTo(48));
       });
 
       testWidgets('browse: list, search, and cards render', (tester) async {

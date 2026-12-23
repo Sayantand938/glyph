@@ -2,6 +2,13 @@
 ///
 /// Evaluates a [QueryNode] AST (from `query_ast.dart`) against a
 /// [BrowseNote] and returns whether the note matches. Pure — no I/O.
+/// Lives in the core so every backend executes the same query
+/// language; frontends send the query string and never filter
+/// datasets themselves.
+///
+/// Free text (bare words and quoted phrases) searches the question,
+/// options, explanation, tags and deck name — the same fields as
+/// [noteMatchesQuery], so the DSL is a superset of the simple search.
 ///
 /// Supported filters:
 /// - `tag:<value>`     — note tags (comma-separated), case-insensitive
@@ -19,7 +26,10 @@
 ///   parsed but does not filter.
 library;
 
-import 'package:glyph_core/glyph_core.dart';
+import '../../domain/card.dart';
+import '../../domain/note.dart';
+import '../../domain/note_search.dart';
+import '../contract.dart';
 
 import 'query_ast.dart';
 
@@ -46,29 +56,17 @@ bool _evaluate(QueryNode node, BrowseNote note) {
 // ---- TextNode ----
 
 bool _matchText(String text, bool phrase, BrowseNote note) {
-  final n = note.note;
-  final fields = [
-    n.question,
-    n.option1,
-    n.option2,
-    n.option3,
-    n.option4,
-    n.explanation,
-  ];
-  final needle = text.toLowerCase();
+  // Free text searches the same fields the backend's simple token
+  // search has always covered — question, options, explanation, tags
+  // and deck name (domain/note_search.dart) — so DSL queries are a
+  // strict superset of the old search behavior.
   if (phrase) {
-    // Exact substring match against any searchable field.
-    return fields.any((f) => f.toLowerCase().contains(needle));
+    // Exact substring against the joined searchable text.
+    return searchableText(note.note, note.deckName)
+        .contains(text.toLowerCase());
   }
-  // All words must appear (split on whitespace).
-  final words = text
-      .toLowerCase()
-      .split(RegExp(r'\s+'))
-      .where((w) => w.isNotEmpty);
-  return fields.any((f) {
-    final lower = f.toLowerCase();
-    return words.every(lower.contains);
-  });
+  // Every word must appear somewhere in the searchable text.
+  return noteMatchesQuery(note.note, note.deckName, text);
 }
 
 // ---- FilterNode ----

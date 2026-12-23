@@ -1,6 +1,6 @@
-import 'package:flutter_test/flutter_test.dart';
-import 'package:glyph/shared/search/query_ast.dart';
-import 'package:glyph/shared/search/query_evaluator.dart';
+import 'package:test/test.dart';
+
+
 import 'package:glyph_core/glyph_core.dart';
 
 BrowseNote makeNote({

@@ -60,13 +60,23 @@ abstract interface class GlyphBackend {
   /// `explanation` / `tags` on invalid input.
   Future<Note> createNote(int deckId, NoteInput input);
 
-  /// Searches all notes across all decks, oldest first. Every
-  /// whitespace-separated token of [query] must appear (case-insensitive
-  /// substring) in the note's question, options, explanation, tags, or
-  /// deck name. A blank query returns every note.
+  /// Searches all notes across all decks, oldest first, executing the
+  /// Glyph search DSL (see `application/search/query_parser.dart`):
+  /// free text, `tag:` / `deck:` / `flag:` / `is:` filters, AND / OR /
+  /// NOT and parentheses. A blank query returns every note. Free text
+  /// matches the question, options, explanation, tags and deck name.
   ///
-  /// [tag] restricts results to notes carrying that exact tag name
-  /// (case-insensitive); [flag] restricts to cards with that flag.
+  /// The query language executes HERE, behind the contract — frontends
+  /// send the query string and never filter datasets themselves.
+  /// Filtering runs in the backend process over the fetched rows; SQL
+  /// pushdown is a backend-internal optimization that must not change
+  /// these semantics.
+  ///
+  /// Throws [ApiFailure] (400) when the query fails to parse — the
+  /// message carries the position of the problem for inline display.
+  ///
+  /// [tag] and [flag] are convenience filters ANDed with the query
+  /// (both are also expressible as `tag:` / `flag:` DSL fields).
   Future<BrowseList> searchNotes(
     String query, {
     String? tag,

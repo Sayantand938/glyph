@@ -4,15 +4,21 @@ The query language for the **Browse** screen's search field. Type a query,
 press **Enter** (PC) or the keyboard's **search key** (mobile) to run it —
 results also update live as you type (300 ms debounce).
 
-- Parser: `lib/shared/search/query_parser.dart` (`parseQuery`)
-- AST: `lib/shared/search/query_ast.dart` (`QueryNode` hierarchy)
-- Evaluator: `lib/shared/search/query_evaluator.dart` (`evaluateQuery`)
+- Parser: `packages/glyph_core/lib/src/application/search/query_parser.dart`
+  (`parseQuery`)
+- AST: `packages/glyph_core/lib/src/application/search/query_ast.dart`
+  (`QueryNode` hierarchy)
+- Evaluator: `packages/glyph_core/lib/src/application/search/query_evaluator.dart`
+  (`evaluateQuery`)
+- Contract: `GlyphBackend.searchNotes(query)` — the frontend sends the
+  query string and renders the results
 - UI: `lib/features/browse/browse_screen.dart`
 
-Filtering happens **client-side**: the screen fetches all notes via
-`backend.searchNotes('')` and evaluates the AST against each `BrowseNote`.
-Parse errors (unknown field, unknown value, bad syntax) surface inline as
-an error card with the position of the problem.
+The query language executes **behind the contract**, in the backend:
+the frontend never fetches a dataset to filter it locally. Parse errors
+(unknown field, unknown value, bad syntax) come back as
+`ApiFailure(400)` whose message carries the position of the problem and
+surface inline as an error card.
 
 ## Quick reference
 
@@ -87,18 +93,19 @@ deck:Spanish is:leeched
 
 ### Free text and phrases
 
-Bare words search the question, all four options, and the explanation
-(case-insensitive). A bare word matches when **all** its whitespace-separated
-words appear in at least one field. A quoted phrase is an exact substring
-match against any one field.
+Bare words search the question, all four options, the explanation,
+**tags**, and the **deck name** (case-insensitive substring) — the same
+fields the backend's simple token search has always covered. A bare
+query matches when **all** its whitespace-separated words appear
+somewhere in that searchable text. A quoted phrase is an exact
+substring match against the same text. Use `tag:` when you want an
+exact tag-name match rather than a substring.
 
 ```
 capital
 "capital of spain"
 hello goodbye
 ```
-
-Tags are **not** searched by free text — use `tag:` for those.
 
 ### Numeric fields (parsed, not yet filtering)
 
@@ -170,5 +177,10 @@ deck:Spanish is:leeched
   values are single tokens (no spaces) — quote only works for free text.
 - `is:` / `flag:` values are validated at parse time; `tag:` / `deck:` values
   are not (they simply match nothing if absent).
-- Evaluation is pure and synchronous — no I/O, easily unit-tested
-  (`test/search/query_parser_test.dart`, `test/search/query_evaluator_test.dart`).
+- Execution happens in the backend (`GlyphBackend.searchNotes`), which parses
+  the query and evaluates it against each note; parse failures throw
+  `ApiFailure(400)`. SQL pushdown is a backend-internal optimization that
+  must not change these semantics.
+- The parser, AST and evaluator are pure Dart in `glyph_core`
+  (`application/search/`), shared by every backend implementation and
+  unit-tested in `packages/glyph_core/test/search/`.

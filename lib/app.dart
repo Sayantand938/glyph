@@ -91,10 +91,7 @@ class _GlyphBootstrapAppState extends State<GlyphBootstrapApp> {
         final n = browse.note;
         for (final field in [
           n.question,
-          n.option1,
-          n.option2,
-          n.option3,
-          n.option4,
+          ...n.options,
           n.explanation,
           n.tags,
         ]) {

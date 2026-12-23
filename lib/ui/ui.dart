@@ -15,6 +15,7 @@ export 'components/app_clear_button.dart';
 export 'components/app_dropdown.dart';
 export 'components/app_icon_button.dart';
 export 'components/app_input.dart';
+export 'components/app_menu_label.dart';
 export 'components/app_segmented_button.dart';
 export 'components/app_text_input_dialog.dart';
 export 'components/app_toggle.dart';
