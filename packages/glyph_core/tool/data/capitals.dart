@@ -1,0 +1,67 @@
+import 'sample_fact.dart';
+
+/// 50 country -> capital facts. Distractors are drawn from the same
+/// pool of capitals by the seeder, so every option is plausible.
+const List<(String, String, String, String)> _raw = [
+  ('France', 'Paris', 'On the Seine; France\'s largest city.', 'europe'),
+  ('Germany', 'Berlin', 'Reunified Germany\'s capital since 1990.', 'europe'),
+  ('Italy', 'Rome', 'Italy\'s capital since 1871.', 'europe'),
+  ('Spain', 'Madrid', 'Spain\'s capital since 1561.', 'europe'),
+  ('Portugal', 'Lisbon', 'Portugal\'s capital on the Atlantic coast.', 'europe'),
+  ('Netherlands', 'Amsterdam', 'Official capital; government sits in The Hague.', 'europe'),
+  ('Belgium', 'Brussels', 'Also the de facto capital of the EU.', 'europe'),
+  ('Switzerland', 'Bern', 'Switzerland\'s federal city (de facto capital).', 'europe'),
+  ('Austria', 'Vienna', 'On the Danube; once the Habsburg seat.', 'europe'),
+  ('Poland', 'Warsaw', 'On the Vistula; rebuilt after WWII.', 'europe'),
+  ('United Kingdom', 'London', 'On the Thames; capital since Roman Londinium.', 'europe'),
+  ('Ireland', 'Dublin', 'On the River Liffey, in the east of Ireland.', 'europe'),
+  ('Norway', 'Oslo', 'At the head of the Oslofjord.', 'europe'),
+  ('Sweden', 'Stockholm', 'Built across 14 islands on the Baltic.', 'europe'),
+  ('Finland', 'Helsinki', 'On the Gulf of Finland.', 'europe'),
+  ('Denmark', 'Copenhagen', 'Spread over Zealand and Amager islands.', 'europe'),
+  ('Greece', 'Athens', 'One of the world\'s oldest capital cities.', 'europe'),
+  ('Turkey', 'Ankara', 'Capital since 1923; Istanbul is larger.', 'asia'),
+  ('Russia', 'Moscow', 'On the Moskva River in western Russia.', 'europe'),
+  ('Ukraine', 'Kyiv', 'On the Dnieper River.', 'europe'),
+  ('Egypt', 'Cairo', 'On the Nile, near the pyramids of Giza.', 'africa'),
+  ('Nigeria', 'Abuja', 'Planned capital since 1991; Lagos is larger.', 'africa'),
+  ('Kenya', 'Nairobi', 'East Africa\'s tech hub, founded in 1899.', 'africa'),
+  ('South Africa', 'Pretoria', 'Administrative capital; Cape Town is legislative.', 'africa'),
+  ('Morocco', 'Rabat', 'On the Atlantic coast at the Bou Regreg mouth.', 'africa'),
+  ('Ethiopia', 'Addis Ababa', 'High-altitude capital; seat of the African Union.', 'africa'),
+  ('Ghana', 'Accra', 'On the Gulf of Guinea coast.', 'africa'),
+  ('United States', 'Washington, D.C.', 'Federal district on the Potomac River.', 'north-america'),
+  ('Canada', 'Ottawa', 'On the Ottawa River in Ontario.', 'north-america'),
+  ('Mexico', 'Mexico City', 'Built on the Aztec city of Tenochtitlan.', 'north-america'),
+  ('Brazil', 'Brasília', 'Planned capital inaugurated in 1960.', 'south-america'),
+  ('Argentina', 'Buenos Aires', 'On the Río de la Plata estuary.', 'south-america'),
+  ('Chile', 'Santiago', 'In the Andes foothills of central Chile.', 'south-america'),
+  ('Peru', 'Lima', 'On the Pacific coast of Peru.', 'south-america'),
+  ('Colombia', 'Bogotá', 'High-altitude capital in the Andes.', 'south-america'),
+  ('Cuba', 'Havana', 'On the Florida Straits.', 'caribbean'),
+  ('China', 'Beijing', 'China\'s capital for most of the last 600 years.', 'asia'),
+  ('Japan', 'Tokyo', 'Capital since 1868; formerly called Edo.', 'asia'),
+  ('India', 'New Delhi', 'India\'s capital since 1911.', 'asia'),
+  ('Pakistan', 'Islamabad', 'Planned capital built in the 1960s.', 'asia'),
+  ('Bangladesh', 'Dhaka', 'On the Buriganga River delta.', 'asia'),
+  ('Thailand', 'Bangkok', 'On the Chao Phraya river delta.', 'asia'),
+  ('Vietnam', 'Hanoi', 'On the Red River in northern Vietnam.', 'asia'),
+  ('Indonesia', 'Jakarta', 'On Java; the planned new capital is Nusantara.', 'asia'),
+  ('Philippines', 'Manila', 'On Manila Bay, on the island of Luzon.', 'asia'),
+  ('South Korea', 'Seoul', 'On the Han River.', 'asia'),
+  ('Australia', 'Canberra', 'Planned capital between Sydney and Melbourne.', 'oceania'),
+  ('New Zealand', 'Wellington', 'At the southern tip of the North Island.', 'oceania'),
+  ('Saudi Arabia', 'Riyadh', 'In the Najd desert of central Arabia.', 'asia'),
+  ('Israel', 'Jerusalem', 'Ancient city in the Judean mountains.', 'asia'),
+];
+
+/// The 50 facts, with uniform question phrasing.
+final List<SampleFact> capitalsFacts = [
+  for (final (country, capital, note, region) in _raw)
+    (
+      question: 'What is the capital of $country?',
+      correct: capital,
+      explanation: note,
+      tags: 'capitals,$region',
+    ),
+];

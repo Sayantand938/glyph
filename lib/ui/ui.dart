@@ -1,0 +1,15 @@
+/// Glyph UI — the neo-brutalist component kit.
+///
+/// Barrel export for the whole kit: tokens, the lift physics
+/// primitive, and the components. Feature screens import from here
+/// (or from the individual files) instead of raw Material leaf
+/// widgets.
+library;
+
+export 'tokens.dart';
+export 'primitives/brutal_lift.dart';
+export 'components/app_badge.dart';
+export 'components/app_button.dart';
+export 'components/app_card.dart';
+export 'components/app_icon_button.dart';
+export 'components/app_input.dart';

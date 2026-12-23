@@ -1,0 +1,67 @@
+import 'sample_fact.dart';
+
+/// 50 country -> currency facts. Countries using the euro were left
+/// out so every correct answer in the pool is distinct.
+const List<(String, String, String, String)> _raw = [
+  ('United States', 'US Dollar', 'Divided into 100 cents; the world\'s reserve currency.', 'north-america'),
+  ('United Kingdom', 'Pound Sterling', 'The oldest currency still in use.', 'europe'),
+  ('Japan', 'Japanese Yen', 'Divided into 100 sen (rarely used now).', 'asia'),
+  ('India', 'Indian Rupee', 'Divided into 100 paise.', 'asia'),
+  ('China', 'Renminbi (Yuan)', 'Yuan is the unit; issued by the PBOC.', 'asia'),
+  ('Russia', 'Russian Ruble', 'Divided into 100 kopecks.', 'europe'),
+  ('Brazil', 'Brazilian Real', 'Introduced in 1994 to tame hyperinflation.', 'south-america'),
+  ('Mexico', 'Mexican Peso', 'Divided into 100 centavos.', 'north-america'),
+  ('Canada', 'Canadian Dollar', 'The one-dollar coin is called the "loonie".', 'north-america'),
+  ('Australia', 'Australian Dollar', 'Decimalised in 1966.', 'oceania'),
+  ('Switzerland', 'Swiss Franc', 'Also used in Liechtenstein.', 'europe'),
+  ('Sweden', 'Swedish Krona', 'Divided into 100 öre.', 'europe'),
+  ('Norway', 'Norwegian Krone', 'Divided into 100 øre.', 'europe'),
+  ('Denmark', 'Danish Krone', 'Pegged to the euro through ERM II.', 'europe'),
+  ('Poland', 'Polish Zloty', 'Divided into 100 groszy.', 'europe'),
+  ('Turkey', 'Turkish Lira', 'Re-denominated in 2005, dropping six zeros.', 'asia'),
+  ('South Korea', 'South Korean Won', 'Divided into 100 jeon (rarely used).', 'asia'),
+  ('Thailand', 'Thai Baht', 'Divided into 100 satang.', 'asia'),
+  ('Indonesia', 'Indonesian Rupiah', 'Divided into 100 sen (rarely used).', 'asia'),
+  ('Vietnam', 'Vietnamese Dong', 'Among the lowest-valued currency units.', 'asia'),
+  ('Philippines', 'Philippine Peso', 'Divided into 100 centavos.', 'asia'),
+  ('Pakistan', 'Pakistani Rupee', 'Divided into 100 paise.', 'asia'),
+  ('Bangladesh', 'Bangladeshi Taka', 'Divided into 100 poisha.', 'asia'),
+  ('Sri Lanka', 'Sri Lankan Rupee', 'Divided into 100 cents.', 'asia'),
+  ('Nepal', 'Nepalese Rupee', 'Pegged to the Indian rupee.', 'asia'),
+  ('Egypt', 'Egyptian Pound', 'Divided into 100 piastres.', 'africa'),
+  ('Nigeria', 'Nigerian Naira', 'Introduced in 1973 when Nigeria decimalised.', 'africa'),
+  ('Kenya', 'Kenyan Shilling', 'Divided into 100 cents.', 'africa'),
+  ('South Africa', 'South African Rand', 'Named after the Witwatersrand gold ridge.', 'africa'),
+  ('Morocco', 'Moroccan Dirham', 'Divided into 100 centimes.', 'africa'),
+  ('Ghana', 'Ghanaian Cedi', 'Re-denominated in 2007.', 'africa'),
+  ('Ethiopia', 'Ethiopian Birr', 'Divided into 100 cents.', 'africa'),
+  ('Argentina', 'Argentine Peso', 'Divided into 100 centavos.', 'south-america'),
+  ('Chile', 'Chilean Peso', 'Divided into 100 centavos (rarely used).', 'south-america'),
+  ('Colombia', 'Colombian Peso', 'Divided into 100 centavos.', 'south-america'),
+  ('Peru', 'Peruvian Sol', 'Divided into 100 céntimos.', 'south-america'),
+  ('Cuba', 'Cuban Peso', 'Divided into 100 centavos.', 'caribbean'),
+  ('Saudi Arabia', 'Saudi Riyal', 'Divided into 100 halalas.', 'asia'),
+  ('Israel', 'Israeli New Shekel', 'Divided into 100 agorot.', 'asia'),
+  ('United Arab Emirates', 'UAE Dirham', 'Divided into 100 fils.', 'asia'),
+  ('Qatar', 'Qatari Riyal', 'Divided into 100 dirhams.', 'asia'),
+  ('Singapore', 'Singapore Dollar', 'Divided into 100 cents.', 'asia'),
+  ('Malaysia', 'Malaysian Ringgit', 'Divided into 100 sen.', 'asia'),
+  ('New Zealand', 'New Zealand Dollar', 'Divided into 100 cents.', 'oceania'),
+  ('Ukraine', 'Ukrainian Hryvnia', 'Divided into 100 kopiykas.', 'europe'),
+  ('Hungary', 'Hungarian Forint', 'Divided into 100 fillér (rarely used).', 'europe'),
+  ('Czechia', 'Czech Koruna', 'Divided into 100 haléřů (rarely used).', 'europe'),
+  ('Romania', 'Romanian Leu', 'Divided into 100 bani.', 'europe'),
+  ('Bulgaria', 'Bulgarian Lev', 'Pegged to the euro under a currency board.', 'europe'),
+  ('Iceland', 'Icelandic Króna', 'Divided into 100 aurar (rarely used).', 'europe'),
+];
+
+/// The 50 facts, with uniform question phrasing.
+final List<SampleFact> currenciesFacts = [
+  for (final (country, currency, note, region) in _raw)
+    (
+      question: 'What is the currency of $country?',
+      correct: currency,
+      explanation: note,
+      tags: 'currency,$region',
+    ),
+];

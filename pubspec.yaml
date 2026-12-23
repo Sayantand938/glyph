@@ -1,0 +1,49 @@
+name: glyph
+description: "Glyph — monochrome flashcards."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+  glyph_core:
+    path: packages/glyph_core
+  flutter_svg: ^2.6.0
+  path_provider: ^2.1.7
+  flutter_markdown_plus: ^1.1.0
+  flutter_math_fork: ^0.7.4
+  super_clipboard: ^0.9.1
+  markdown: ^7.4.0
+  uuid: ^4.7.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  # E2E driver (tool/e2e_main.dart) — Marionette bridge for driving the
+  # running app from the marionette CLI. Dev-only: never imported by
+  # lib/ production code.
+  marionette_flutter: ^1.0.0
+  marionette_material: ^1.0.0
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    - assets/grid.svg
+
+  fonts:
+    - family: JetBrains Mono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/JetBrainsMono-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/JetBrainsMono-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/JetBrainsMono-ExtraBold.ttf
+          weight: 800
