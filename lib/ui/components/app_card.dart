@@ -10,9 +10,16 @@ import '../tokens.dart';
 /// When [hoverLift] is non-null the card lifts up-left on hover while
 /// the hard shadow stays put (BrutalLift cancels the lift against the
 /// shadow offset, so the gap widens); null renders a static card.
+/// When the card is tappable ([onTap] non-null) it also sinks
+/// down-right into its shadow while pressed, matching [AppButton]'s
+/// press feedback. Press takes priority over hover.
+///
 /// The [MouseRegion] sits outside the lift transform so the hover
 /// area stays on the card's layout bounds — otherwise the lift itself
-/// would cause enter/exit flicker at the card's edge.
+/// would cause enter/exit flicker at the card's edge. Press is
+/// observed through a raw [Listener] inside the MouseRegion, which
+/// never competes with the InkWell's own gestures — the tap stays on
+/// the InkWell for semantics and tests.
 ///
 /// The tap stays on an [InkWell] for semantics and tests; [mouseCursor]
 /// overrides its cursor (the InkWell default resolves to the basic
@@ -28,6 +35,7 @@ class AppCard extends StatefulWidget {
     this.borderWidth = AppTokens.borderThin,
     this.radius = AppTokens.radiusMd,
     this.hoverLift,
+    this.pressLift = AppTokens.pressLift,
     this.baseOffset = AppTokens.shadowOffset,
     this.grayShadow = false,
     this.mouseCursor,
@@ -46,8 +54,13 @@ class AppCard extends StatefulWidget {
   final double radius;
 
   /// Hover lift in logical pixels (negative = up-left), or null for
-  /// a static card that never moves.
+  /// a static card that never moves on hover.
   final double? hoverLift;
+
+  /// Press lift in logical pixels (positive = down-right into the
+  /// shadow), or null to disable press feedback. Only applies when
+  /// [onTap] is non-null.
+  final double? pressLift;
 
   /// Resting shadow offset; the hover offset grows to cancel the lift.
   final double baseOffset;
@@ -64,6 +77,7 @@ class AppCard extends StatefulWidget {
 
 class _AppCardState extends State<AppCard> {
   bool _hover = false;
+  bool _press = false;
 
   @override
   Widget build(BuildContext context) {
@@ -94,7 +108,11 @@ class _AppCardState extends State<AppCard> {
     );
 
     final hoverLift = widget.hoverLift;
-    if (hoverLift == null) {
+    final pressLift = widget.pressLift;
+    final interactive = widget.onTap != null || widget.onLongPress != null;
+
+    // Static card: no hover, no press.
+    if (hoverLift == null && (!interactive || pressLift == null)) {
       return BrutalLift(
         lift: 0,
         baseOffset: widget.baseOffset,
@@ -103,15 +121,32 @@ class _AppCardState extends State<AppCard> {
         child: card,
       );
     }
+
+    final targetLift = _press && interactive && pressLift != null
+        ? pressLift
+        : (_hover && hoverLift != null ? hoverLift : 0.0);
+
     return MouseRegion(
       onEnter: (_) => setState(() => _hover = true),
-      onExit: (_) => setState(() => _hover = false),
-      child: BrutalLift(
-        lift: _hover ? hoverLift : 0,
-        baseOffset: widget.baseOffset,
-        grayShadow: widget.grayShadow,
-        radius: widget.radius,
-        child: card,
+      onExit: (_) => setState(() {
+        _hover = false;
+        _press = false;
+      }),
+      child: Listener(
+        onPointerDown: (_) {
+          if (interactive && pressLift != null) {
+            setState(() => _press = true);
+          }
+        },
+        onPointerUp: (_) => setState(() => _press = false),
+        onPointerCancel: (_) => setState(() => _press = false),
+        child: BrutalLift(
+          lift: targetLift,
+          baseOffset: widget.baseOffset,
+          grayShadow: widget.grayShadow,
+          radius: widget.radius,
+          child: card,
+        ),
       ),
     );
   }

@@ -1,9 +1,7 @@
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../ui/components/app_button.dart';
-import '../../ui/components/app_input.dart';
-import '../../ui/tokens.dart';
+import '../../ui/ui.dart';
 
 /// Opens the add-deck flow: modal dialog on wide (desktop/web) layouts,
 /// bottom sheet on compact (phones). Deck creation goes through the

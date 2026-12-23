@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../ui/tokens.dart';
-import '../../../ui/components/app_input.dart';
+import '../../../ui/ui.dart';
 
 /// One option row of the note form — the add/edit comp's structure
 /// (number badge button + input + ANSWER pill) ported to the app's

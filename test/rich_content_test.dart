@@ -1,8 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:glyph/shared/widgets/csv_table.dart';
-import 'package:glyph/shared/widgets/rich_content.dart';
+import 'package:glyph/shared/widgets/widgets.dart';
 import 'package:glyph/theme/glyph_theme.dart';
 
 void main() {

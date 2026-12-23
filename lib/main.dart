@@ -4,7 +4,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app.dart';
 import 'shared/media/media_store.dart';
-import 'shared/widgets/error_boundary.dart';
+import 'shared/widgets/widgets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

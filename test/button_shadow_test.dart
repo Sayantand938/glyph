@@ -1,8 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:glyph/shared/widgets/empty_state.dart';
-import 'package:glyph/shared/widgets/error_state.dart';
-import 'package:glyph/ui/components/app_button.dart';
+import 'package:glyph/shared/widgets/widgets.dart';
+import 'package:glyph/ui/ui.dart';
 import 'package:glyph/theme/glyph_theme.dart';
 
 /// The two button types: canvas-filled surfaces cast the solid ink

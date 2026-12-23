@@ -1,8 +1,7 @@
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../shared/widgets/empty_state.dart';
-import '../../../shared/widgets/error_state.dart';
+import '../../../shared/widgets/widgets.dart';
 import 'deck_card.dart';
 
 /// Deck grid: loading spinner, error state, empty state, or the deck

@@ -3,8 +3,8 @@ import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:glyph/app.dart';
 import 'package:glyph/features/browse/widgets/note_card.dart';
-import 'package:glyph/shared/widgets/flag_badge.dart';
-import 'package:glyph/ui/components/app_input.dart';
+import 'package:glyph/shared/widgets/widgets.dart';
+import 'package:glyph/ui/ui.dart';
 import 'helpers/fake_glyph_backend.dart';
 
 import 'browse_test.dart' show seedBackend, openBrowse;

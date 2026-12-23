@@ -1,10 +1,8 @@
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../shared/widgets/flag_badge.dart';
-import '../../../shared/widgets/rich_content.dart';
-import '../../../ui/components/app_card.dart';
-import '../../../ui/tokens.dart';
+import '../../../shared/widgets/widgets.dart';
+import '../../../ui/ui.dart';
 
 /// A full note card in browse results — the whole note, no tap-through
 /// needed: deck name and status in the header, then the question, the

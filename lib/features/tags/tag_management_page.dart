@@ -1,10 +1,9 @@
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/error_state.dart';
-import '../../shared/widgets/grid_background.dart';
+import '../../shared/widgets/widgets.dart';
 import '../../ui/ui.dart';
+import 'widgets/widgets.dart';
 
 /// Tag management — a dedicated page for the tag library: add new tags,
 /// rename, merge into another tag, delete, and clean up unused ones.
@@ -15,6 +14,8 @@ import '../../ui/ui.dart';
 ///
 /// All mutations go through the [GlyphBackend] contract
 /// (createTag / renameTag / mergeTags / deleteTag / deleteUnusedTags).
+///
+/// The row and merge-dialog widgets live in [widgets/].
 class TagManagementPage extends StatefulWidget {
   const TagManagementPage({super.key, required this.backend});
 
@@ -110,7 +111,7 @@ class _TagManagementPageState extends State<TagManagementPage> {
     }
     final target = await showDialog<TagInfo>(
       context: context,
-      builder: (context) => _MergeDialog(source: tag, targets: others),
+      builder: (context) => MergeTagDialog(source: tag, targets: others),
     );
     if (target == null) return;
     try {
@@ -167,98 +168,52 @@ class _TagManagementPageState extends State<TagManagementPage> {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
-    return Scaffold(
-      body: Stack(
+    return AppPageShell(
+      maxWidth: 720,
+      wideVerticalPadding: 32,
+      narrowVerticalPadding: 20,
+      builder: (context, isWide) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Positioned.fill(child: GridBackground()),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final isWide = constraints.maxWidth >= 600;
-                return Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      maxWidth: isWide ? 720 : double.infinity,
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: isWide ? 32 : 20,
-                        vertical: isWide ? 32 : 20,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            children: [
-                              AppIconButton(
-                                icon: Icons.arrow_back,
-                                tooltip: 'Back',
-                                bordered: false,
-                                onTap: () => Navigator.of(context).pop(),
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                child: Text(
-                                  'Tags',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: (isWide
-                                          ? textTheme.headlineLarge
-                                          : textTheme.headlineMedium)
-                                      ?.copyWith(
-                                    fontWeight: FontWeight.w800,
-                                    color: scheme.onSurface,
-                                  ),
-                                ),
-                              ),
-                              AppButton(
-                                label: 'Delete unused',
-                                onPressed: _loading ? null : _deleteUnused,
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: isWide ? 28 : 20),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: AppInput(
-                                  controller: _nameController,
-                                  hint: 'New tag name',
-                                  textInputAction: TextInputAction.done,
-                                  onSubmitted: (_) => _addTag(),
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              AppButton(
-                                label: 'Add',
-                                primary: true,
-                                onPressed:
-                                    _adding ? null : _addTag,
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: isWide ? 16 : 12),
-                          Expanded(child: _content(scheme, textTheme)),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
+          AppPageHeader(
+            title: 'Tags',
+            isWide: isWide,
+            actions: [
+              AppButton(
+                label: 'Delete unused',
+                onPressed: _loading ? null : _deleteUnused,
+              ),
+            ],
           ),
+          SizedBox(height: isWide ? 28 : 20),
+          Row(
+            children: [
+              Expanded(
+                child: AppInput(
+                  controller: _nameController,
+                  hint: 'New tag name',
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (_) => _addTag(),
+                ),
+              ),
+              const SizedBox(width: 12),
+              AppButton(
+                label: 'Add',
+                primary: true,
+                onPressed: _adding ? null : _addTag,
+              ),
+            ],
+          ),
+          SizedBox(height: isWide ? 16 : 12),
+          Expanded(child: _content()),
         ],
       ),
     );
   }
 
-  Widget _content(ColorScheme scheme, TextTheme textTheme) {
+  Widget _content() {
     if (_loading) {
-      return Center(
-        child: CircularProgressIndicator(color: scheme.onSurface),
-      );
+      return const Center(child: CircularProgressIndicator());
     }
     if (_error != null) {
       return ErrorState(
@@ -275,13 +230,19 @@ class _TagManagementPageState extends State<TagManagementPage> {
             'they are created on save.',
       );
     }
+    final scheme = Theme.of(context).colorScheme;
     return ListView(
       children: [
         AppCard(
           child: Column(
             children: [
               for (var i = 0; i < _tags.length; i++) ...[
-                _tagRow(scheme, textTheme, _tags[i]),
+                TagRow(
+                  tag: _tags[i],
+                  onRename: () => _renameTag(_tags[i]),
+                  onMerge: () => _mergeTag(_tags[i]),
+                  onDelete: () => _deleteTag(_tags[i]),
+                ),
                 if (i < _tags.length - 1)
                   Divider(height: 1, color: scheme.outlineVariant),
               ],
@@ -291,128 +252,6 @@ class _TagManagementPageState extends State<TagManagementPage> {
         // Room for the card's hard shadow at the viewport edge.
         const SizedBox(height: 8),
       ],
-    );
-  }
-
-  Widget _tagRow(ColorScheme scheme, TextTheme textTheme, TagInfo tag) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              tag.name,
-              overflow: TextOverflow.ellipsis,
-              style: textTheme.bodyLarge?.copyWith(
-                fontWeight: FontWeight.w600,
-                color: scheme.onSurface,
-              ),
-            ),
-          ),
-          Text(
-            '${tag.noteCount} note${tag.noteCount == 1 ? '' : 's'}',
-            style: textTheme.bodySmall?.copyWith(
-              color: scheme.onSurface.withValues(alpha: 0.6),
-            ),
-          ),
-          PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert),
-            tooltip: 'Tag actions',
-            onSelected: (action) {
-              switch (action) {
-                case 'rename':
-                  _renameTag(tag);
-                case 'merge':
-                  _mergeTag(tag);
-                case 'delete':
-                  _deleteTag(tag);
-              }
-            },
-            itemBuilder: (context) => [
-              const PopupMenuItem(
-                value: 'rename',
-                child: AppMenuLabel(icon: Icons.edit_outlined, label: 'Rename'),
-              ),
-              const PopupMenuItem(
-                value: 'merge',
-                child: AppMenuLabel(icon: Icons.merge, label: 'Merge into…'),
-              ),
-              const PopupMenuDivider(),
-              const PopupMenuItem(
-                value: 'delete',
-                child: AppMenuLabel(icon: Icons.delete_outline, label: 'Delete'),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Dialog picking the merge target for a tag.
-class _MergeDialog extends StatelessWidget {
-  const _MergeDialog({required this.source, required this.targets});
-
-  final TagInfo source;
-  final List<TagInfo> targets;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return AlertDialog(
-      backgroundColor: scheme.surfaceContainer,
-      title: Text(
-        'Merge "${source.name}" into…',
-        style: TextStyle(color: scheme.onSurface),
-      ),
-      content: SizedBox(
-        width: double.maxFinite,
-        child: ListView.builder(
-          shrinkWrap: true,
-          itemCount: targets.length,
-          itemBuilder: (context, index) {
-            final target = targets[index];
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: InkWell(
-                onTap: () => Navigator.of(context).pop(target),
-                splashColor: Colors.transparent,
-                highlightColor: Colors.transparent,
-                hoverColor: scheme.onSurface.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppTokens.radiusMd),
-                    border: Border.all(color: scheme.outlineVariant),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          target.name,
-                          style: TextStyle(color: scheme.onSurface),
-                        ),
-                      ),
-                      Text(
-                        '${target.noteCount} '
-                        'note${target.noteCount == 1 ? '' : 's'}',
-                        style: TextStyle(
-                          color: scheme.onSurface.withValues(alpha: 0.6),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            );
-          },
-        ),
-      ),
     );
   }
 }

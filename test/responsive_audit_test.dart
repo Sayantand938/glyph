@@ -3,7 +3,7 @@ import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:glyph/app.dart';
 import 'package:glyph/features/settings/settings_page.dart';
-import 'package:glyph/ui/components/app_input.dart';
+import 'package:glyph/ui/ui.dart';
 import 'helpers/fake_glyph_backend.dart';
 
 /// Phase 4 responsive audit — every screen pumped at the two target

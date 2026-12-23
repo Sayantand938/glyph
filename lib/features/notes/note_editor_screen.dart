@@ -1,10 +1,8 @@
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../shared/widgets/grid_background.dart';
-import '../../ui/components/app_icon_button.dart';
-import '../../ui/components/app_toggle.dart';
-import 'widgets/note_editor_form.dart';
+import '../../ui/ui.dart';
+import 'widgets/widgets.dart';
 
 /// Note editor screen — a full pushed screen (not a modal) so the same
 /// screen serves create and edit. Create mode (no [note]) shows an empty

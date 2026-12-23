@@ -4,7 +4,7 @@ import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:glyph/app.dart';
 import 'package:glyph/features/home/widgets/deck_card.dart';
-import 'package:glyph/shared/widgets/grid_background.dart';
+import 'package:glyph/ui/ui.dart';
 import 'helpers/fake_glyph_backend.dart';
 
 void main() {

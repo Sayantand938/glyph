@@ -1,7 +1,7 @@
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../ui/components/app_icon_button.dart';
+import '../../../ui/ui.dart';
 import '../../settings/settings_page.dart';
 
 /// Home header: brand name on the left, settings gear on the right.

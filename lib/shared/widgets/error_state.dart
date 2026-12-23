@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../ui/tokens.dart';
-import '../../ui/components/app_button.dart';
+import '../../ui/ui.dart';
 
 /// Shared error state: title, user-friendly message, and a retry
 /// action. Surfaces [ApiFailure.message] (already safe to show) or any

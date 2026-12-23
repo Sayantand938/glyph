@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import 'features/home/home_page.dart';
 import 'shared/media/media_scope.dart';
 import 'shared/media/media_store.dart';
-import 'shared/widgets/error_state.dart';
-import 'shared/widgets/grid_background.dart';
+import 'shared/widgets/widgets.dart';
+import 'ui/ui.dart';
 import 'theme/glyph_theme.dart';
 
 /// Builds the backend. Injected so tests can substitute a fake or a

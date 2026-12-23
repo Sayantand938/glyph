@@ -1,16 +1,11 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart'
-    show KeyDownEvent, LogicalKeyboardKey;
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../shared/widgets/empty_state.dart';
-import '../../shared/widgets/error_state.dart';
-import '../../shared/widgets/grid_background.dart';
-import '../../ui/components/app_button.dart';
-import '../../ui/components/app_icon_button.dart';
-import 'widgets/study_prompt.dart';
+import '../../shared/widgets/widgets.dart';
+import '../../ui/ui.dart';
+import 'widgets/widgets.dart';
 
 /// Study session screen — pushed from the deck info "Study now" action.
 ///
@@ -179,44 +174,22 @@ class _StudyScreenState extends State<StudyScreen> {
   /// the number keys that may answer.
   int get _optionCount => widget.backend.limits.answerOptionCount;
 
-  /// Keys 1–4 (top row or numpad) answer the current card while it is
-  /// unanswered; Enter advances once feedback is showing. Everything
-  /// else is left to the framework untouched.
-  KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent) return KeyEventResult.ignored;
-    final key = event.logicalKey;
-    final digit = _digitOf(key);
-    if (digit != null) {
-      if (digit <= _optionCount &&
-          _inSession &&
-          _selected == null &&
-          !_grading) {
-        unawaited(_answer(digit - 1));
-      }
-      return KeyEventResult.handled;
-    }
-    if (key == LogicalKeyboardKey.enter ||
-        key == LogicalKeyboardKey.numpadEnter) {
-      if (_inSession && _selected != null && !_grading) _next();
-      return KeyEventResult.handled;
-    }
-    return KeyEventResult.ignored;
-  }
+  StudyKeyHandler get _keyHandler => StudyKeyHandler(
+        optionCount: _optionCount,
+        inSession: _inSession,
+        hasSelection: _selected != null,
+        grading: _grading,
+        onAnswer: (i) => unawaited(_answer(i)),
+        onNext: _next,
+      );
 
-  /// Maps a digit key (top row or numpad) to 1–4, else null.
-  static int? _digitOf(LogicalKeyboardKey key) => switch (key) {
-    LogicalKeyboardKey.digit1 || LogicalKeyboardKey.numpad1 => 1,
-    LogicalKeyboardKey.digit2 || LogicalKeyboardKey.numpad2 => 2,
-    LogicalKeyboardKey.digit3 || LogicalKeyboardKey.numpad3 => 3,
-    LogicalKeyboardKey.digit4 || LogicalKeyboardKey.numpad4 => 4,
-    _ => null,
-  };
+  KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) =>
+      _keyHandler.handle(node, event);
+
+  void _pop() => Navigator.of(context).pop();
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
     return Focus(
       autofocus: true,
       onKeyEvent: _onKeyEvent,
@@ -239,7 +212,16 @@ class _StudyScreenState extends State<StudyScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            _header(scheme, textTheme, isWide),
+                            StudyHeader(
+                              deckName: widget.deck.name,
+                              isWide: isWide,
+                              inSession: _inSession,
+                              grading: _grading,
+                              progressLabel:
+                                  _inSession ? '${_index + 1}/${_queue.length}' : null,
+                              onBack: _pop,
+                              onSuspend: _suspendCurrent,
+                            ),
                             SizedBox(height: isWide ? 28 : 20),
                             Expanded(child: _body()),
                           ],
@@ -256,64 +238,6 @@ class _StudyScreenState extends State<StudyScreen> {
     );
   }
 
-  Widget _header(ColorScheme scheme, TextTheme textTheme, bool isWide) {
-    return Row(
-      children: [
-        // Navigation is never gated on _grading: a slow or failed
-        // review must not be able to hold the back button hostage.
-        // The async continuations guard with `mounted` instead.
-        AppIconButton(
-          icon: Icons.arrow_back,
-          tooltip: 'Back',
-          bordered: false,
-          onTap: () => Navigator.of(context).pop(),
-        ),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            widget.deck.name,
-            overflow: TextOverflow.ellipsis,
-            style: (isWide
-                    ? textTheme.headlineLarge
-                    : textTheme.headlineMedium)
-                ?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: scheme.onSurface,
-            ),
-          ),
-        ),
-        if (_inSession) ...[
-          const SizedBox(width: 8),
-          Text(
-            '${_index + 1}/${_queue.length}',
-            style: textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-              color: scheme.onSurface,
-            ),
-          ),
-          // Dimmed while busy, but the tap guard lives in
-          // _suspendCurrent itself — no IgnorePointer wrapper.
-          Opacity(
-            opacity: _grading ? 0.5 : 1,
-            child: AppIconButton(
-              icon: Icons.pause_circle_outline,
-              tooltip: 'Suspend card',
-              onTap: _suspendCurrent,
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  /// Local-time formatting for the next-due hint: yyyy-MM-dd HH:mm.
-  static String _formatNextDue(DateTime due) {
-    final local = due.toLocal();
-    String two(int n) => n.toString().padLeft(2, '0');
-    return '${local.year}-${two(local.month)}-${two(local.day)} '
-        '${two(local.hour)}:${two(local.minute)}';
-  }
-
   Widget _body() {
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
@@ -326,24 +250,13 @@ class _StudyScreenState extends State<StudyScreen> {
       );
     }
     if (!_hadCards) {
-      final nextDue = _nextDueAt;
-      return EmptyState(
-        icon: Icons.check_circle_outline,
-        title: 'All caught up',
-        subtitle: nextDue != null
-            ? 'No cards are due right now. Next review: ${_formatNextDue(nextDue)}'
-            : 'No cards are waiting for review in this deck.',
-        actionLabel: 'Back to deck',
-        onAction: () => Navigator.of(context).pop(),
-      );
+      return StudyAllCaughtUp(nextDueAt: _nextDueAt, onBack: _pop);
     }
     if (_finished) {
-      return EmptyState(
-        icon: Icons.flag_outlined,
-        title: 'Session complete',
-        subtitle: '$_passed passed · $_failed failed',
-        actionLabel: 'Back to deck',
-        onAction: () => Navigator.of(context).pop(),
+      return StudySessionComplete(
+        passed: _passed,
+        failed: _failed,
+        onBack: _pop,
       );
     }
     final studyCard = _queue[_index];

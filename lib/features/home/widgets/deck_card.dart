@@ -1,8 +1,7 @@
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../ui/components/app_card.dart';
-import '../../../ui/tokens.dart';
+import '../../../ui/ui.dart';
 
 /// A single deck card in the home grid.
 ///

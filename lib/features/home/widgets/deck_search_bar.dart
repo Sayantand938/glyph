@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../ui/components/app_clear_button.dart';
-import '../../../ui/tokens.dart';
+import '../../../ui/ui.dart';
 
 /// Search field with an inline icon-only add button on wide (desktop/web)
 /// layouts; compact layouts keep the FAB instead.

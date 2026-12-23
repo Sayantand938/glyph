@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../ui/tokens.dart';
-import '../../ui/components/app_button.dart';
+import '../../ui/ui.dart';
 
 /// Shared empty state: icon, title, subtitle, and an optional action
 /// button. Rendered as a brutalist card — the same visual language as

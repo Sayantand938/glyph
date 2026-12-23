@@ -1,9 +1,8 @@
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../shared/widgets/rich_content.dart';
-import '../../../ui/components/app_card.dart';
-import '../../../ui/tokens.dart';
+import '../../../shared/widgets/widgets.dart';
+import '../../../ui/ui.dart';
 
 /// The study prompt: question and the options.
 ///

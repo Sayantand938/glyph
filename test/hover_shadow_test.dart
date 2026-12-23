@@ -2,9 +2,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:glyph/features/home/widgets/deck_search_bar.dart';
-import 'package:glyph/ui/components/app_input.dart';
+import 'package:glyph/ui/ui.dart';
 import 'package:glyph/features/notes/widgets/option_row.dart';
-import 'package:glyph/ui/components/app_button.dart';
 import 'package:glyph/theme/glyph_theme.dart';
 
 /// Interaction geometry invariants, asserted through on-screen

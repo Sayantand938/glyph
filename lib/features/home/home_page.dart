@@ -1,13 +1,10 @@
 import 'package:glyph_core/glyph_core.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../shared/widgets/grid_background.dart';
-import '../../ui/components/app_button.dart';
+import '../../ui/ui.dart';
 import '../decks/add_deck.dart';
 import '../decks/deck_info_screen.dart';
-import 'widgets/deck_grid.dart';
-import 'widgets/deck_search_bar.dart';
-import 'widgets/home_header.dart';
+import 'widgets/widgets.dart';
 
 /// Home screen: brand header, search + add, and the deck grid.
 /// Responsive — wide layouts get a centered column with an inline add
