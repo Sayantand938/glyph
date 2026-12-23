@@ -49,3 +49,12 @@ app.*.map.json
 
 # Build output at any depth (incl. nested packages)
 build/
+
+# Release artifacts (attached to GitHub releases, never committed)
+/dist/
+
+# Android signing material — lives in ~/android-signing-keys/ per the
+# runbook; belt-and-braces ignore in case it ever lands here
+*.jks
+*.keystore
+signing.properties

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Glyph
+Comment=Monochrome flashcards with FSRS spacing
+Exec=glyph
+Icon=glyph
+Categories=Utility;Education;
+Terminal=false
