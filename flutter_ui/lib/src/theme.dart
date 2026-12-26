@@ -122,6 +122,7 @@ ThemeData buildAppTheme() {
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
+    visualDensity: VisualDensity.standard,
     scaffoldBackgroundColor: AppColors.black,
     fontFamily: mono.fontFamily,
     textTheme: textTheme,
