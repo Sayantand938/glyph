@@ -55,20 +55,27 @@ standing rule — do not skip it.
 
 ### Current State of the App
 
-**Working features:**
+**Working features (smoke-tested 2026-12-26, API + React UI):**
 - Deck CRUD (create, rename, delete)
 - Note CRUD (add, edit via `e` key, delete)
 - FSRS-6 study sessions with auto-rating (correct→Good, wrong→Again)
+- Study New / Study Due filters (`?filter=all|new|due` query param, wired end-to-end)
+- Browse notes list with search, tags, state badges (New/Learning/Mature)
+- Settings dialog (React + Flutter) — currently shows theme info only
+- Note image/media support (`imagePath` column, `POST /api/media`, `GET /media/<file>`)
+- Deck import/export (JSON)
 - Markdown + LaTeX math rendering (`$...$` inline, `$$...$$` block)
 - Tags displayed as pills above the question
 - Inline stats in study header (total · new · due)
 - Edit Note from study screen (press `e`)
+- Terminal theme (green phosphor CRT) is the ONLY theme — the previous
+  multi-theme system (liquid-glass, neo-brutalism, etc.) was removed in the
+  theme rework; Rule 5's zinc/blue color tokens below predate that rework
 
 **Known gaps / not yet built:**
-- Browse notes list (Browse button is a no-op on both platforms)
-- Settings page (gear icon is a no-op)
-- Study New / Study Due buttons both open the same unfiltered StudyPage
-- React uses native `prompt()` for rename; Flutter uses AlertDialog
+- React Settings dialog is minimal (theme info only, no editable settings yet)
+- dart_server test coverage is thin (3 tests for the whole REST API)
+- Flutter UI running instance may predate the refactor — full restart to pick up new code
 
 ## Critical Rules
 
@@ -224,6 +231,7 @@ Three long-running processes (managed via `tools.process`):
 | v3 | Notes → MCQ format (question, option1-4, answer, explanation, tags) |
 | v4 | Added FSRS-6 columns to Notes + ReviewLogs table |
 | v5 | Added `contentFormat` column (markdown/LaTeX support) |
+| v6 | Added `imagePath` column (note image/media support) |
 
 ## Drift Schema Changes
 
@@ -261,14 +269,21 @@ PUT    /api/decks/:id                # Rename deck
 DELETE /api/decks/:id                # Delete deck (cascades notes + reviews)
 GET    /api/decks/search/:query      # Search decks
 
-GET    /api/decks/:id/study          # Study session (stats + next card)
-POST   /api/decks/:id/study/review   # Submit review (auto-rating)
+GET    /api/decks/:id/study?filter=all|new|due  # Study session (stats + next card)
+POST   /api/decks/:id/study/review   # Submit review (body: noteId, selectedOption 1-4)
+GET    /api/decks/:id/stats          # Detailed deck stats
+GET    /api/decks/:id/review-logs    # List review logs
+POST   /api/decks/:id/review-logs    # Create review log
 
 GET    /api/decks/:id/notes          # List notes
 POST   /api/decks/:id/notes          # Create note
 GET    /api/decks/:id/notes/:noteId  # Get note
 PUT    /api/decks/:id/notes/:noteId  # Update note
+PUT    /api/decks/:id/notes/:noteId/fsrs  # Restore FSRS state (import)
 DELETE /api/decks/:id/notes/:noteId  # Delete note
+
+POST   /api/media                    # Upload image (multipart) → { path }
+GET    /media/<fileName>             # Serve uploaded media
 ```
 
 ## Environment
