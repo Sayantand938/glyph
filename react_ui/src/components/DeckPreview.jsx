@@ -3,7 +3,7 @@ import { ArrowLeftIcon, KebabIcon, PlusIcon, PencilIcon, TrashIcon } from './ico
 
 /// Deck preview page — shown when a deck row is clicked.
 /// Shows deck name, study buttons with real counts, add note button, and kebab menu.
-export function DeckPreview({ deck, onBack, onRename, onDelete, onAddNote, onStudy }) {
+export function DeckPreview({ deck, onBack, onRename, onDelete, onAddNote, onStudy, onBrowse }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
 
@@ -93,7 +93,7 @@ export function DeckPreview({ deck, onBack, onRename, onDelete, onAddNote, onStu
         </div>
         <div className="grid grid-cols-2 gap-4 w-full max-w-sm">
           <StubButton label="Study" variant="zinc" onClick={onStudy} />
-          <StubButton label="Browse" variant="zinc" />
+          <StubButton label="Browse" variant="zinc" onClick={onBrowse} />
         </div>
 
         {/* Add Note button — navigates to full page */}

@@ -1,4 +1,5 @@
 import 'package:dart_engine/dart_engine.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
@@ -6,8 +7,9 @@ import 'database_provider.dart';
 import 'widgets/app_icon.dart';
 
 /// Add/Edit Note full page — MCQ form with question, 4 options, answer, explanation, tags.
-/// Navigated from DeckPreviewPage (add mode) or StudyPage (edit mode via 'e' key).
+/// Navigated from DeckPreviewPage (add mode) or StudyPage (edit mode via 'e' key, add mode via 'a' key).
 /// When `note` is provided, pre-populates fields and updates via db.updateNote().
+/// Press Escape to cancel, Ctrl+Enter to save.
 /// Mirrors React's AddNotePage.jsx.
 class AddNotePage extends StatefulWidget {
   final Deck deck;
@@ -132,19 +134,40 @@ class _AddNotePageState extends State<AddNotePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 768),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildHeader(),
-                  Expanded(child: _buildForm()),
-                ],
+    return Focus(
+      onKeyEvent: (node, event) {
+        if (event is! KeyDownEvent) return KeyEventResult.ignored;
+
+        // Escape → cancel
+        if (event.logicalKey == LogicalKeyboardKey.escape) {
+          Navigator.of(context).pop();
+          return KeyEventResult.handled;
+        }
+
+        // Ctrl+Enter → save
+        if ((event.logicalKey == LogicalKeyboardKey.enter ||
+                event.logicalKey == LogicalKeyboardKey.numpadEnter) &&
+            HardwareKeyboard.instance.isControlPressed) {
+          _save();
+          return KeyEventResult.handled;
+        }
+
+        return KeyEventResult.ignored;
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 768),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildHeader(),
+                    Expanded(child: _buildForm()),
+                  ],
+                ),
               ),
             ),
           ),

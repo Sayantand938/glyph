@@ -33,6 +33,8 @@ abstract final class AppColors {
   static const emerald500 = Color(0xFF10B981);
   static const emerald600 = Color(0xFF059669);
   static const emerald950 = Color(0xFF022C22);
+  static const amber400 = Color(0xFFFBBF24);
+  static const amber500 = Color(0xFFF59E0B);
   static const white = Color(0xFFFFFFFF);
 }
 

@@ -5,6 +5,7 @@ import 'theme.dart';
 import 'database_provider.dart';
 import 'add_note_page.dart';
 import 'study_page.dart';
+import 'browse_page.dart';
 import 'widgets/app_icon.dart';
 
 /// Deck preview page — shown when a deck row is tapped.
@@ -268,6 +269,13 @@ class _DeckPreviewPageState extends State<DeckPreviewPage> {
                     color: AppColors.zinc800,
                     hoverColor: AppColors.zinc700,
                     textColor: AppColors.zinc400,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => BrowsePage(deck: deck),
+                        ),
+                      );
+                    },
                   ),
                 ),
               ],

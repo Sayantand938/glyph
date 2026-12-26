@@ -2,8 +2,9 @@ import { useState, useRef, useEffect } from 'react'
 import { ArrowLeftIcon } from './icons'
 
 /// Add/Edit Note full page — MCQ form with question, 4 options, answer, explanation, tags.
-/// Navigated to from DeckPreview (add mode) or StudyPage (edit mode via 'e' key).
+/// Navigated to from DeckPreview (add mode) or StudyPage (edit mode via 'e' key, add mode via 'a' key).
 /// When `note` prop is provided, pre-populates fields and updates via PUT.
+/// Press Escape to cancel, Ctrl+Enter to save.
 export function AddNotePage({ deck, note, onBack, onSave }) {
   const isEditMode = note != null
   const [form, setForm] = useState({
@@ -23,6 +24,23 @@ export function AddNotePage({ deck, note, onBack, onSave }) {
   useEffect(() => {
     setTimeout(() => questionRef.current?.focus(), 50)
   }, [])
+
+  // Escape → cancel, Ctrl+Enter → save
+  // Use a ref for handleSave to avoid re-registering the listener every render
+  const handleSaveRef = useRef(null)
+  useEffect(() => {
+    const handler = (e) => {
+      if (e.code === 'Escape') {
+        e.preventDefault()
+        onBack()
+      } else if (e.code === 'Enter' && (e.ctrlKey || e.metaKey)) {
+        e.preventDefault()
+        handleSaveRef.current?.()
+      }
+    }
+    document.addEventListener('keydown', handler)
+    return () => document.removeEventListener('keydown', handler)
+  }, [onBack])
 
   const set = (field) => (e) => {
     const value = field === 'answer' ? parseInt(e.target.value, 10) : e.target.value
@@ -61,6 +79,7 @@ export function AddNotePage({ deck, note, onBack, onSave }) {
       setSaving(false)
     }
   }
+  handleSaveRef.current = handleSave
 
   const inputClass =
     'w-full bg-zinc-950 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors'
@@ -89,7 +108,7 @@ export function AddNotePage({ deck, note, onBack, onSave }) {
       </div>
 
       {/* Form */}
-      <div className="flex-1 overflow-y-auto py-6">
+      <div className="flex-1 scroll-overlay py-6">
         <div className="flex flex-col gap-5 max-w-2xl px-1">
           {/* Question */}
           <div>

@@ -10,8 +10,15 @@ import 'widgets/markdown_text.dart';
 
 /// Study page — FSRS-6 flashcard study session.
 /// Shows one MCQ at a time. Tap an option → instant feedback + auto-rating.
-/// Space bar (desktop) or swipe right (mobile) → next card.
-/// Press 'e' → edit the current note (opens AddNotePage in edit mode).
+///
+/// Keyboard shortcuts:
+///   1-4     → select option (before answering)
+///   Space   → next card (after answering)
+///   e       → edit current note
+///   a       → add new note to this deck
+///   d       → back to home (deck list)
+///   swipe right → next card (touch)
+///
 /// Mirrors React's StudyPage.jsx.
 class StudyPage extends StatefulWidget {
   final Deck deck;
@@ -139,12 +146,69 @@ class _StudyPageState extends State<StudyPage> {
 
   void _handleKeyEvent(KeyEvent event) {
     if (event is! KeyDownEvent) return;
+
+    // Number keys 1-4: select option (only before answering)
+    if (!_answered && _currentCard != null) {
+      if (event.logicalKey == LogicalKeyboardKey.digit1) {
+        _handleOptionClick(1);
+        return;
+      }
+      if (event.logicalKey == LogicalKeyboardKey.digit2) {
+        _handleOptionClick(2);
+        return;
+      }
+      if (event.logicalKey == LogicalKeyboardKey.digit3) {
+        _handleOptionClick(3);
+        return;
+      }
+      if (event.logicalKey == LogicalKeyboardKey.digit4) {
+        _handleOptionClick(4);
+        return;
+      }
+    }
+
+    // Space: next card (after answering)
     if (event.logicalKey == LogicalKeyboardKey.space && _answered) {
       _handleNext();
-    } else if (event.logicalKey == LogicalKeyboardKey.keyE &&
-        _currentCard != null) {
-      _handleEditNote();
+      return;
     }
+
+    // E: edit current note
+    if (event.logicalKey == LogicalKeyboardKey.keyE && _currentCard != null) {
+      _handleEditNote();
+      return;
+    }
+
+    // A: add new note to current deck
+    if (event.logicalKey == LogicalKeyboardKey.keyA) {
+      _handleAddNote();
+      return;
+    }
+
+    // D: go back to home (deck list)
+    if (event.logicalKey == LogicalKeyboardKey.keyD) {
+      _handleGoHome();
+      return;
+    }
+  }
+
+  /// Open the Add Note page for the current deck.
+  /// After returning, reload the session.
+  Future<void> _handleAddNote() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AddNotePage(deck: widget.deck),
+      ),
+    );
+    if (mounted) {
+      _focusNode.requestFocus();
+      _loadSession();
+    }
+  }
+
+  /// Pop all the way back to the home screen (deck list).
+  void _handleGoHome() {
+    Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   /// Open the current card in the Edit Note page.
@@ -158,7 +222,10 @@ class _StudyPageState extends State<StudyPage> {
       ),
     );
     // Reload session — the note may have been edited
-    if (mounted) _loadSession();
+    if (mounted) {
+      _focusNode.requestFocus();
+      _loadSession();
+    }
   }
 
   void _handleHorizontalDragEnd(DragEndDetails details) {
@@ -330,7 +397,7 @@ class _StudyPageState extends State<StudyPage> {
         ...List.generate(4, (i) {
           final idx = i + 1;
           return Padding(
-            padding: const EdgeInsets.only(bottom: 12),
+            padding: const EdgeInsets.only(bottom: 8),
             child: _OptionButton(
               index: idx,
               label: options[i],
@@ -367,6 +434,7 @@ class _StudyPageState extends State<StudyPage> {
                   MarkdownText(
                     data: _reviewResult!.explanation!,
                     style: AppText.body.copyWith(
+                      fontSize: 15,
                       color: AppColors.zinc400,
                       height: 1.6,
                     ),
@@ -570,7 +638,7 @@ class _OptionButton extends StatelessWidget {
               ? Colors.transparent
               : AppColors.zinc800.withValues(alpha: 0.3),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: BorderRadius.circular(8),

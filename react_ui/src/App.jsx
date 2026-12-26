@@ -7,6 +7,7 @@ import { AddDeckModal } from './components/AddDeckModal'
 import { DeckPreview } from './components/DeckPreview'
 import { AddNotePage } from './components/AddNotePage'
 import { StudyPage } from './components/StudyPage'
+import { BrowsePage } from './components/BrowsePage'
 import { api } from './api'
 
 function App() {
@@ -18,7 +19,10 @@ function App() {
   const [selectedDeck, setSelectedDeck] = useState(null)
   const [showAddNotePage, setShowAddNotePage] = useState(false)
   const [showStudyPage, setShowStudyPage] = useState(false)
+  const [showBrowsePage, setShowBrowsePage] = useState(false)
   const [editingNote, setEditingNote] = useState(null)
+  const [editNoteOrigin, setEditNoteOrigin] = useState('study') // 'study' | 'browse'
+  const [addNoteOrigin, setAddNoteOrigin] = useState('deck') // 'deck' | 'study' | 'browse'
 
   // Fetch decks on mount and when query changes
   const fetchDecks = useCallback(async () => {
@@ -71,7 +75,10 @@ function App() {
       setSelectedDeck(null)
       setShowAddNotePage(false)
       setShowStudyPage(false)
+      setShowBrowsePage(false)
       setEditingNote(null)
+      setAddNoteOrigin('deck')
+      setEditNoteOrigin('study')
       await fetchDecks()
     } catch (e) {
       console.error('Failed to delete deck:', e)
@@ -110,17 +117,73 @@ function App() {
 
   const dismissError = () => setError(null)
 
-  // Navigate back from add note page to deck preview
-  const handleAddNoteBack = () => setShowAddNotePage(false)
+  // Navigate back from add note page — return to origin (deck preview, study, or browse)
+  const handleAddNoteBack = () => {
+    setShowAddNotePage(false)
+    if (addNoteOrigin === 'study') {
+      setShowStudyPage(true)
+    } else if (addNoteOrigin === 'browse') {
+      setShowBrowsePage(true)
+    }
+    setAddNoteOrigin('deck')
+  }
 
   // Navigate from deck preview to add note page
-  const handleOpenAddNote = () => setShowAddNotePage(true)
+  const handleOpenAddNote = () => {
+    setAddNoteOrigin('deck')
+    setShowAddNotePage(true)
+  }
+
+  // Navigate from study page to add note page (via 'a' key)
+  const handleAddNoteFromStudy = () => {
+    setAddNoteOrigin('study')
+    setShowStudyPage(false)
+    setShowAddNotePage(true)
+  }
+
+  // Navigate from browse page to add note page
+  const handleAddNoteFromBrowse = () => {
+    setAddNoteOrigin('browse')
+    setShowBrowsePage(false)
+    setShowAddNotePage(true)
+  }
+
+  // Navigate from study page back to home (via 'd' key)
+  const handleGoHomeFromStudy = () => {
+    handleDeckBack()
+  }
 
   // Navigate from study page to edit note page (via 'e' key)
-  const handleEditNote = (note) => setEditingNote(note)
+  const handleEditNote = (note) => {
+    setEditNoteOrigin('study')
+    setEditingNote(note)
+  }
 
-  // Navigate back from edit note page to study page
-  const handleEditNoteBack = () => setEditingNote(null)
+  // Navigate from browse page to edit note page
+  const handleEditNoteFromBrowse = (note) => {
+    setEditNoteOrigin('browse')
+    setEditingNote(note)
+  }
+
+  // Navigate back from edit note page to origin (study or browse)
+  const handleEditNoteBack = () => {
+    setEditingNote(null)
+    if (editNoteOrigin === 'browse') {
+      setShowBrowsePage(true)
+    }
+    // study origin: showStudyPage is still true, no action needed
+  }
+
+  // Navigate from deck preview to browse page
+  const handleOpenBrowse = () => setShowBrowsePage(true)
+
+  // Navigate back from browse page to deck preview
+  const handleBrowseBack = () => setShowBrowsePage(false)
+
+  // Delete a note (from browse page)
+  const handleDeleteNote = async (deckId, noteId) => {
+    await api.deleteNote(deckId, noteId)
+  }
 
   // Navigate from deck preview to study page
   const handleOpenStudy = () => setShowStudyPage(true)
@@ -129,6 +192,8 @@ function App() {
   const handleStudyBack = () => {
     setShowStudyPage(false)
     setEditingNote(null)
+    setAddNoteOrigin('deck')
+    setEditNoteOrigin('study')
     fetchDecks() // Refresh counts after study session
   }
 
@@ -137,19 +202,31 @@ function App() {
     setSelectedDeck(null)
     setShowAddNotePage(false)
     setShowStudyPage(false)
+    setShowBrowsePage(false)
     setEditingNote(null)
+    setAddNoteOrigin('deck')
+    setEditNoteOrigin('study')
   }
 
   return (
-    <div className="min-h-screen bg-black text-white flex flex-col items-center">
-      <div className="w-full max-w-3xl flex flex-col flex-1 px-4">
+    <div className="h-screen overflow-hidden bg-black text-white flex flex-col items-center">
+      <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0 px-4">
         {selectedDeck && editingNote ? (
-          /* Edit Note Page (from study) */
+          /* Edit Note Page (from study or browse) */
           <AddNotePage
             deck={selectedDeck}
             note={editingNote}
             onBack={handleEditNoteBack}
             onSave={handleSaveNote}
+          />
+        ) : selectedDeck && showBrowsePage ? (
+          /* Browse Page */
+          <BrowsePage
+            deck={selectedDeck}
+            onBack={handleBrowseBack}
+            onAddNote={handleAddNoteFromBrowse}
+            onEditNote={handleEditNoteFromBrowse}
+            onDeleteNote={handleDeleteNote}
           />
         ) : selectedDeck && showStudyPage ? (
           /* Study Page */
@@ -157,6 +234,8 @@ function App() {
             deck={selectedDeck}
             onBack={handleStudyBack}
             onEditNote={handleEditNote}
+            onAddNote={handleAddNoteFromStudy}
+            onGoHome={handleGoHomeFromStudy}
           />
         ) : selectedDeck && showAddNotePage ? (
           /* Add Note Page */
@@ -174,6 +253,7 @@ function App() {
             onDelete={handleDeleteDeck}
             onAddNote={handleOpenAddNote}
             onStudy={handleOpenStudy}
+            onBrowse={handleOpenBrowse}
           />
         ) : (
           /* Deck List Page */

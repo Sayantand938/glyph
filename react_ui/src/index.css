@@ -33,3 +33,33 @@
 .katex .minner {
   color: inherit;
 }
+
+/* Overlay scrollbars — float over content like Flutter, no layout shift */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #27272A transparent;
+}
+
+/* Webkit: thin overlay scrollbar matching the OLED theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272A;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3F3F46;
+}
+
+/* Overlay scroll container — scrollbar floats over content (like Flutter) */
+.scroll-overlay {
+  overflow-y: overlay;
+}

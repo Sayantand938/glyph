@@ -5,8 +5,15 @@ import { api } from '../api'
 
 /// Study page — FSRS-6 flashcard study session.
 /// Shows one MCQ at a time. Click an option → instant feedback + auto-rating.
-/// Space bar (desktop) or swipe right (mobile) → next card.
-export function StudyPage({ deck, onBack, onEditNote }) {
+///
+/// Keyboard shortcuts:
+///   1-4     → select option (before answering)
+///   Space   → next card (after answering)
+///   e       → edit current note
+///   a       → add new note to this deck
+///   d       → back to home (deck list)
+///   swipe right → next card (touch)
+export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome }) {
   const [stats, setStats] = useState(null)
   const [currentCard, setCurrentCard] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -91,20 +98,33 @@ export function StudyPage({ deck, onBack, onEditNote }) {
     }
   }, [answered, currentCard])
 
-  // Keyboard: Space → next card, E → edit current note
+  // Keyboard: 1-4 → select option, Space → next card, E → edit, A → add note, D → home
   useEffect(() => {
     const handler = (e) => {
+      // Number keys 1-4: select option (only before answering)
+      if (!answered && currentCard) {
+        if (e.code === 'Digit1') { e.preventDefault(); handleOptionClick(1); return }
+        if (e.code === 'Digit2') { e.preventDefault(); handleOptionClick(2); return }
+        if (e.code === 'Digit3') { e.preventDefault(); handleOptionClick(3); return }
+        if (e.code === 'Digit4') { e.preventDefault(); handleOptionClick(4); return }
+      }
       if (e.code === 'Space' && answered) {
         e.preventDefault()
         handleNext()
       } else if (e.code === 'KeyE' && currentCard && onEditNote) {
         e.preventDefault()
         onEditNote(currentCard)
+      } else if (e.code === 'KeyA' && onAddNote) {
+        e.preventDefault()
+        onAddNote()
+      } else if (e.code === 'KeyD' && onGoHome) {
+        e.preventDefault()
+        onGoHome()
       }
     }
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
-  }, [answered, handleNext, currentCard, onEditNote])
+  }, [answered, handleNext, handleOptionClick, currentCard, onEditNote, onAddNote, onGoHome])
 
   // Touch: swipe right → next card
   const handleTouchStart = (e) => {
@@ -210,7 +230,7 @@ export function StudyPage({ deck, onBack, onEditNote }) {
       </div>
 
       {/* Options */}
-      <div className="flex flex-col gap-3 px-1 pb-4">
+      <div className="flex flex-col gap-2 px-1 pb-4">
         {options.map((option, i) => {
           const idx = i + 1
           const isSelected = selectedOption === idx
@@ -234,7 +254,7 @@ export function StudyPage({ deck, onBack, onEditNote }) {
               type="button"
               onClick={() => handleOptionClick(idx)}
               disabled={answered}
-              className={`w-full flex items-center gap-3 px-4 py-4 rounded-lg border text-left transition-all ${style} ${answered ? 'cursor-default' : 'cursor-pointer'}`}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg border text-left transition-all ${style} ${answered ? 'cursor-default' : 'cursor-pointer'}`}
             >
               {/* Badge */}
               <span
@@ -270,7 +290,7 @@ export function StudyPage({ deck, onBack, onEditNote }) {
             <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-1">
               Explanation
             </p>
-            <div className="text-sm text-zinc-300 leading-relaxed">
+            <div className="text-[15px] text-zinc-300 leading-relaxed">
               <MarkdownText>{reviewResult.explanation}</MarkdownText>
             </div>
           </div>

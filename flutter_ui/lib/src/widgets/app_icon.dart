@@ -25,8 +25,9 @@ enum AppIconName {
 /// Uses the same SVG files as the React app (shared/icons/*.svg)
 /// for pixel-identical rendering across platforms.
 ///
-/// The SVGs use `stroke="currentColor"` — the [color] parameter
-/// is applied via ColorFilter to tint the icon.
+/// SVGs use explicit `fill="none"` + `stroke="#FFFFFF"` on each path
+/// (flutter_svg does NOT inherit fill/stroke from root svg to path).
+/// The [color] parameter is applied via ColorFilter to tint the icon.
 class AppIcon extends StatelessWidget {
   final AppIconName name;
   final double size;
