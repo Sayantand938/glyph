@@ -14,9 +14,9 @@ function cardClass(theme, variant = '') {
       'liquid-glass-blue': 'nb-card-cyan',
       'liquid-glass-amber': 'nb-card-yellow',
       'liquid-glass-emerald': 'nb-card-lime',
-      '': 'nb-card',
+      '': '',
     }
-    return nbVariants[variant] || 'nb-card'
+    return `nb-card ${nbVariants[variant] || ''}`.trim()
   }
   return 'rounded-lg bg-zinc-900 shadow-lg shadow-black/50'
 }
