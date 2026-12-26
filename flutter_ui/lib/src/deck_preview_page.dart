@@ -82,7 +82,7 @@ class _DeckPreviewPageState extends State<DeckPreviewPage> {
     if (newName != null && newName.isNotEmpty && newName != deck.name) {
       final db = await DatabaseProvider.instance;
       await db.updateDeck(deck.id, newName);
-      if (context.mounted) Navigator.of(context).pop();
+      if (mounted) Navigator.of(context).pop();
     }
   }
 
@@ -111,7 +111,7 @@ class _DeckPreviewPageState extends State<DeckPreviewPage> {
     if (confirmed == true) {
       final db = await DatabaseProvider.instance;
       await db.deleteDeck(deck.id);
-      if (context.mounted) Navigator.of(context).pop();
+      if (mounted) Navigator.of(context).pop();
     }
   }
 
