@@ -554,11 +554,11 @@ class _DeckPreviewPageState extends State<DeckPreviewPage> {
     if (s == null) return const SizedBox.shrink();
 
     final cards = [
-      ('Total', s.total, AppColors.zinc400, AppColors.zinc800),
-      ('New', s.newCount, AppColors.blue500, AppColors.blue500),
-      ('Learning', s.learningCount, AppColors.amber400, AppColors.amber500),
-      ('Due', s.dueCount, AppColors.emerald500, AppColors.emerald500),
-      ('Mature', s.reviewCount, AppColors.zinc400, AppColors.zinc800),
+      ('Total', s.total, AppColors.zinc400),
+      ('New', s.newCount, AppColors.blue500),
+      ('Learning', s.learningCount, AppColors.amber400),
+      ('Due', s.dueCount, AppColors.emerald500),
+      ('Mature', s.reviewCount, AppColors.zinc400),
     ];
 
     return Row(
@@ -569,11 +569,9 @@ class _DeckPreviewPageState extends State<DeckPreviewPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(vertical: 16),
               decoration: BoxDecoration(
-                color: AppColors.zinc900.withValues(alpha: 0.5),
+                color: AppColors.zinc900,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: c.$4.withValues(alpha: c.$4 == AppColors.zinc800 ? 1.0 : 0.3),
-                ),
+                boxShadow: AppShadow.elevated,
               ),
               child: Column(
                 children: [
@@ -751,9 +749,9 @@ class _StateDonut extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.zinc900.withValues(alpha: 0.5),
+        color: AppColors.zinc900,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.zinc800),
+        boxShadow: AppShadow.elevated,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -907,9 +905,9 @@ class _PerformancePanel extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.zinc900.withValues(alpha: 0.5),
+        color: AppColors.zinc900,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.zinc800),
+        boxShadow: AppShadow.elevated,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -994,9 +992,9 @@ class _ReviewsBarChart extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.zinc900.withValues(alpha: 0.5),
+        color: AppColors.zinc900,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.zinc800),
+        boxShadow: AppShadow.elevated,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1070,9 +1068,9 @@ class _DueForecastChart extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.zinc900.withValues(alpha: 0.5),
+        color: AppColors.zinc900,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.zinc800),
+        boxShadow: AppShadow.elevated,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

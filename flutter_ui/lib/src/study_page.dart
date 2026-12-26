@@ -408,9 +408,9 @@ class _StudyPageState extends State<StudyPage> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: AppColors.zinc900.withValues(alpha: 0.5),
+                color: AppColors.zinc900,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.zinc800),
+                boxShadow: AppShadow.elevated,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -631,23 +631,34 @@ class _OptionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Determine border and background colors
-    Color borderColor = AppColors.zinc800;
-    Color bgColor = AppColors.zinc900.withValues(alpha: 0.5);
+    // Determine background color (borderless elevated)
+    Color bgColor = AppColors.zinc900;
+    List<BoxShadow> shadow = AppShadow.elevated;
     Color badgeBg = AppColors.zinc800;
     Color badgeFg = AppColors.zinc400;
-    double borderWidth = 1;
     double opacity = 1.0;
 
     if (showFeedback) {
       if (isCorrect) {
-        borderColor = AppColors.emerald500;
-        bgColor = AppColors.emerald950.withValues(alpha: 0.3);
+        bgColor = AppColors.emerald950.withValues(alpha: 0.5);
+        shadow = [
+          BoxShadow(
+            color: AppColors.emerald950.withValues(alpha: 0.3),
+            blurRadius: 15,
+            offset: const Offset(0, 4),
+          ),
+        ];
         badgeBg = AppColors.emerald500;
         badgeFg = AppColors.white;
       } else if (isSelected && !isCorrect) {
-        borderColor = AppColors.red500;
-        bgColor = AppColors.red950.withValues(alpha: 0.3);
+        bgColor = AppColors.red950.withValues(alpha: 0.5);
+        shadow = [
+          BoxShadow(
+            color: AppColors.red950.withValues(alpha: 0.3),
+            blurRadius: 15,
+            offset: const Offset(0, 4),
+          ),
+        ];
         badgeBg = AppColors.red500;
         badgeFg = AppColors.white;
       } else {
@@ -664,13 +675,13 @@ class _OptionButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(8),
           hoverColor: showFeedback
               ? Colors.transparent
-              : AppColors.zinc800.withValues(alpha: 0.3),
+              : AppColors.white.withValues(alpha: 0.05),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: borderColor, width: borderWidth),
+              boxShadow: shadow,
             ),
             child: Row(
               children: [

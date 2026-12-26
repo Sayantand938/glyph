@@ -324,9 +324,9 @@ class _NoteCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.zinc900.withValues(alpha: 0.5),
+        color: AppColors.zinc900,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.zinc800),
+        boxShadow: AppShadow.elevated,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -409,14 +409,9 @@ class _NoteCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(
                   color: isCorrect
-                      ? AppColors.emerald500.withValues(alpha: 0.1)
+                      ? AppColors.emerald950.withValues(alpha: 0.3)
                       : AppColors.zinc950.withValues(alpha: 0.5),
                   borderRadius: BorderRadius.circular(6),
-                  border: Border.all(
-                    color: isCorrect
-                        ? AppColors.emerald500.withValues(alpha: 0.5)
-                        : AppColors.zinc800,
-                  ),
                 ),
                 child: Row(
                   children: [

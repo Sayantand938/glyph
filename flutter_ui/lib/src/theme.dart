@@ -38,6 +38,18 @@ abstract final class AppColors {
   static const white = Color(0xFFFFFFFF);
 }
 
+/// Elevated card shadow — mirrors React's `shadow-lg shadow-black/50`.
+/// Use on borderless cards for depth against the OLED black background.
+abstract final class AppShadow {
+  static const elevated = [
+    BoxShadow(
+      color: Color(0x80000000), // black at 50%
+      blurRadius: 15,
+      offset: Offset(0, 4),
+    ),
+  ];
+}
+
 /// Shared text styles — all using JetBrains Mono.
 abstract final class AppText {
   static TextStyle get base => GoogleFonts.jetBrainsMono();
