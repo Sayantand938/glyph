@@ -333,6 +333,13 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   background-color: var(--nb-bg) !important;
 }
 
+/* Transparent inputs (inside option rows) → stay transparent, no border */
+[data-theme="neo-brutalism"] input.bg-transparent {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
 [data-theme="neo-brutalism"] input:focus,
 [data-theme="neo-brutalism"] textarea:focus {
   border-color: var(--nb-cyan) !important;
@@ -509,6 +516,15 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Transparent inputs (inside option rows) → stay transparent, no glass */
+[data-theme="liquid-glass"] input.bg-transparent {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 /* Liquid Glass: fix solid-bg elements that should be glass */
