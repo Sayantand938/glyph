@@ -225,8 +225,16 @@ function App() {
   }
 
   return (
-    <div className="h-screen overflow-hidden bg-black text-white flex flex-col items-center">
-      <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0 px-4">
+    <div className="h-screen overflow-hidden bg-black text-white flex flex-col items-center relative">
+      {/* Background orbs for liquid glass refraction */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div className="absolute -top-20 -left-20 w-[30rem] h-[30rem] rounded-full bg-blue-600/20 blur-[100px]" />
+        <div className="absolute top-1/4 -right-20 w-[25rem] h-[25rem] rounded-full bg-purple-600/20 blur-[100px]" />
+        <div className="absolute -bottom-20 left-1/3 w-[28rem] h-[28rem] rounded-full bg-emerald-600/15 blur-[100px]" />
+        <div className="absolute top-1/2 right-1/4 w-[20rem] h-[20rem] rounded-full bg-amber-600/10 blur-[80px]" />
+      </div>
+
+      <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0 px-4 relative z-10">
         {selectedDeck && editingNote ? (
           /* Edit Note Page (from study or browse) */
           <AddNotePage
