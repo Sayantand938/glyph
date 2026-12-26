@@ -1,0 +1,207 @@
+/* Blue buttons → green (monochrome theme) */
+[data-theme="terminal"] button.bg-blue-600,
+[data-theme="terminal"] .bg-blue-600 {
+  background-color: rgba(0, 255, 65, 0.1) !important;
+  border-color: var(--term-green) !important;
+  color: var(--term-green) !important;
+}
+
+/* Green buttons → brighter green */
+[data-theme="terminal"] button.bg-emerald-600,
+[data-theme="terminal"] .bg-emerald-600 {
+  background-color: rgba(0, 255, 65, 0.15) !important;
+  border-color: var(--term-green) !important;
+  color: var(--term-green) !important;
+}
+
+/* Study option buttons */
+[data-theme="terminal"] button.bg-zinc-900 {
+  background-color: var(--term-surface) !important;
+  border: 1px solid var(--term-dark) !important;
+  box-shadow: none !important;
+}
+
+[data-theme="terminal"] button.bg-zinc-900:hover:not(:disabled) {
+  background-color: rgba(0, 255, 65, 0.06) !important;
+  border-color: var(--term-green) !important;
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.2) !important;
+}
+
+/* Correct answer → bright green bg */
+[data-theme="terminal"] button.bg-emerald-950\/50 {
+  background-color: rgba(0, 255, 65, 0.12) !important;
+  border-color: var(--term-green) !important;
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.3) !important;
+  opacity: 1 !important;
+}
+
+/* Wrong answer → red (terminal error color) */
+[data-theme="terminal"] button.bg-red-950\/50 {
+  background-color: rgba(255, 51, 51, 0.08) !important;
+  border-color: var(--term-red) !important;
+  color: var(--term-red) !important;
+  box-shadow: 0 0 12px rgba(255, 51, 51, 0.2) !important;
+  opacity: 1 !important;
+}
+
+[data-theme="terminal"] button.bg-red-950\/50 .text-white {
+  color: var(--term-red) !important;
+  text-shadow: 0 0 5px rgba(255, 51, 51, 0.6);
+}
+
+/* Number badges */
+[data-theme="terminal"] span.bg-zinc-800 {
+  background-color: var(--term-surface) !important;
+  border: 1px solid var(--term-dark) !important;
+  color: var(--term-dim) !important;
+}
+
+[data-theme="terminal"] span.bg-emerald-500,
+[data-theme="terminal"] span.bg-emerald-500.text-white {
+  background-color: var(--term-green) !important;
+  color: #000 !important;
+  border-color: var(--term-green) !important;
+  text-shadow: none !important;
+}
+
+[data-theme="terminal"] span.bg-red-500,
+[data-theme="terminal"] span.bg-red-500.text-white {
+  background-color: var(--term-red) !important;
+  color: #000 !important;
+  border-color: var(--term-red) !important;
+  text-shadow: none !important;
+}
+
+/* Tags/badges → green border */
+[data-theme="terminal"] span.rounded-md.border,
+[data-theme="terminal"] span.rounded-full.border,
+[data-theme="terminal"] span[class*="border"] {
+  border: 1px solid var(--term-dark) !important;
+  border-radius: 0 !important;
+  color: var(--term-dim) !important;
+  text-shadow: 0 0 3px rgba(0, 204, 51, 0.4);
+  background-color: transparent !important;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* State badges → green variations */
+[data-theme="terminal"] span.bg-blue-950\/60,
+[data-theme="terminal"] span.bg-amber-950\/60,
+[data-theme="terminal"] span.bg-emerald-950\/60 {
+  border-color: var(--term-dark) !important;
+  color: var(--term-green) !important;
+  text-shadow: 0 0 5px rgba(0, 255, 65, 0.6);
+  background-color: transparent !important;
+}
+
+/* Inputs → green on black, blinking cursor */
+[data-theme="terminal"] input,
+[data-theme="terminal"] textarea {
+  border-radius: 0 !important;
+  border: 1px solid var(--term-dark) !important;
+  background-color: var(--term-bg) !important;
+  color: var(--term-green) !important;
+  text-shadow: 0 0 5px rgba(0, 255, 65, 0.6);
+  caret-color: var(--term-green);
+  box-shadow: inset 0 0 8px rgba(0, 255, 65, 0.05);
+}
+
+/* Transparent inputs (inside option rows) → stay transparent, no border */
+[data-theme="terminal"] input.bg-transparent {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+[data-theme="terminal"] input.bg-transparent:focus {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+[data-theme="terminal"] input:focus,
+[data-theme="terminal"] textarea:focus {
+  border-color: var(--term-green) !important;
+  box-shadow:
+    inset 0 0 8px rgba(0, 255, 65, 0.08),
+    0 0 8px rgba(0, 255, 65, 0.2) !important;
+  outline: none;
+}
+
+[data-theme="terminal"] input::placeholder,
+[data-theme="terminal"] textarea::placeholder {
+  color: var(--term-dark) !important;
+  text-shadow: none;
+}
+
+/* Divider lines */
+[data-theme="terminal"] .divide-y > * + * {
+  border-top: 1px solid var(--term-dark) !important;
+}
+
+/* Dialogs */
+[data-theme="terminal"] [role="dialog"] > div,
+[data-theme="terminal"] .fixed.inset-0 > div {
+  border-radius: 0 !important;
+  border: 1px solid var(--term-green) !important;
+  background-color: var(--term-bg) !important;
+  box-shadow:
+    0 0 24px rgba(0, 255, 65, 0.15),
+    inset 0 0 32px rgba(0, 255, 65, 0.03) !important;
+}
+
+/* Settings selected option */
+[data-theme="terminal"] button[class*="bg-blue-950"] {
+  background-color: rgba(0, 255, 65, 0.1) !important;
+  border-color: var(--term-green) !important;
+  color: var(--term-green) !important;
+  box-shadow: 0 0 8px rgba(0, 255, 65, 0.2) !important;
+}
+
+/* Browse option rows */
+[data-theme="terminal"] div.bg-zinc-950\/50 {
+  border: 1px solid var(--term-dark) !important;
+  background-color: transparent !important;
+}
+
+[data-theme="terminal"] div.bg-emerald-950\/30 {
+  border: 1px solid var(--term-green) !important;
+  background-color: rgba(0, 255, 65, 0.06) !important;
+}
+
+/* Red/error text → red */
+[data-theme="terminal"] .text-red-400,
+[data-theme="terminal"] .text-red-300 {
+  color: var(--term-red) !important;
+  text-shadow: 0 0 5px rgba(255, 51, 51, 0.6);
+}
+
+/* Blue/accent text → green */
+[data-theme="terminal"] .text-blue-400,
+[data-theme="terminal"] .text-emerald-400,
+[data-theme="terminal"] .text-amber-400 {
+  color: var(--term-green) !important;
+  text-shadow: 0 0 5px rgba(0, 255, 65, 0.6);
+}
+
+/* Blue focus/selected states → green (AddNotePage option rows) */
+[data-theme="terminal"] .focus-within\:border-blue-500:focus-within {
+  border-color: var(--term-green) !important;
+}
+
+[data-theme="terminal"] .focus-within\:ring-blue-500:focus-within {
+  --tw-ring-color: var(--term-green) !important;
+}
+
+[data-theme="terminal"] .border-blue-500 {
+  border-color: var(--term-green) !important;
+}
+
+[data-theme="terminal"] .bg-blue-600 {
+  background-color: var(--term-green) !important;
+  color: #000 !important;
+}
+

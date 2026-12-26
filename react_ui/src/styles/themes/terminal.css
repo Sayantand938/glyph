@@ -1,0 +1,150 @@
+/* ============================================================
+   TERMINAL THEME
+   Green phosphor CRT, scanlines, monospace, zero radius.
+   ============================================================ */
+
+:root {
+  --term-green: #00FF41;
+  --term-dim: #00CC33;
+  --term-dark: #003B00;
+  --term-bg: #000000;
+  --term-surface: #001A00;
+  --term-red: #FF3333;
+}
+
+[data-theme="terminal"] {
+  --radius: 0px;
+}
+
+/* CRT scanlines + subtle flicker */
+[data-theme="terminal"]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 1px,
+    rgba(0, 0, 0, 0.25) 1px,
+    rgba(0, 0, 0, 0.25) 3px
+  );
+}
+
+/* Screen glow vignette */
+[data-theme="terminal"]::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9998;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 50%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+}
+
+/* Zero out all border radii */
+[data-theme="terminal"] .rounded-lg,
+[data-theme="terminal"] .rounded-md,
+[data-theme="terminal"] .rounded-sm,
+[data-theme="terminal"] .rounded-xl,
+[data-theme="terminal"] .rounded-2xl,
+[data-theme="terminal"] .rounded-full,
+[data-theme="terminal"] .rounded {
+  border-radius: 0 !important;
+}
+
+/* All text → green phosphor with glow */
+[data-theme="terminal"] {
+  color: var(--term-green);
+}
+
+[data-theme="terminal"] .text-white,
+[data-theme="terminal"] .text-zinc-300,
+[data-theme="terminal"] .text-zinc-400,
+[data-theme="terminal"] .text-zinc-500,
+[data-theme="terminal"] h1,
+[data-theme="terminal"] h2,
+[data-theme="terminal"] h3,
+[data-theme="terminal"] p,
+[data-theme="terminal"] span {
+  color: var(--term-green) !important;
+  text-shadow: 0 0 5px rgba(0, 255, 65, 0.6);
+}
+
+[data-theme="terminal"] .text-zinc-600,
+[data-theme="terminal"] .text-zinc-700 {
+  color: var(--term-dim) !important;
+  text-shadow: 0 0 3px rgba(0, 204, 51, 0.4);
+}
+
+/* Card backgrounds → very dark green tint */
+[data-theme="terminal"] .bg-zinc-900,
+[data-theme="terminal"] .bg-zinc-900\/50,
+[data-theme="terminal"] .bg-zinc-950,
+[data-theme="terminal"] .bg-zinc-950\/50,
+[data-theme="terminal"] .bg-zinc-800,
+[data-theme="terminal"] .bg-zinc-800\/50,
+[data-theme="terminal"] .bg-zinc-800\/80 {
+  background-color: var(--term-surface) !important;
+}
+
+/* All borders → green (color only, width from .border or .border-b) */
+[data-theme="terminal"] .border {
+  border-color: var(--term-dark) !important;
+  border-width: 1px !important;
+}
+
+[data-theme="terminal"] .border-zinc-800,
+[data-theme="terminal"] .border-zinc-700,
+[data-theme="terminal"] .border-zinc-700\/50,
+[data-theme="terminal"] .border-zinc-800\/60 {
+  border-color: var(--term-dark) !important;
+}
+
+/* Bottom-only borders → keep only bottom, don't box the element */
+[data-theme="terminal"] .border-b {
+  border-color: var(--term-dark) !important;
+  border-bottom-width: 1px !important;
+  border-top-width: 0 !important;
+  border-left-width: 0 !important;
+  border-right-width: 0 !important;
+}
+
+/* Cards → green border, subtle glow */
+[data-theme="terminal"] div.rounded-lg.border,
+[data-theme="terminal"] div.rounded-lg.bg-zinc-900 {
+  border: 1px solid var(--term-dark) !important;
+  box-shadow:
+    0 0 8px rgba(0, 255, 65, 0.1),
+    inset 0 0 16px rgba(0, 255, 65, 0.03) !important;
+}
+
+/* Buttons → green border, green text, glow on hover */
+[data-theme="terminal"] button:not([class*="w-7"]):not([class*="w-8"]):not([class*="h-7"]):not([class*="h-8"]) {
+  border-radius: 0 !important;
+  border: 1px solid var(--term-dark) !important;
+  background-color: var(--term-surface) !important;
+  color: var(--term-green) !important;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  text-shadow: 0 0 5px rgba(0, 255, 65, 0.6);
+  box-shadow: none !important;
+  transition: background-color 0.1s, box-shadow 0.1s;
+}
+
+[data-theme="terminal"] button:not([class*="w-7"]):not([class*="w-8"]):not([class*="h-7"]):not([class*="h-8"]):hover {
+  background-color: rgba(0, 255, 65, 0.08) !important;
+  border-color: var(--term-green) !important;
+  box-shadow: 0 0 12px rgba(0, 255, 65, 0.3) !important;
+  text-shadow: 0 0 8px rgba(0, 255, 65, 0.9);
+}
+
+[data-theme="terminal"] button:not([class*="w-7"]):not([class*="w-8"]):not([class*="h-7"]):not([class*="h-8"]):active {
+  background-color: rgba(0, 255, 65, 0.15) !important;
+}
+
