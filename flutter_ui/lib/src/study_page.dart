@@ -325,7 +325,7 @@ class _StudyPageState extends State<StudyPage> {
                   foregroundColor: AppColors.white,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
-                    vertical: 14,
+                    vertical: 16,
                   ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(8),

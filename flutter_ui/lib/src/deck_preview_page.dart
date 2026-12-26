@@ -709,7 +709,7 @@ class _ActionButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         foregroundColor: fg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
         minimumSize: const Size(0, 48),
       ).copyWith(
         backgroundColor: WidgetStateProperty.resolveWith((states) {

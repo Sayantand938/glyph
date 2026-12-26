@@ -165,7 +165,7 @@ ThemeData buildAppTheme() {
         disabledForegroundColor: AppColors.white.withValues(alpha: 0.6),
         textStyle: mono.copyWith(fontSize: 14, fontWeight: FontWeight.w500),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         minimumSize: const Size(0, 48),
       ).copyWith(
         overlayColor: WidgetStateProperty.resolveWith((states) {
@@ -186,7 +186,7 @@ ThemeData buildAppTheme() {
         foregroundColor: AppColors.zinc400,
         textStyle: mono.copyWith(fontSize: 14, fontWeight: FontWeight.w500),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         minimumSize: const Size(0, 48),
       ).copyWith(
         overlayColor: WidgetStateProperty.resolveWith((states) {
@@ -209,7 +209,7 @@ ThemeData buildAppTheme() {
         textStyle: mono.copyWith(fontSize: 14, fontWeight: FontWeight.w500),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         side: const BorderSide(color: AppColors.zinc800),
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         minimumSize: const Size(0, 48),
       ).copyWith(
         overlayColor: WidgetStateProperty.resolveWith((states) {
