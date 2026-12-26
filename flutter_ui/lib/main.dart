@@ -31,14 +31,12 @@ class GlyphApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ScrollConfiguration(
-      behavior: const _NoScrollbarBehavior(),
-      child: MaterialApp(
-        title: 'Glyph',
-        debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(),
-        home: const HomePage(),
-      ),
+    return MaterialApp(
+      title: 'Glyph',
+      debugShowCheckedModeBanner: false,
+      theme: buildAppTheme(),
+      scrollBehavior: const _NoScrollbarBehavior(),
+      home: const HomePage(),
     );
   }
 }
