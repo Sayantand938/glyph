@@ -280,6 +280,7 @@ ThemeData buildAppTheme() {
         borderRadius: BorderRadius.circular(6),
       ),
       textStyle: mono.copyWith(fontSize: 12, color: AppColors.white),
+      waitDuration: const Duration(seconds: 2),
     ),
   );
 }
