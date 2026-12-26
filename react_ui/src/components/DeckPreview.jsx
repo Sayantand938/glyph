@@ -356,11 +356,11 @@ function StatCards({ stats }) {
   if (!stats) return null
 
   const cards = [
-    { label: 'Total', value: stats.total, color: 'text-zinc-300', tint: 'bg-white/[0.04]' },
-    { label: 'New', value: stats.newCount, color: 'text-blue-400', tint: 'bg-blue-500/[0.06]' },
-    { label: 'Learning', value: stats.learningCount, color: 'text-amber-400', tint: 'bg-amber-500/[0.06]' },
-    { label: 'Due', value: stats.dueCount, color: 'text-emerald-400', tint: 'bg-emerald-500/[0.06]' },
-    { label: 'Mature', value: stats.reviewCount, color: 'text-zinc-400', tint: 'bg-white/[0.04]' },
+    { label: 'Total', value: stats.total, color: 'text-zinc-300', tint: 'bg-zinc-950/40' },
+    { label: 'New', value: stats.newCount, color: 'text-blue-400', tint: 'bg-blue-950/30' },
+    { label: 'Learning', value: stats.learningCount, color: 'text-amber-400', tint: 'bg-amber-950/30' },
+    { label: 'Due', value: stats.dueCount, color: 'text-emerald-400', tint: 'bg-emerald-950/30' },
+    { label: 'Mature', value: stats.reviewCount, color: 'text-zinc-400', tint: 'bg-zinc-950/40' },
   ]
 
   return (
@@ -470,7 +470,7 @@ function StateDonut({ stats }) {
   let offset = 0
 
   return (
-    <div className="rounded-lg bg-white/[0.04] backdrop-blur-md border border-white/[0.08] shadow-lg shadow-black/30 px-4 py-4">
+    <div className="rounded-lg bg-zinc-950/40 backdrop-blur-md border border-white/[0.08] shadow-lg shadow-black/30 px-4 py-4">
       <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
         Card States
       </p>
@@ -528,7 +528,7 @@ function StateDonut({ stats }) {
 /// Retention rate + avg stability + total reviews stats.
 function RetentionStats({ stats }) {
   return (
-    <div className="rounded-lg bg-white/[0.04] backdrop-blur-md border border-white/[0.08] shadow-lg shadow-black/30 px-4 py-4">
+    <div className="rounded-lg bg-zinc-950/40 backdrop-blur-md border border-white/[0.08] shadow-lg shadow-black/30 px-4 py-4">
       <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
         Performance
       </p>
@@ -577,7 +577,7 @@ function ReviewsBarChart({ data }) {
   const max = Math.max(...entries.map(([, v]) => v), 1)
 
   return (
-    <div className="rounded-lg bg-white/[0.04] backdrop-blur-md border border-white/[0.08] shadow-lg shadow-black/30 px-4 py-4">
+    <div className="rounded-lg bg-zinc-950/40 backdrop-blur-md border border-white/[0.08] shadow-lg shadow-black/30 px-4 py-4">
       <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
         Reviews · Last 14 days
       </p>
@@ -613,7 +613,7 @@ function DueForecastChart({ data }) {
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
   return (
-    <div className="rounded-lg bg-white/[0.04] backdrop-blur-md border border-white/[0.08] shadow-lg shadow-black/30 px-4 py-4">
+    <div className="rounded-lg bg-zinc-950/40 backdrop-blur-md border border-white/[0.08] shadow-lg shadow-black/30 px-4 py-4">
       <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
         Due Forecast · Next 7 days
       </p>

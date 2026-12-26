@@ -225,8 +225,16 @@ function App() {
   }
 
   return (
-    <div className="h-screen overflow-hidden bg-black text-white flex flex-col items-center">
-      <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0 px-4">
+    <div className="h-screen overflow-hidden bg-black text-white flex flex-col items-center relative">
+      {/* Abstract gradient orbs — gives glassmorphism something to blur */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+        <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-blue-600/15 blur-[120px] animate-orb-1" />
+        <div className="absolute top-1/3 -right-32 w-80 h-80 rounded-full bg-purple-600/15 blur-[120px] animate-orb-2" />
+        <div className="absolute -bottom-32 left-1/4 w-96 h-96 rounded-full bg-emerald-600/10 blur-[120px] animate-orb-3" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full bg-amber-600/8 blur-[100px] animate-orb-4" />
+      </div>
+
+      <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0 px-4 relative z-10">
         {selectedDeck && editingNote ? (
           /* Edit Note Page (from study or browse) */
           <AddNotePage
