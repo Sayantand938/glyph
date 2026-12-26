@@ -226,27 +226,11 @@ function App() {
 
   return (
     <div className="h-screen overflow-hidden bg-black text-white flex flex-col items-center relative">
-      {/* SVG filter for organic smudge distortion */}
-      <svg className="absolute w-0 h-0" aria-hidden="true">
-        <defs>
-          <filter id="smudge">
-            <feTurbulence type="fractalNoise" baseFrequency="0.015" numOctaves="4" seed="7" result="noise" />
-            <feDisplacementMap in="SourceGraphic" in2="noise" scale="80" xChannelSelector="R" yChannelSelector="G" />
-            <feGaussianBlur stdDeviation="30" />
-          </filter>
-        </defs>
-      </svg>
-
-      {/* Abstract gradient smudges — organic blots for glassmorphism to blur */}
+      {/* Abstract line pattern — diagonal lines for glassmorphism to frost */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-        <div className="absolute -top-32 -left-32 w-[28rem] h-[28rem] bg-blue-600/30 animate-orb-1"
-          style={{ filter: 'url(#smudge)', borderRadius: '60% 40% 30% 70% / 60% 30% 70% 40%' }} />
-        <div className="absolute top-1/3 -right-32 w-[24rem] h-[24rem] bg-purple-600/30 animate-orb-2"
-          style={{ filter: 'url(#smudge)', borderRadius: '40% 60% 70% 30% / 50% 60% 30% 60%' }} />
-        <div className="absolute -bottom-32 left-1/4 w-[28rem] h-[28rem] bg-emerald-600/20 animate-orb-3"
-          style={{ filter: 'url(#smudge)', borderRadius: '70% 30% 50% 50% / 40% 60% 40% 60%' }} />
-        <div className="absolute top-1/2 left-1/2 w-[20rem] h-[20rem] bg-amber-600/15 animate-orb-4"
-          style={{ filter: 'url(#smudge)', borderRadius: '50% 50% 40% 60% / 60% 40% 60% 50%' }} />
+        <div className="absolute inset-0 line-pattern" />
+        <div className="absolute inset-0 line-pattern-2" />
+        <div className="absolute inset-0 line-pattern-3" />
       </div>
 
       <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0 px-4 relative z-10">
