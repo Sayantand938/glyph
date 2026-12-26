@@ -5,6 +5,7 @@ import 'theme.dart';
 import 'database_provider.dart';
 import 'add_note_page.dart';
 import 'widgets/app_icon.dart';
+import 'widgets/add_button.dart';
 import 'widgets/markdown_text.dart';
 import 'widgets/skeletons.dart';
 
@@ -212,20 +213,6 @@ class _BrowsePageState extends State<BrowsePage> {
               ],
             ),
           ),
-          // Add button
-          FilledButton.icon(
-            onPressed: _handleAddNote,
-            icon: const AppIcon(AppIconName.plus, size: 16, color: AppColors.white),
-            label: const Text('Add'),
-            style: FilledButton.styleFrom(
-              backgroundColor: AppColors.blue600,
-              foregroundColor: AppColors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-          ),
         ],
       ),
     );
@@ -234,17 +221,28 @@ class _BrowsePageState extends State<BrowsePage> {
   Widget _buildSearchBar() {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
-      child: TextField(
-        controller: _searchController,
-        style: AppText.body,
-        decoration: InputDecoration(
-          hintText: 'Search notes...',
-          prefixIcon: const Padding(
-            padding: EdgeInsets.only(left: 12, right: 8),
-            child: AppIcon(AppIconName.search, size: 16, color: AppColors.zinc500),
+      child: Row(
+        children: [
+          Expanded(
+            child: TextField(
+              controller: _searchController,
+              style: AppText.body,
+              decoration: InputDecoration(
+                hintText: 'Search notes...',
+                prefixIcon: const Padding(
+                  padding: EdgeInsets.only(left: 12, right: 8),
+                  child: AppIcon(AppIconName.search, size: 16, color: AppColors.zinc500),
+                ),
+                prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 16),
+              ),
+            ),
           ),
-          prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 16),
-        ),
+          const SizedBox(width: 12),
+          AddButton(
+            onPressed: _handleAddNote,
+            tooltip: 'Add note',
+          ),
+        ],
       ),
     );
   }

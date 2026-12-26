@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { ArrowLeftIcon, PlusIcon, PencilIcon, TrashIcon, SearchIcon, InboxIcon, KebabIcon } from './icons'
+import { ArrowLeftIcon, PencilIcon, TrashIcon, InboxIcon, KebabIcon } from './icons'
 import { MarkdownText } from './MarkdownText'
 import { NoteListSkeleton } from './Skeleton'
 import { ConfirmDialog } from './Dialog'
+import { SearchBar } from './SearchBar'
+import { AddButton } from './AddButton'
 import { api } from '../api'
 
 /// Browse page — lists all notes in a deck with search, edit, and delete.
@@ -83,28 +85,12 @@ export function BrowsePage({ deck, onBack, onAddNote, onEditNote, onDeleteNote }
             {deck.name} · {notes.length} note{notes.length !== 1 ? 's' : ''}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onAddNote}
-          className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white text-sm font-medium transition-colors cursor-pointer shrink-0"
-        >
-          <PlusIcon className="w-4 h-4" />
-          Add
-        </button>
       </div>
 
-      {/* Search */}
-      <div className="py-4">
-        <div className="relative">
-          <SearchIcon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500 pointer-events-none" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search notes..."
-            className="w-full bg-zinc-900 border border-zinc-800 rounded-lg pl-10 pr-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
-          />
-        </div>
+      {/* Search + Add */}
+      <div className="flex items-center gap-3 py-4">
+        <SearchBar value={query} onChange={setQuery} placeholder="Search notes..." />
+        <AddButton onClick={onAddNote} />
       </div>
 
       {/* Content */}

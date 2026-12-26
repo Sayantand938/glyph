@@ -9,8 +9,9 @@ import 'app_icon.dart';
 /// Mirrors React's AddButton.jsx.
 class AddButton extends StatelessWidget {
   final VoidCallback? onPressed;
+  final String tooltip;
 
-  const AddButton({super.key, this.onPressed});
+  const AddButton({super.key, this.onPressed, this.tooltip = 'Add deck'});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +31,7 @@ class AddButton extends StatelessWidget {
         maximumSize: const Size(44, 44),
         padding: EdgeInsets.zero,
       ),
-      tooltip: 'Add deck',
+      tooltip: tooltip,
     );
   }
 }
