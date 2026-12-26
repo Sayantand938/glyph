@@ -18,14 +18,16 @@ dependencies:
 
   # Embedded SQLite for Flutter (native libs for all platforms)
   sqlite3_flutter_libs: ^0.5.0
-  path_provider: ^2.1.0
-  path: ^1.9.0
 
   # JetBrains Mono font
   google_fonts: ^6.2.0
 
   # SVG rendering — shared icons with React
   flutter_svg: ^2.0.0
+
+  # Markdown + LaTeX math rendering
+  flutter_markdown: ^0.7.0
+  flutter_math_fork: ^0.7.0
 
 dev_dependencies:
   flutter_test:

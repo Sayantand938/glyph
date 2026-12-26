@@ -6,6 +6,7 @@ import { DeckTable } from './components/DeckTable'
 import { AddDeckModal } from './components/AddDeckModal'
 import { DeckPreview } from './components/DeckPreview'
 import { AddNotePage } from './components/AddNotePage'
+import { StudyPage } from './components/StudyPage'
 import { api } from './api'
 
 function App() {
@@ -16,6 +17,7 @@ function App() {
   const [error, setError] = useState(null)
   const [selectedDeck, setSelectedDeck] = useState(null)
   const [showAddNotePage, setShowAddNotePage] = useState(false)
+  const [showStudyPage, setShowStudyPage] = useState(false)
 
   // Fetch decks on mount and when query changes
   const fetchDecks = useCallback(async () => {
@@ -26,14 +28,14 @@ function App() {
         ? await api.searchDecks(query.trim())
         : await api.listDecks()
 
-      // Attach stub values for Total/New/Due (real values come later)
-      const withStubs = data.map((deck) => ({
+      // Map API response: noteCount → total, newCount/dueCount from FSRS stats
+      const withCounts = data.map((deck) => ({
         ...deck,
-        total: 0,
-        newCount: 0,
-        due: 0,
+        total: deck.noteCount ?? 0,
+        newCount: deck.newCount ?? 0,
+        due: deck.dueCount ?? 0,
       }))
-      setDecks(withStubs)
+      setDecks(withCounts)
     } catch (e) {
       console.error('Failed to fetch decks:', e)
       setError(
@@ -107,16 +109,32 @@ function App() {
   // Navigate from deck preview to add note page
   const handleOpenAddNote = () => setShowAddNotePage(true)
 
+  // Navigate from deck preview to study page
+  const handleOpenStudy = () => setShowStudyPage(true)
+
+  // Navigate back from study page to deck preview
+  const handleStudyBack = () => {
+    setShowStudyPage(false)
+    fetchDecks() // Refresh counts after study session
+  }
+
   // Navigate back from deck preview to deck list
   const handleDeckBack = () => {
     setSelectedDeck(null)
     setShowAddNotePage(false)
+    setShowStudyPage(false)
   }
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col items-center">
       <div className="w-full max-w-3xl flex flex-col flex-1 px-4">
-        {selectedDeck && showAddNotePage ? (
+        {selectedDeck && showStudyPage ? (
+          /* Study Page */
+          <StudyPage
+            deck={selectedDeck}
+            onBack={handleStudyBack}
+          />
+        ) : selectedDeck && showAddNotePage ? (
           /* Add Note Page */
           <AddNotePage
             deck={selectedDeck}
@@ -131,6 +149,7 @@ function App() {
             onRename={handleRenameDeck}
             onDelete={handleDeleteDeck}
             onAddNote={handleOpenAddNote}
+            onStudy={handleOpenStudy}
           />
         ) : (
           /* Deck List Page */

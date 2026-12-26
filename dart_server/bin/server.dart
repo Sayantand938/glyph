@@ -22,6 +22,9 @@ void _setupRouter() {
     ..put('/api/decks/<id>', _updateDeckHandler)
     ..delete('/api/decks/<id>', _deleteDeckHandler)
     ..get('/api/decks/search/<query>', _searchDecksHandler)
+    // Study (FSRS-6)
+    ..get('/api/decks/<deckId>/study', _getStudyHandler)
+    ..post('/api/decks/<deckId>/study/review', _reviewCardHandler)
     // Notes (nested under decks)
     ..get('/api/decks/<deckId>/notes', _listNotesHandler)
     ..post('/api/decks/<deckId>/notes', _createNoteHandler)
@@ -40,8 +43,18 @@ Response _rootHandler(Request req) {
 // ---- Deck handlers ----
 
 Future<Response> _listDecksHandler(Request req) async {
-  final decks = await _db.getAllDecks();
-  return _jsonResponse(decks.map(_deckToJson).toList());
+  final decks = await _db.getDecksWithNoteCounts();
+  final result = <Map<String, dynamic>>[];
+  for (final d in decks) {
+    final stats = await _db.getDeckStudyStats(d.deck.id);
+    result.add(_deckToJson(
+      d.deck,
+      noteCount: d.noteCount,
+      newCount: stats.newCount,
+      dueCount: stats.dueCount,
+    ));
+  }
+  return _jsonResponse(result);
 }
 
 Future<Response> _createDeckHandler(Request req) async {
@@ -113,7 +126,105 @@ Future<Response> _deleteDeckHandler(Request req) async {
 Future<Response> _searchDecksHandler(Request req) async {
   final query = req.params['query'] ?? '';
   final decks = await _db.searchDecks(query);
-  return _jsonResponse(decks.map(_deckToJson).toList());
+  final counts = await _db.getDecksWithNoteCounts();
+  final countMap = {for (final d in counts) d.deck.id: d.noteCount};
+  final result = <Map<String, dynamic>>[];
+  for (final d in decks) {
+    final stats = await _db.getDeckStudyStats(d.id);
+    result.add(_deckToJson(
+      d,
+      noteCount: countMap[d.id] ?? 0,
+      newCount: stats.newCount,
+      dueCount: stats.dueCount,
+    ));
+  }
+  return _jsonResponse(result);
+}
+
+// ---- Study handlers (FSRS-6) ----
+
+Future<Response> _getStudyHandler(Request req) async {
+  final deckId = int.tryParse(req.params['deckId'] ?? '');
+  if (deckId == null) {
+    return _jsonResponse({'error': 'Invalid deck id.'}, status: 400);
+  }
+
+  final deck = await _db.getDeckById(deckId);
+  if (deck == null) {
+    return _jsonResponse({'error': 'Deck not found.'}, status: 404);
+  }
+
+  final stats = await _db.getDeckStudyStats(deckId);
+  final nextCard = await _db.getNextStudyCard(deckId);
+
+  return _jsonResponse({
+    'deck': _deckToJson(deck),
+    'stats': {
+      'total': stats.total,
+      'newCount': stats.newCount,
+      'dueCount': stats.dueCount,
+    },
+    'nextCard': nextCard != null ? _noteToJson(nextCard) : null,
+  });
+}
+
+Future<Response> _reviewCardHandler(Request req) async {
+  final deckId = int.tryParse(req.params['deckId'] ?? '');
+  if (deckId == null) {
+    return _jsonResponse({'error': 'Invalid deck id.'}, status: 400);
+  }
+
+  final body = await _readJsonBody(req);
+  final noteId = body['noteId'] as int?;
+  final selectedOption = body['selectedOption'] as int?;
+  final reviewDurationMs = body['reviewDurationMs'] as int?;
+
+  if (noteId == null) {
+    return _jsonResponse({'error': 'Field "noteId" is required.'}, status: 400);
+  }
+  if (selectedOption == null || selectedOption < 1 || selectedOption > 4) {
+    return _jsonResponse(
+      {'error': 'Field "selectedOption" must be an integer between 1 and 4.'},
+      status: 400,
+    );
+  }
+
+  // Verify the note belongs to this deck
+  final note = await _db.getNoteById(noteId);
+  if (note == null || note.deckId != deckId) {
+    return _jsonResponse({'error': 'Note not found in this deck.'}, status: 404);
+  }
+
+  final result = await _db.reviewCard(
+    noteId: noteId,
+    selectedOption: selectedOption,
+    reviewDurationMs: reviewDurationMs,
+  );
+
+  // Fetch the next due card
+  final nextCard = await _db.getNextStudyCard(deckId);
+  final stats = await _db.getDeckStudyStats(deckId);
+
+  return _jsonResponse({
+    'result': {
+      'noteId': result.noteId,
+      'correct': result.correct,
+      'correctAnswer': result.correctAnswer,
+      'selectedOption': result.selectedOption,
+      'rating': result.rating,
+      'newDue': result.newDue.toIso8601String(),
+      'newState': result.newState,
+      'stability': result.stability,
+      'difficulty': result.difficulty,
+      'explanation': result.explanation,
+    },
+    'nextCard': nextCard != null ? _noteToJson(nextCard) : null,
+    'stats': {
+      'total': stats.total,
+      'newCount': stats.newCount,
+      'dueCount': stats.dueCount,
+    },
+  });
 }
 
 // ---- Note handlers ----
@@ -175,6 +286,7 @@ Future<Response> _createNoteHandler(Request req) async {
 
   final explanation = body['explanation'] as String?;
   final tags = body['tags'] as String?;
+  final contentFormat = body['contentFormat'] as String? ?? 'markdown';
 
   final id = await _db.createNote(
     deckId,
@@ -186,6 +298,7 @@ Future<Response> _createNoteHandler(Request req) async {
     answer: answer,
     explanation: explanation,
     tags: tags,
+    contentFormat: contentFormat,
   );
   final note = await _db.getNoteById(id);
   return _jsonResponse(_noteToJson(note!), status: 201);
@@ -227,6 +340,7 @@ Future<Response> _updateNoteHandler(Request req) async {
   final answer = body['answer'] as int?;
   final explanation = body['explanation'] as String?;
   final tags = body['tags'] as String?;
+  final contentFormat = body['contentFormat'] as String?;
 
   if (answer != null && (answer < 1 || answer > 4)) {
     return _jsonResponse(
@@ -245,6 +359,7 @@ Future<Response> _updateNoteHandler(Request req) async {
     answer: answer,
     explanation: explanation,
     tags: tags,
+    contentFormat: contentFormat,
   );
   if (!updated) {
     return _jsonResponse({'error': 'Note not found.'}, status: 404);
@@ -272,9 +387,18 @@ Future<Response> _deleteNoteHandler(Request req) async {
 
 // ---- Helpers ----
 
-Map<String, dynamic> _deckToJson(Deck deck) => {
+Map<String, dynamic> _deckToJson(
+  Deck deck, {
+  int? noteCount,
+  int? newCount,
+  int? dueCount,
+}) =>
+    {
       'id': deck.id,
       'name': deck.name,
+      'noteCount': noteCount ?? 0,
+      'newCount': newCount ?? 0,
+      'dueCount': dueCount ?? 0,
       'createdAt': deck.createdAt.toIso8601String(),
       'updatedAt': deck.updatedAt.toIso8601String(),
     };
@@ -290,6 +414,12 @@ Map<String, dynamic> _noteToJson(Note note) => {
       'answer': note.answer,
       'explanation': note.explanation,
       'tags': note.tags,
+      'contentFormat': note.contentFormat,
+      'fsrsState': note.fsrsState,
+      'fsrsDue': note.fsrsDue.toIso8601String(),
+      'fsrsLastReview': note.fsrsLastReview?.toIso8601String(),
+      'fsrsStability': note.fsrsStability,
+      'fsrsDifficulty': note.fsrsDifficulty,
       'createdAt': note.createdAt.toIso8601String(),
       'updatedAt': note.updatedAt.toIso8601String(),
     };
@@ -314,7 +444,8 @@ Response _jsonResponse(Object body, {int status = 200}) {
 
 void main(List<String> args) async {
   // Open (or create) the SQLite database file.
-  final dbPath = Platform.environment['GLYPH_DB_PATH'] ?? 'glyph.db';
+  // Uses GLYPH_DB_PATH env var, defaults to the monorepo's data/ directory.
+  final dbPath = Platform.environment['GLYPH_DB_PATH'] ?? '../data/glyph.db';
   _db = GlyphDatabase(dbPath);
   _setupRouter();
 

@@ -2,8 +2,8 @@ import { useState, useRef, useEffect } from 'react'
 import { ArrowLeftIcon, KebabIcon, PlusIcon, PencilIcon, TrashIcon } from './icons'
 
 /// Deck preview page — shown when a deck row is clicked.
-/// Shows deck name, stub study buttons, add note button, and kebab menu.
-export function DeckPreview({ deck, onBack, onRename, onDelete, onAddNote }) {
+/// Shows deck name, study buttons with real counts, add note button, and kebab menu.
+export function DeckPreview({ deck, onBack, onRename, onDelete, onAddNote, onStudy }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const menuRef = useRef(null)
 
@@ -78,11 +78,21 @@ export function DeckPreview({ deck, onBack, onRename, onDelete, onAddNote }) {
       {/* Study buttons + Add Note */}
       <div className="flex flex-col items-center justify-center flex-1 gap-4 py-8">
         <div className="grid grid-cols-2 gap-4 w-full max-w-sm">
-          <StubButton label="Study New" sublabel="0" variant="blue" />
-          <StubButton label="Study Due" sublabel="0" variant="green" />
+          <StubButton
+            label="Study New"
+            sublabel={String(deck.newCount ?? 0)}
+            variant="blue"
+            onClick={onStudy}
+          />
+          <StubButton
+            label="Study Due"
+            sublabel={String(deck.due ?? 0)}
+            variant="green"
+            onClick={onStudy}
+          />
         </div>
         <div className="grid grid-cols-2 gap-4 w-full max-w-sm">
-          <StubButton label="Study" variant="zinc" />
+          <StubButton label="Study" variant="zinc" onClick={onStudy} />
           <StubButton label="Browse" variant="zinc" />
         </div>
 
@@ -100,7 +110,7 @@ export function DeckPreview({ deck, onBack, onRename, onDelete, onAddNote }) {
   )
 }
 
-function StubButton({ label, sublabel, variant }) {
+function StubButton({ label, sublabel, variant, onClick }) {
   const variants = {
     blue: 'bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white',
     green: 'bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white',
@@ -110,6 +120,7 @@ function StubButton({ label, sublabel, variant }) {
   return (
     <button
       type="button"
+      onClick={onClick}
       className={`flex flex-col items-center justify-center gap-1 px-6 py-5 rounded-lg font-medium transition-colors cursor-pointer ${variants[variant]}`}
     >
       <span className="text-sm">{label}</span>

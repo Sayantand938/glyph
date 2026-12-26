@@ -55,4 +55,13 @@ export const api = {
 
   deleteNote: (deckId, noteId) =>
     request(`/api/decks/${deckId}/notes/${noteId}`, { method: 'DELETE' }),
+
+  // ---- Study (FSRS-6) ----
+  getStudySession: (deckId) => request(`/api/decks/${deckId}/study`),
+
+  reviewCard: (deckId, review) =>
+    request(`/api/decks/${deckId}/study/review`, {
+      method: 'POST',
+      body: JSON.stringify(review),
+    }),
 }

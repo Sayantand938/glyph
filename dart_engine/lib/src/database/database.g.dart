@@ -411,6 +411,87 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, Note> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _contentFormatMeta = const VerificationMeta(
+    'contentFormat',
+  );
+  @override
+  late final GeneratedColumn<String> contentFormat = GeneratedColumn<String>(
+    'content_format',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('markdown'),
+  );
+  static const VerificationMeta _fsrsStateMeta = const VerificationMeta(
+    'fsrsState',
+  );
+  @override
+  late final GeneratedColumn<int> fsrsState = GeneratedColumn<int>(
+    'fsrs_state',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _fsrsStepMeta = const VerificationMeta(
+    'fsrsStep',
+  );
+  @override
+  late final GeneratedColumn<int> fsrsStep = GeneratedColumn<int>(
+    'fsrs_step',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fsrsStabilityMeta = const VerificationMeta(
+    'fsrsStability',
+  );
+  @override
+  late final GeneratedColumn<double> fsrsStability = GeneratedColumn<double>(
+    'fsrs_stability',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fsrsDifficultyMeta = const VerificationMeta(
+    'fsrsDifficulty',
+  );
+  @override
+  late final GeneratedColumn<double> fsrsDifficulty = GeneratedColumn<double>(
+    'fsrs_difficulty',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fsrsDueMeta = const VerificationMeta(
+    'fsrsDue',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fsrsDue = GeneratedColumn<DateTime>(
+    'fsrs_due',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: Constant(DateTime.fromMillisecondsSinceEpoch(0, isUtc: true)),
+  );
+  static const VerificationMeta _fsrsLastReviewMeta = const VerificationMeta(
+    'fsrsLastReview',
+  );
+  @override
+  late final GeneratedColumn<DateTime> fsrsLastReview =
+      GeneratedColumn<DateTime>(
+        'fsrs_last_review',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -447,6 +528,13 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, Note> {
     answer,
     explanation,
     tags,
+    contentFormat,
+    fsrsState,
+    fsrsStep,
+    fsrsStability,
+    fsrsDifficulty,
+    fsrsDue,
+    fsrsLastReview,
     createdAt,
     updatedAt,
   ];
@@ -536,6 +624,60 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, Note> {
         tags.isAcceptableOrUnknown(data['tags']!, _tagsMeta),
       );
     }
+    if (data.containsKey('content_format')) {
+      context.handle(
+        _contentFormatMeta,
+        contentFormat.isAcceptableOrUnknown(
+          data['content_format']!,
+          _contentFormatMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fsrs_state')) {
+      context.handle(
+        _fsrsStateMeta,
+        fsrsState.isAcceptableOrUnknown(data['fsrs_state']!, _fsrsStateMeta),
+      );
+    }
+    if (data.containsKey('fsrs_step')) {
+      context.handle(
+        _fsrsStepMeta,
+        fsrsStep.isAcceptableOrUnknown(data['fsrs_step']!, _fsrsStepMeta),
+      );
+    }
+    if (data.containsKey('fsrs_stability')) {
+      context.handle(
+        _fsrsStabilityMeta,
+        fsrsStability.isAcceptableOrUnknown(
+          data['fsrs_stability']!,
+          _fsrsStabilityMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fsrs_difficulty')) {
+      context.handle(
+        _fsrsDifficultyMeta,
+        fsrsDifficulty.isAcceptableOrUnknown(
+          data['fsrs_difficulty']!,
+          _fsrsDifficultyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('fsrs_due')) {
+      context.handle(
+        _fsrsDueMeta,
+        fsrsDue.isAcceptableOrUnknown(data['fsrs_due']!, _fsrsDueMeta),
+      );
+    }
+    if (data.containsKey('fsrs_last_review')) {
+      context.handle(
+        _fsrsLastReviewMeta,
+        fsrsLastReview.isAcceptableOrUnknown(
+          data['fsrs_last_review']!,
+          _fsrsLastReviewMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -597,6 +739,34 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, Note> {
         DriftSqlType.string,
         data['${effectivePrefix}tags'],
       ),
+      contentFormat: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}content_format'],
+      )!,
+      fsrsState: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fsrs_state'],
+      )!,
+      fsrsStep: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}fsrs_step'],
+      ),
+      fsrsStability: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fsrs_stability'],
+      ),
+      fsrsDifficulty: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}fsrs_difficulty'],
+      ),
+      fsrsDue: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fsrs_due'],
+      )!,
+      fsrsLastReview: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}fsrs_last_review'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -634,6 +804,31 @@ class Note extends DataClass implements Insertable<Note> {
 
   /// Optional comma-separated tags.
   final String? tags;
+
+  /// Content format for rendering: 'plain', 'markdown' (default).
+  /// Markdown supports LaTeX math via $...$ (inline) and $$...$$ (block).
+  final String contentFormat;
+
+  /// FSRS card state: 1=learning, 2=review, 3=relearning.
+  /// New cards start at 1 (learning) with step=0.
+  final int fsrsState;
+
+  /// Learning/relearning step index (null when in review state).
+  final int? fsrsStep;
+
+  /// FSRS stability parameter (memory strength, in days).
+  final double? fsrsStability;
+
+  /// FSRS difficulty parameter (1.0–10.0).
+  final double? fsrsDifficulty;
+
+  /// When this card is next due for review.
+  /// Default is epoch (1970) so ALTER TABLE migrations work with constant defaults.
+  /// New notes get fsrsDue set explicitly to now in createNote.
+  final DateTime fsrsDue;
+
+  /// When this card was last reviewed (null = never studied = "new").
+  final DateTime? fsrsLastReview;
   final DateTime createdAt;
   final DateTime updatedAt;
   const Note({
@@ -647,6 +842,13 @@ class Note extends DataClass implements Insertable<Note> {
     required this.answer,
     this.explanation,
     this.tags,
+    required this.contentFormat,
+    required this.fsrsState,
+    this.fsrsStep,
+    this.fsrsStability,
+    this.fsrsDifficulty,
+    required this.fsrsDue,
+    this.fsrsLastReview,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -667,6 +869,21 @@ class Note extends DataClass implements Insertable<Note> {
     if (!nullToAbsent || tags != null) {
       map['tags'] = Variable<String>(tags);
     }
+    map['content_format'] = Variable<String>(contentFormat);
+    map['fsrs_state'] = Variable<int>(fsrsState);
+    if (!nullToAbsent || fsrsStep != null) {
+      map['fsrs_step'] = Variable<int>(fsrsStep);
+    }
+    if (!nullToAbsent || fsrsStability != null) {
+      map['fsrs_stability'] = Variable<double>(fsrsStability);
+    }
+    if (!nullToAbsent || fsrsDifficulty != null) {
+      map['fsrs_difficulty'] = Variable<double>(fsrsDifficulty);
+    }
+    map['fsrs_due'] = Variable<DateTime>(fsrsDue);
+    if (!nullToAbsent || fsrsLastReview != null) {
+      map['fsrs_last_review'] = Variable<DateTime>(fsrsLastReview);
+    }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -686,6 +903,21 @@ class Note extends DataClass implements Insertable<Note> {
           ? const Value.absent()
           : Value(explanation),
       tags: tags == null && nullToAbsent ? const Value.absent() : Value(tags),
+      contentFormat: Value(contentFormat),
+      fsrsState: Value(fsrsState),
+      fsrsStep: fsrsStep == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fsrsStep),
+      fsrsStability: fsrsStability == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fsrsStability),
+      fsrsDifficulty: fsrsDifficulty == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fsrsDifficulty),
+      fsrsDue: Value(fsrsDue),
+      fsrsLastReview: fsrsLastReview == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fsrsLastReview),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -707,6 +939,13 @@ class Note extends DataClass implements Insertable<Note> {
       answer: serializer.fromJson<int>(json['answer']),
       explanation: serializer.fromJson<String?>(json['explanation']),
       tags: serializer.fromJson<String?>(json['tags']),
+      contentFormat: serializer.fromJson<String>(json['contentFormat']),
+      fsrsState: serializer.fromJson<int>(json['fsrsState']),
+      fsrsStep: serializer.fromJson<int?>(json['fsrsStep']),
+      fsrsStability: serializer.fromJson<double?>(json['fsrsStability']),
+      fsrsDifficulty: serializer.fromJson<double?>(json['fsrsDifficulty']),
+      fsrsDue: serializer.fromJson<DateTime>(json['fsrsDue']),
+      fsrsLastReview: serializer.fromJson<DateTime?>(json['fsrsLastReview']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -725,6 +964,13 @@ class Note extends DataClass implements Insertable<Note> {
       'answer': serializer.toJson<int>(answer),
       'explanation': serializer.toJson<String?>(explanation),
       'tags': serializer.toJson<String?>(tags),
+      'contentFormat': serializer.toJson<String>(contentFormat),
+      'fsrsState': serializer.toJson<int>(fsrsState),
+      'fsrsStep': serializer.toJson<int?>(fsrsStep),
+      'fsrsStability': serializer.toJson<double?>(fsrsStability),
+      'fsrsDifficulty': serializer.toJson<double?>(fsrsDifficulty),
+      'fsrsDue': serializer.toJson<DateTime>(fsrsDue),
+      'fsrsLastReview': serializer.toJson<DateTime?>(fsrsLastReview),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -741,6 +987,13 @@ class Note extends DataClass implements Insertable<Note> {
     int? answer,
     Value<String?> explanation = const Value.absent(),
     Value<String?> tags = const Value.absent(),
+    String? contentFormat,
+    int? fsrsState,
+    Value<int?> fsrsStep = const Value.absent(),
+    Value<double?> fsrsStability = const Value.absent(),
+    Value<double?> fsrsDifficulty = const Value.absent(),
+    DateTime? fsrsDue,
+    Value<DateTime?> fsrsLastReview = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Note(
@@ -754,6 +1007,19 @@ class Note extends DataClass implements Insertable<Note> {
     answer: answer ?? this.answer,
     explanation: explanation.present ? explanation.value : this.explanation,
     tags: tags.present ? tags.value : this.tags,
+    contentFormat: contentFormat ?? this.contentFormat,
+    fsrsState: fsrsState ?? this.fsrsState,
+    fsrsStep: fsrsStep.present ? fsrsStep.value : this.fsrsStep,
+    fsrsStability: fsrsStability.present
+        ? fsrsStability.value
+        : this.fsrsStability,
+    fsrsDifficulty: fsrsDifficulty.present
+        ? fsrsDifficulty.value
+        : this.fsrsDifficulty,
+    fsrsDue: fsrsDue ?? this.fsrsDue,
+    fsrsLastReview: fsrsLastReview.present
+        ? fsrsLastReview.value
+        : this.fsrsLastReview,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -771,6 +1037,21 @@ class Note extends DataClass implements Insertable<Note> {
           ? data.explanation.value
           : this.explanation,
       tags: data.tags.present ? data.tags.value : this.tags,
+      contentFormat: data.contentFormat.present
+          ? data.contentFormat.value
+          : this.contentFormat,
+      fsrsState: data.fsrsState.present ? data.fsrsState.value : this.fsrsState,
+      fsrsStep: data.fsrsStep.present ? data.fsrsStep.value : this.fsrsStep,
+      fsrsStability: data.fsrsStability.present
+          ? data.fsrsStability.value
+          : this.fsrsStability,
+      fsrsDifficulty: data.fsrsDifficulty.present
+          ? data.fsrsDifficulty.value
+          : this.fsrsDifficulty,
+      fsrsDue: data.fsrsDue.present ? data.fsrsDue.value : this.fsrsDue,
+      fsrsLastReview: data.fsrsLastReview.present
+          ? data.fsrsLastReview.value
+          : this.fsrsLastReview,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -789,6 +1070,13 @@ class Note extends DataClass implements Insertable<Note> {
           ..write('answer: $answer, ')
           ..write('explanation: $explanation, ')
           ..write('tags: $tags, ')
+          ..write('contentFormat: $contentFormat, ')
+          ..write('fsrsState: $fsrsState, ')
+          ..write('fsrsStep: $fsrsStep, ')
+          ..write('fsrsStability: $fsrsStability, ')
+          ..write('fsrsDifficulty: $fsrsDifficulty, ')
+          ..write('fsrsDue: $fsrsDue, ')
+          ..write('fsrsLastReview: $fsrsLastReview, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -807,6 +1095,13 @@ class Note extends DataClass implements Insertable<Note> {
     answer,
     explanation,
     tags,
+    contentFormat,
+    fsrsState,
+    fsrsStep,
+    fsrsStability,
+    fsrsDifficulty,
+    fsrsDue,
+    fsrsLastReview,
     createdAt,
     updatedAt,
   );
@@ -824,6 +1119,13 @@ class Note extends DataClass implements Insertable<Note> {
           other.answer == this.answer &&
           other.explanation == this.explanation &&
           other.tags == this.tags &&
+          other.contentFormat == this.contentFormat &&
+          other.fsrsState == this.fsrsState &&
+          other.fsrsStep == this.fsrsStep &&
+          other.fsrsStability == this.fsrsStability &&
+          other.fsrsDifficulty == this.fsrsDifficulty &&
+          other.fsrsDue == this.fsrsDue &&
+          other.fsrsLastReview == this.fsrsLastReview &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -839,6 +1141,13 @@ class NotesCompanion extends UpdateCompanion<Note> {
   final Value<int> answer;
   final Value<String?> explanation;
   final Value<String?> tags;
+  final Value<String> contentFormat;
+  final Value<int> fsrsState;
+  final Value<int?> fsrsStep;
+  final Value<double?> fsrsStability;
+  final Value<double?> fsrsDifficulty;
+  final Value<DateTime> fsrsDue;
+  final Value<DateTime?> fsrsLastReview;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const NotesCompanion({
@@ -852,6 +1161,13 @@ class NotesCompanion extends UpdateCompanion<Note> {
     this.answer = const Value.absent(),
     this.explanation = const Value.absent(),
     this.tags = const Value.absent(),
+    this.contentFormat = const Value.absent(),
+    this.fsrsState = const Value.absent(),
+    this.fsrsStep = const Value.absent(),
+    this.fsrsStability = const Value.absent(),
+    this.fsrsDifficulty = const Value.absent(),
+    this.fsrsDue = const Value.absent(),
+    this.fsrsLastReview = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -866,6 +1182,13 @@ class NotesCompanion extends UpdateCompanion<Note> {
     required int answer,
     this.explanation = const Value.absent(),
     this.tags = const Value.absent(),
+    this.contentFormat = const Value.absent(),
+    this.fsrsState = const Value.absent(),
+    this.fsrsStep = const Value.absent(),
+    this.fsrsStability = const Value.absent(),
+    this.fsrsDifficulty = const Value.absent(),
+    this.fsrsDue = const Value.absent(),
+    this.fsrsLastReview = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : deckId = Value(deckId),
@@ -886,6 +1209,13 @@ class NotesCompanion extends UpdateCompanion<Note> {
     Expression<int>? answer,
     Expression<String>? explanation,
     Expression<String>? tags,
+    Expression<String>? contentFormat,
+    Expression<int>? fsrsState,
+    Expression<int>? fsrsStep,
+    Expression<double>? fsrsStability,
+    Expression<double>? fsrsDifficulty,
+    Expression<DateTime>? fsrsDue,
+    Expression<DateTime>? fsrsLastReview,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -900,6 +1230,13 @@ class NotesCompanion extends UpdateCompanion<Note> {
       if (answer != null) 'answer': answer,
       if (explanation != null) 'explanation': explanation,
       if (tags != null) 'tags': tags,
+      if (contentFormat != null) 'content_format': contentFormat,
+      if (fsrsState != null) 'fsrs_state': fsrsState,
+      if (fsrsStep != null) 'fsrs_step': fsrsStep,
+      if (fsrsStability != null) 'fsrs_stability': fsrsStability,
+      if (fsrsDifficulty != null) 'fsrs_difficulty': fsrsDifficulty,
+      if (fsrsDue != null) 'fsrs_due': fsrsDue,
+      if (fsrsLastReview != null) 'fsrs_last_review': fsrsLastReview,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -916,6 +1253,13 @@ class NotesCompanion extends UpdateCompanion<Note> {
     Value<int>? answer,
     Value<String?>? explanation,
     Value<String?>? tags,
+    Value<String>? contentFormat,
+    Value<int>? fsrsState,
+    Value<int?>? fsrsStep,
+    Value<double?>? fsrsStability,
+    Value<double?>? fsrsDifficulty,
+    Value<DateTime>? fsrsDue,
+    Value<DateTime?>? fsrsLastReview,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -930,6 +1274,13 @@ class NotesCompanion extends UpdateCompanion<Note> {
       answer: answer ?? this.answer,
       explanation: explanation ?? this.explanation,
       tags: tags ?? this.tags,
+      contentFormat: contentFormat ?? this.contentFormat,
+      fsrsState: fsrsState ?? this.fsrsState,
+      fsrsStep: fsrsStep ?? this.fsrsStep,
+      fsrsStability: fsrsStability ?? this.fsrsStability,
+      fsrsDifficulty: fsrsDifficulty ?? this.fsrsDifficulty,
+      fsrsDue: fsrsDue ?? this.fsrsDue,
+      fsrsLastReview: fsrsLastReview ?? this.fsrsLastReview,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -968,6 +1319,27 @@ class NotesCompanion extends UpdateCompanion<Note> {
     if (tags.present) {
       map['tags'] = Variable<String>(tags.value);
     }
+    if (contentFormat.present) {
+      map['content_format'] = Variable<String>(contentFormat.value);
+    }
+    if (fsrsState.present) {
+      map['fsrs_state'] = Variable<int>(fsrsState.value);
+    }
+    if (fsrsStep.present) {
+      map['fsrs_step'] = Variable<int>(fsrsStep.value);
+    }
+    if (fsrsStability.present) {
+      map['fsrs_stability'] = Variable<double>(fsrsStability.value);
+    }
+    if (fsrsDifficulty.present) {
+      map['fsrs_difficulty'] = Variable<double>(fsrsDifficulty.value);
+    }
+    if (fsrsDue.present) {
+      map['fsrs_due'] = Variable<DateTime>(fsrsDue.value);
+    }
+    if (fsrsLastReview.present) {
+      map['fsrs_last_review'] = Variable<DateTime>(fsrsLastReview.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -990,8 +1362,492 @@ class NotesCompanion extends UpdateCompanion<Note> {
           ..write('answer: $answer, ')
           ..write('explanation: $explanation, ')
           ..write('tags: $tags, ')
+          ..write('contentFormat: $contentFormat, ')
+          ..write('fsrsState: $fsrsState, ')
+          ..write('fsrsStep: $fsrsStep, ')
+          ..write('fsrsStability: $fsrsStability, ')
+          ..write('fsrsDifficulty: $fsrsDifficulty, ')
+          ..write('fsrsDue: $fsrsDue, ')
+          ..write('fsrsLastReview: $fsrsLastReview, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ReviewLogsTable extends ReviewLogs
+    with TableInfo<$ReviewLogsTable, ReviewLog> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReviewLogsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _noteIdMeta = const VerificationMeta('noteId');
+  @override
+  late final GeneratedColumn<int> noteId = GeneratedColumn<int>(
+    'note_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _ratingMeta = const VerificationMeta('rating');
+  @override
+  late final GeneratedColumn<int> rating = GeneratedColumn<int>(
+    'rating',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _reviewedAtMeta = const VerificationMeta(
+    'reviewedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> reviewedAt = GeneratedColumn<DateTime>(
+    'reviewed_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+    defaultValue: currentDateAndTime,
+  );
+  static const VerificationMeta _reviewDurationMsMeta = const VerificationMeta(
+    'reviewDurationMs',
+  );
+  @override
+  late final GeneratedColumn<int> reviewDurationMs = GeneratedColumn<int>(
+    'review_duration_ms',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _stateBeforeMeta = const VerificationMeta(
+    'stateBefore',
+  );
+  @override
+  late final GeneratedColumn<int> stateBefore = GeneratedColumn<int>(
+    'state_before',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _stateAfterMeta = const VerificationMeta(
+    'stateAfter',
+  );
+  @override
+  late final GeneratedColumn<int> stateAfter = GeneratedColumn<int>(
+    'state_after',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    noteId,
+    rating,
+    reviewedAt,
+    reviewDurationMs,
+    stateBefore,
+    stateAfter,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'review_logs';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReviewLog> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('note_id')) {
+      context.handle(
+        _noteIdMeta,
+        noteId.isAcceptableOrUnknown(data['note_id']!, _noteIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_noteIdMeta);
+    }
+    if (data.containsKey('rating')) {
+      context.handle(
+        _ratingMeta,
+        rating.isAcceptableOrUnknown(data['rating']!, _ratingMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_ratingMeta);
+    }
+    if (data.containsKey('reviewed_at')) {
+      context.handle(
+        _reviewedAtMeta,
+        reviewedAt.isAcceptableOrUnknown(data['reviewed_at']!, _reviewedAtMeta),
+      );
+    }
+    if (data.containsKey('review_duration_ms')) {
+      context.handle(
+        _reviewDurationMsMeta,
+        reviewDurationMs.isAcceptableOrUnknown(
+          data['review_duration_ms']!,
+          _reviewDurationMsMeta,
+        ),
+      );
+    }
+    if (data.containsKey('state_before')) {
+      context.handle(
+        _stateBeforeMeta,
+        stateBefore.isAcceptableOrUnknown(
+          data['state_before']!,
+          _stateBeforeMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_stateBeforeMeta);
+    }
+    if (data.containsKey('state_after')) {
+      context.handle(
+        _stateAfterMeta,
+        stateAfter.isAcceptableOrUnknown(data['state_after']!, _stateAfterMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_stateAfterMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReviewLog map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReviewLog(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      noteId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}note_id'],
+      )!,
+      rating: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}rating'],
+      )!,
+      reviewedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}reviewed_at'],
+      )!,
+      reviewDurationMs: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}review_duration_ms'],
+      ),
+      stateBefore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}state_before'],
+      )!,
+      stateAfter: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}state_after'],
+      )!,
+    );
+  }
+
+  @override
+  $ReviewLogsTable createAlias(String alias) {
+    return $ReviewLogsTable(attachedDatabase, alias);
+  }
+}
+
+class ReviewLog extends DataClass implements Insertable<ReviewLog> {
+  final int id;
+
+  /// The note that was reviewed.
+  final int noteId;
+
+  /// Rating given: 1=again, 2=hard, 3=good, 4=easy.
+  final int rating;
+
+  /// When the review happened.
+  final DateTime reviewedAt;
+
+  /// How long the review took (milliseconds), if tracked.
+  final int? reviewDurationMs;
+
+  /// FSRS state before the review (1=learning, 2=review, 3=relearning).
+  final int stateBefore;
+
+  /// FSRS state after the review.
+  final int stateAfter;
+  const ReviewLog({
+    required this.id,
+    required this.noteId,
+    required this.rating,
+    required this.reviewedAt,
+    this.reviewDurationMs,
+    required this.stateBefore,
+    required this.stateAfter,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['note_id'] = Variable<int>(noteId);
+    map['rating'] = Variable<int>(rating);
+    map['reviewed_at'] = Variable<DateTime>(reviewedAt);
+    if (!nullToAbsent || reviewDurationMs != null) {
+      map['review_duration_ms'] = Variable<int>(reviewDurationMs);
+    }
+    map['state_before'] = Variable<int>(stateBefore);
+    map['state_after'] = Variable<int>(stateAfter);
+    return map;
+  }
+
+  ReviewLogsCompanion toCompanion(bool nullToAbsent) {
+    return ReviewLogsCompanion(
+      id: Value(id),
+      noteId: Value(noteId),
+      rating: Value(rating),
+      reviewedAt: Value(reviewedAt),
+      reviewDurationMs: reviewDurationMs == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewDurationMs),
+      stateBefore: Value(stateBefore),
+      stateAfter: Value(stateAfter),
+    );
+  }
+
+  factory ReviewLog.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReviewLog(
+      id: serializer.fromJson<int>(json['id']),
+      noteId: serializer.fromJson<int>(json['noteId']),
+      rating: serializer.fromJson<int>(json['rating']),
+      reviewedAt: serializer.fromJson<DateTime>(json['reviewedAt']),
+      reviewDurationMs: serializer.fromJson<int?>(json['reviewDurationMs']),
+      stateBefore: serializer.fromJson<int>(json['stateBefore']),
+      stateAfter: serializer.fromJson<int>(json['stateAfter']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'noteId': serializer.toJson<int>(noteId),
+      'rating': serializer.toJson<int>(rating),
+      'reviewedAt': serializer.toJson<DateTime>(reviewedAt),
+      'reviewDurationMs': serializer.toJson<int?>(reviewDurationMs),
+      'stateBefore': serializer.toJson<int>(stateBefore),
+      'stateAfter': serializer.toJson<int>(stateAfter),
+    };
+  }
+
+  ReviewLog copyWith({
+    int? id,
+    int? noteId,
+    int? rating,
+    DateTime? reviewedAt,
+    Value<int?> reviewDurationMs = const Value.absent(),
+    int? stateBefore,
+    int? stateAfter,
+  }) => ReviewLog(
+    id: id ?? this.id,
+    noteId: noteId ?? this.noteId,
+    rating: rating ?? this.rating,
+    reviewedAt: reviewedAt ?? this.reviewedAt,
+    reviewDurationMs: reviewDurationMs.present
+        ? reviewDurationMs.value
+        : this.reviewDurationMs,
+    stateBefore: stateBefore ?? this.stateBefore,
+    stateAfter: stateAfter ?? this.stateAfter,
+  );
+  ReviewLog copyWithCompanion(ReviewLogsCompanion data) {
+    return ReviewLog(
+      id: data.id.present ? data.id.value : this.id,
+      noteId: data.noteId.present ? data.noteId.value : this.noteId,
+      rating: data.rating.present ? data.rating.value : this.rating,
+      reviewedAt: data.reviewedAt.present
+          ? data.reviewedAt.value
+          : this.reviewedAt,
+      reviewDurationMs: data.reviewDurationMs.present
+          ? data.reviewDurationMs.value
+          : this.reviewDurationMs,
+      stateBefore: data.stateBefore.present
+          ? data.stateBefore.value
+          : this.stateBefore,
+      stateAfter: data.stateAfter.present
+          ? data.stateAfter.value
+          : this.stateAfter,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReviewLog(')
+          ..write('id: $id, ')
+          ..write('noteId: $noteId, ')
+          ..write('rating: $rating, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('reviewDurationMs: $reviewDurationMs, ')
+          ..write('stateBefore: $stateBefore, ')
+          ..write('stateAfter: $stateAfter')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    noteId,
+    rating,
+    reviewedAt,
+    reviewDurationMs,
+    stateBefore,
+    stateAfter,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReviewLog &&
+          other.id == this.id &&
+          other.noteId == this.noteId &&
+          other.rating == this.rating &&
+          other.reviewedAt == this.reviewedAt &&
+          other.reviewDurationMs == this.reviewDurationMs &&
+          other.stateBefore == this.stateBefore &&
+          other.stateAfter == this.stateAfter);
+}
+
+class ReviewLogsCompanion extends UpdateCompanion<ReviewLog> {
+  final Value<int> id;
+  final Value<int> noteId;
+  final Value<int> rating;
+  final Value<DateTime> reviewedAt;
+  final Value<int?> reviewDurationMs;
+  final Value<int> stateBefore;
+  final Value<int> stateAfter;
+  const ReviewLogsCompanion({
+    this.id = const Value.absent(),
+    this.noteId = const Value.absent(),
+    this.rating = const Value.absent(),
+    this.reviewedAt = const Value.absent(),
+    this.reviewDurationMs = const Value.absent(),
+    this.stateBefore = const Value.absent(),
+    this.stateAfter = const Value.absent(),
+  });
+  ReviewLogsCompanion.insert({
+    this.id = const Value.absent(),
+    required int noteId,
+    required int rating,
+    this.reviewedAt = const Value.absent(),
+    this.reviewDurationMs = const Value.absent(),
+    required int stateBefore,
+    required int stateAfter,
+  }) : noteId = Value(noteId),
+       rating = Value(rating),
+       stateBefore = Value(stateBefore),
+       stateAfter = Value(stateAfter);
+  static Insertable<ReviewLog> custom({
+    Expression<int>? id,
+    Expression<int>? noteId,
+    Expression<int>? rating,
+    Expression<DateTime>? reviewedAt,
+    Expression<int>? reviewDurationMs,
+    Expression<int>? stateBefore,
+    Expression<int>? stateAfter,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (noteId != null) 'note_id': noteId,
+      if (rating != null) 'rating': rating,
+      if (reviewedAt != null) 'reviewed_at': reviewedAt,
+      if (reviewDurationMs != null) 'review_duration_ms': reviewDurationMs,
+      if (stateBefore != null) 'state_before': stateBefore,
+      if (stateAfter != null) 'state_after': stateAfter,
+    });
+  }
+
+  ReviewLogsCompanion copyWith({
+    Value<int>? id,
+    Value<int>? noteId,
+    Value<int>? rating,
+    Value<DateTime>? reviewedAt,
+    Value<int?>? reviewDurationMs,
+    Value<int>? stateBefore,
+    Value<int>? stateAfter,
+  }) {
+    return ReviewLogsCompanion(
+      id: id ?? this.id,
+      noteId: noteId ?? this.noteId,
+      rating: rating ?? this.rating,
+      reviewedAt: reviewedAt ?? this.reviewedAt,
+      reviewDurationMs: reviewDurationMs ?? this.reviewDurationMs,
+      stateBefore: stateBefore ?? this.stateBefore,
+      stateAfter: stateAfter ?? this.stateAfter,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (noteId.present) {
+      map['note_id'] = Variable<int>(noteId.value);
+    }
+    if (rating.present) {
+      map['rating'] = Variable<int>(rating.value);
+    }
+    if (reviewedAt.present) {
+      map['reviewed_at'] = Variable<DateTime>(reviewedAt.value);
+    }
+    if (reviewDurationMs.present) {
+      map['review_duration_ms'] = Variable<int>(reviewDurationMs.value);
+    }
+    if (stateBefore.present) {
+      map['state_before'] = Variable<int>(stateBefore.value);
+    }
+    if (stateAfter.present) {
+      map['state_after'] = Variable<int>(stateAfter.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReviewLogsCompanion(')
+          ..write('id: $id, ')
+          ..write('noteId: $noteId, ')
+          ..write('rating: $rating, ')
+          ..write('reviewedAt: $reviewedAt, ')
+          ..write('reviewDurationMs: $reviewDurationMs, ')
+          ..write('stateBefore: $stateBefore, ')
+          ..write('stateAfter: $stateAfter')
           ..write(')'))
         .toString();
   }
@@ -1002,11 +1858,16 @@ abstract class _$GlyphDatabase extends GeneratedDatabase {
   $GlyphDatabaseManager get managers => $GlyphDatabaseManager(this);
   late final $DecksTable decks = $DecksTable(this);
   late final $NotesTable notes = $NotesTable(this);
+  late final $ReviewLogsTable reviewLogs = $ReviewLogsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [decks, notes];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    decks,
+    notes,
+    reviewLogs,
+  ];
 }
 
 typedef $$DecksTableCreateCompanionBuilder =
@@ -1190,6 +2051,13 @@ typedef $$NotesTableCreateCompanionBuilder =
       required int answer,
       Value<String?> explanation,
       Value<String?> tags,
+      Value<String> contentFormat,
+      Value<int> fsrsState,
+      Value<int?> fsrsStep,
+      Value<double?> fsrsStability,
+      Value<double?> fsrsDifficulty,
+      Value<DateTime> fsrsDue,
+      Value<DateTime?> fsrsLastReview,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -1205,6 +2073,13 @@ typedef $$NotesTableUpdateCompanionBuilder =
       Value<int> answer,
       Value<String?> explanation,
       Value<String?> tags,
+      Value<String> contentFormat,
+      Value<int> fsrsState,
+      Value<int?> fsrsStep,
+      Value<double?> fsrsStability,
+      Value<double?> fsrsDifficulty,
+      Value<DateTime> fsrsDue,
+      Value<DateTime?> fsrsLastReview,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -1265,6 +2140,41 @@ class $$NotesTableFilterComposer
 
   ColumnFilters<String> get tags => $composableBuilder(
     column: $table.tags,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get contentFormat => $composableBuilder(
+    column: $table.contentFormat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fsrsState => $composableBuilder(
+    column: $table.fsrsState,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get fsrsStep => $composableBuilder(
+    column: $table.fsrsStep,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fsrsStability => $composableBuilder(
+    column: $table.fsrsStability,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get fsrsDifficulty => $composableBuilder(
+    column: $table.fsrsDifficulty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fsrsDue => $composableBuilder(
+    column: $table.fsrsDue,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get fsrsLastReview => $composableBuilder(
+    column: $table.fsrsLastReview,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1338,6 +2248,41 @@ class $$NotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get contentFormat => $composableBuilder(
+    column: $table.contentFormat,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fsrsState => $composableBuilder(
+    column: $table.fsrsState,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get fsrsStep => $composableBuilder(
+    column: $table.fsrsStep,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get fsrsStability => $composableBuilder(
+    column: $table.fsrsStability,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get fsrsDifficulty => $composableBuilder(
+    column: $table.fsrsDifficulty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fsrsDue => $composableBuilder(
+    column: $table.fsrsDue,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get fsrsLastReview => $composableBuilder(
+    column: $table.fsrsLastReview,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -1390,6 +2335,35 @@ class $$NotesTableAnnotationComposer
   GeneratedColumn<String> get tags =>
       $composableBuilder(column: $table.tags, builder: (column) => column);
 
+  GeneratedColumn<String> get contentFormat => $composableBuilder(
+    column: $table.contentFormat,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get fsrsState =>
+      $composableBuilder(column: $table.fsrsState, builder: (column) => column);
+
+  GeneratedColumn<int> get fsrsStep =>
+      $composableBuilder(column: $table.fsrsStep, builder: (column) => column);
+
+  GeneratedColumn<double> get fsrsStability => $composableBuilder(
+    column: $table.fsrsStability,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get fsrsDifficulty => $composableBuilder(
+    column: $table.fsrsDifficulty,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get fsrsDue =>
+      $composableBuilder(column: $table.fsrsDue, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get fsrsLastReview => $composableBuilder(
+    column: $table.fsrsLastReview,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
 
@@ -1435,6 +2409,13 @@ class $$NotesTableTableManager
                 Value<int> answer = const Value.absent(),
                 Value<String?> explanation = const Value.absent(),
                 Value<String?> tags = const Value.absent(),
+                Value<String> contentFormat = const Value.absent(),
+                Value<int> fsrsState = const Value.absent(),
+                Value<int?> fsrsStep = const Value.absent(),
+                Value<double?> fsrsStability = const Value.absent(),
+                Value<double?> fsrsDifficulty = const Value.absent(),
+                Value<DateTime> fsrsDue = const Value.absent(),
+                Value<DateTime?> fsrsLastReview = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => NotesCompanion(
@@ -1448,6 +2429,13 @@ class $$NotesTableTableManager
                 answer: answer,
                 explanation: explanation,
                 tags: tags,
+                contentFormat: contentFormat,
+                fsrsState: fsrsState,
+                fsrsStep: fsrsStep,
+                fsrsStability: fsrsStability,
+                fsrsDifficulty: fsrsDifficulty,
+                fsrsDue: fsrsDue,
+                fsrsLastReview: fsrsLastReview,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -1463,6 +2451,13 @@ class $$NotesTableTableManager
                 required int answer,
                 Value<String?> explanation = const Value.absent(),
                 Value<String?> tags = const Value.absent(),
+                Value<String> contentFormat = const Value.absent(),
+                Value<int> fsrsState = const Value.absent(),
+                Value<int?> fsrsStep = const Value.absent(),
+                Value<double?> fsrsStability = const Value.absent(),
+                Value<double?> fsrsDifficulty = const Value.absent(),
+                Value<DateTime> fsrsDue = const Value.absent(),
+                Value<DateTime?> fsrsLastReview = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => NotesCompanion.insert(
@@ -1476,6 +2471,13 @@ class $$NotesTableTableManager
                 answer: answer,
                 explanation: explanation,
                 tags: tags,
+                contentFormat: contentFormat,
+                fsrsState: fsrsState,
+                fsrsStep: fsrsStep,
+                fsrsStability: fsrsStability,
+                fsrsDifficulty: fsrsDifficulty,
+                fsrsDue: fsrsDue,
+                fsrsLastReview: fsrsLastReview,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -1501,6 +2503,243 @@ typedef $$NotesTableProcessedTableManager =
       Note,
       PrefetchHooks Function()
     >;
+typedef $$ReviewLogsTableCreateCompanionBuilder =
+    ReviewLogsCompanion Function({
+      Value<int> id,
+      required int noteId,
+      required int rating,
+      Value<DateTime> reviewedAt,
+      Value<int?> reviewDurationMs,
+      required int stateBefore,
+      required int stateAfter,
+    });
+typedef $$ReviewLogsTableUpdateCompanionBuilder =
+    ReviewLogsCompanion Function({
+      Value<int> id,
+      Value<int> noteId,
+      Value<int> rating,
+      Value<DateTime> reviewedAt,
+      Value<int?> reviewDurationMs,
+      Value<int> stateBefore,
+      Value<int> stateAfter,
+    });
+
+class $$ReviewLogsTableFilterComposer
+    extends Composer<_$GlyphDatabase, $ReviewLogsTable> {
+  $$ReviewLogsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get noteId => $composableBuilder(
+    column: $table.noteId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get reviewDurationMs => $composableBuilder(
+    column: $table.reviewDurationMs,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stateBefore => $composableBuilder(
+    column: $table.stateBefore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get stateAfter => $composableBuilder(
+    column: $table.stateAfter,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$ReviewLogsTableOrderingComposer
+    extends Composer<_$GlyphDatabase, $ReviewLogsTable> {
+  $$ReviewLogsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get noteId => $composableBuilder(
+    column: $table.noteId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get rating => $composableBuilder(
+    column: $table.rating,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get reviewDurationMs => $composableBuilder(
+    column: $table.reviewDurationMs,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stateBefore => $composableBuilder(
+    column: $table.stateBefore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get stateAfter => $composableBuilder(
+    column: $table.stateAfter,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$ReviewLogsTableAnnotationComposer
+    extends Composer<_$GlyphDatabase, $ReviewLogsTable> {
+  $$ReviewLogsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get noteId =>
+      $composableBuilder(column: $table.noteId, builder: (column) => column);
+
+  GeneratedColumn<int> get rating =>
+      $composableBuilder(column: $table.rating, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get reviewedAt => $composableBuilder(
+    column: $table.reviewedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get reviewDurationMs => $composableBuilder(
+    column: $table.reviewDurationMs,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get stateBefore => $composableBuilder(
+    column: $table.stateBefore,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get stateAfter => $composableBuilder(
+    column: $table.stateAfter,
+    builder: (column) => column,
+  );
+}
+
+class $$ReviewLogsTableTableManager
+    extends
+        RootTableManager<
+          _$GlyphDatabase,
+          $ReviewLogsTable,
+          ReviewLog,
+          $$ReviewLogsTableFilterComposer,
+          $$ReviewLogsTableOrderingComposer,
+          $$ReviewLogsTableAnnotationComposer,
+          $$ReviewLogsTableCreateCompanionBuilder,
+          $$ReviewLogsTableUpdateCompanionBuilder,
+          (
+            ReviewLog,
+            BaseReferences<_$GlyphDatabase, $ReviewLogsTable, ReviewLog>,
+          ),
+          ReviewLog,
+          PrefetchHooks Function()
+        > {
+  $$ReviewLogsTableTableManager(_$GlyphDatabase db, $ReviewLogsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReviewLogsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReviewLogsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReviewLogsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> noteId = const Value.absent(),
+                Value<int> rating = const Value.absent(),
+                Value<DateTime> reviewedAt = const Value.absent(),
+                Value<int?> reviewDurationMs = const Value.absent(),
+                Value<int> stateBefore = const Value.absent(),
+                Value<int> stateAfter = const Value.absent(),
+              }) => ReviewLogsCompanion(
+                id: id,
+                noteId: noteId,
+                rating: rating,
+                reviewedAt: reviewedAt,
+                reviewDurationMs: reviewDurationMs,
+                stateBefore: stateBefore,
+                stateAfter: stateAfter,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int noteId,
+                required int rating,
+                Value<DateTime> reviewedAt = const Value.absent(),
+                Value<int?> reviewDurationMs = const Value.absent(),
+                required int stateBefore,
+                required int stateAfter,
+              }) => ReviewLogsCompanion.insert(
+                id: id,
+                noteId: noteId,
+                rating: rating,
+                reviewedAt: reviewedAt,
+                reviewDurationMs: reviewDurationMs,
+                stateBefore: stateBefore,
+                stateAfter: stateAfter,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$ReviewLogsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$GlyphDatabase,
+      $ReviewLogsTable,
+      ReviewLog,
+      $$ReviewLogsTableFilterComposer,
+      $$ReviewLogsTableOrderingComposer,
+      $$ReviewLogsTableAnnotationComposer,
+      $$ReviewLogsTableCreateCompanionBuilder,
+      $$ReviewLogsTableUpdateCompanionBuilder,
+      (ReviewLog, BaseReferences<_$GlyphDatabase, $ReviewLogsTable, ReviewLog>),
+      ReviewLog,
+      PrefetchHooks Function()
+    >;
 
 class $GlyphDatabaseManager {
   final _$GlyphDatabase _db;
@@ -1509,4 +2748,6 @@ class $GlyphDatabaseManager {
       $$DecksTableTableManager(_db, _db.decks);
   $$NotesTableTableManager get notes =>
       $$NotesTableTableManager(_db, _db.notes);
+  $$ReviewLogsTableTableManager get reviewLogs =>
+      $$ReviewLogsTableTableManager(_db, _db.reviewLogs);
 }

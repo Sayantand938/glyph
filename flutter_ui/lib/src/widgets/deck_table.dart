@@ -6,14 +6,14 @@ import 'app_icon.dart';
 
 /// Deck table — header row + clickable data rows + empty state.
 /// Columns: Deck Name | Total | New | Due
-/// Total/New/Due are stub values for now — only deck name is real.
+/// Total shows real note count. New/Due are stubs until SRS lands.
 /// Rows are clickable — onDeckClick fires with the deck.
 /// Mirrors React's DeckTable.jsx.
 class DeckTable extends StatelessWidget {
-  final List<Deck> decks;
+  final List<DeckWithCount> decks;
   final bool loading;
   final String query;
-  final void Function(Deck deck)? onDeckClick;
+  final void Function(DeckWithCount deck)? onDeckClick;
 
   const DeckTable({
     super.key,
@@ -80,7 +80,7 @@ class DeckTable extends StatelessWidget {
 }
 
 class _DeckRow extends StatelessWidget {
-  final Deck deck;
+  final DeckWithCount deck;
   final VoidCallback? onTap;
 
   const _DeckRow({required this.deck, this.onTap});
@@ -100,14 +100,14 @@ class _DeckRow extends StatelessWidget {
               Expanded(
                 flex: 2,
                 child: Text(
-                  deck.name,
+                  deck.deck.name,
                   style: AppText.body,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              // Stub values — Total / New / Due
+              // Total = real note count. New/Due = stubs until SRS lands.
               Expanded(
-                child: Text('0', textAlign: TextAlign.center, style: AppText.bodyMuted),
+                child: Text('${deck.noteCount}', textAlign: TextAlign.center, style: AppText.bodyMuted),
               ),
               Expanded(
                 child: Text('0', textAlign: TextAlign.center, style: AppText.bodyMuted),

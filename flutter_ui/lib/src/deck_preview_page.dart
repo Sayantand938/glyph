@@ -4,15 +4,37 @@ import 'package:material_ui/material_ui.dart';
 import 'theme.dart';
 import 'database_provider.dart';
 import 'add_note_page.dart';
+import 'study_page.dart';
 import 'widgets/app_icon.dart';
 
 /// Deck preview page — shown when a deck row is tapped.
-/// Shows deck name, stub study buttons, and a kebab menu (rename/delete).
+/// Shows deck name, study buttons with real counts, and a kebab menu (rename/delete).
 /// Mirrors React's DeckPreview.jsx.
-class DeckPreviewPage extends StatelessWidget {
+class DeckPreviewPage extends StatefulWidget {
   final Deck deck;
 
   const DeckPreviewPage({super.key, required this.deck});
+
+  @override
+  State<DeckPreviewPage> createState() => _DeckPreviewPageState();
+}
+
+class _DeckPreviewPageState extends State<DeckPreviewPage> {
+  DeckStudyStats? _stats;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStats();
+  }
+
+  Future<void> _loadStats() async {
+    final db = await DatabaseProvider.instance;
+    final stats = await db.getDeckStudyStats(widget.deck.id);
+    if (mounted) setState(() => _stats = stats);
+  }
+
+  Deck get deck => widget.deck;
 
   Future<void> _handleRename(BuildContext context) async {
     final controller = TextEditingController(text: deck.name);
@@ -185,7 +207,16 @@ class DeckPreviewPage extends StatelessWidget {
     );
   }
 
+  void _openStudy(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => StudyPage(deck: deck),
+      ),
+    ).then((_) => _loadStats()); // Refresh stats when returning
+  }
+
   Widget _buildBody(BuildContext context) {
+    final stats = _stats;
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -197,18 +228,20 @@ class DeckPreviewPage extends StatelessWidget {
                 Expanded(
                   child: _StubButton(
                     label: 'Study New',
-                    sublabel: '0',
+                    sublabel: '${stats?.newCount ?? 0}',
                     color: AppColors.blue600,
                     hoverColor: AppColors.blue500,
+                    onTap: () => _openStudy(context),
                   ),
                 ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: _StubButton(
                     label: 'Study Due',
-                    sublabel: '0',
-                    color: const Color(0xFF059669),
-                    hoverColor: const Color(0xFF10B981),
+                    sublabel: '${stats?.dueCount ?? 0}',
+                    color: AppColors.emerald600,
+                    hoverColor: AppColors.emerald500,
+                    onTap: () => _openStudy(context),
                   ),
                 ),
               ],
@@ -225,6 +258,7 @@ class DeckPreviewPage extends StatelessWidget {
                     color: AppColors.zinc800,
                     hoverColor: AppColors.zinc700,
                     textColor: AppColors.zinc400,
+                    onTap: () => _openStudy(context),
                   ),
                 ),
                 const SizedBox(width: 16),
@@ -272,6 +306,7 @@ class _StubButton extends StatelessWidget {
   final Color color;
   final Color hoverColor;
   final Color? textColor;
+  final VoidCallback? onTap;
 
   const _StubButton({
     required this.label,
@@ -279,12 +314,13 @@ class _StubButton extends StatelessWidget {
     required this.hoverColor,
     this.sublabel,
     this.textColor,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return FilledButton(
-      onPressed: () {},
+      onPressed: onTap,
       style: FilledButton.styleFrom(
         foregroundColor: textColor ?? AppColors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),

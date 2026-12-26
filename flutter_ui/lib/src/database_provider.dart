@@ -1,12 +1,12 @@
+import 'dart:io';
+
 import 'package:dart_engine/dart_engine.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 
 /// Singleton provider for the embedded Glyph database.
 ///
-/// On Flutter, the database file lives in the app's documents directory.
-/// The schema and queries come from [dart_engine] — this class only
-/// handles platform-specific file location.
+/// Both the Flutter app and dart_server share the same SQLite file
+/// at the monorepo's `data/glyph.db`. Override with the
+/// `GLYPH_DB_PATH` environment variable if needed.
 class DatabaseProvider {
   static GlyphDatabase? _instance;
 
@@ -17,10 +17,13 @@ class DatabaseProvider {
   }
 
   static Future<GlyphDatabase> _open() async {
-    final dir = await getApplicationDocumentsDirectory();
-    final dbPath = p.join(dir.path, 'glyph.db');
+    final dbPath = Platform.environment['GLYPH_DB_PATH'] ?? _defaultDbPath;
     return GlyphDatabase(dbPath);
   }
+
+  /// Default DB path: monorepo-root/data/glyph.db
+  static const String _defaultDbPath =
+      '/home/sayantan/Projects/26-dec-2026/Glyph/data/glyph.db';
 
   /// For tests — in-memory database.
   static GlyphDatabase get inMemory => GlyphDatabase.memory();

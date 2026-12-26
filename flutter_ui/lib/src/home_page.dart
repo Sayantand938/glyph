@@ -78,22 +78,22 @@ class _HomePageState extends State<HomePage> {
                           ? const Center(
                               child: CircularProgressIndicator(),
                             )
-                          : StreamBuilder<List<Deck>>(
-                              stream: db.watchAllDecks(),
+                          : StreamBuilder<List<DeckWithCount>>(
+                              stream: db.watchDecksWithNoteCounts(),
                               builder: (context, snapshot) {
                                 var decks = snapshot.data ?? [];
                                 if (_query.isNotEmpty) {
                                   final q = _query.toLowerCase();
                                   decks = decks
                                       .where((d) =>
-                                          d.name.toLowerCase().contains(q))
+                                          d.deck.name.toLowerCase().contains(q))
                                       .toList();
                                 }
                                 return DeckTable(
                                   decks: decks,
                                   loading: !snapshot.hasData,
                                   query: _query,
-                                  onDeckClick: _openDeck,
+                                  onDeckClick: (d) => _openDeck(d.deck),
                                 );
                               },
                             ),

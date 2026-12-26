@@ -5,3 +5,31 @@
   --font-sans: "JetBrains Mono", ui-monospace, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
+
+/* KaTeX dark theme overrides — match OLED black design */
+.katex {
+  color: #FAFAFA;
+  font-size: 1.05em;
+}
+
+.katex-display {
+  margin: 0.75em 0;
+  padding: 0.5em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.katex-display > .katex {
+  white-space: normal;
+}
+
+/* Ensure KaTeX fonts render correctly */
+.katex .mord,
+.katex .mbin,
+.katex .mrel,
+.katex .mopen,
+.katex .mclose,
+.katex .mpunct,
+.katex .minner {
+  color: inherit;
+}
