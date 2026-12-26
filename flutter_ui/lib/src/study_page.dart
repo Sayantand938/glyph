@@ -4,12 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'theme.dart';
 import 'database_provider.dart';
+import 'add_note_page.dart';
 import 'widgets/app_icon.dart';
 import 'widgets/markdown_text.dart';
 
 /// Study page — FSRS-6 flashcard study session.
 /// Shows one MCQ at a time. Tap an option → instant feedback + auto-rating.
 /// Space bar (desktop) or swipe right (mobile) → next card.
+/// Press 'e' → edit the current note (opens AddNotePage in edit mode).
 /// Mirrors React's StudyPage.jsx.
 class StudyPage extends StatefulWidget {
   final Deck deck;
@@ -136,11 +138,27 @@ class _StudyPageState extends State<StudyPage> {
   }
 
   void _handleKeyEvent(KeyEvent event) {
-    if (event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.space &&
-        _answered) {
+    if (event is! KeyDownEvent) return;
+    if (event.logicalKey == LogicalKeyboardKey.space && _answered) {
       _handleNext();
+    } else if (event.logicalKey == LogicalKeyboardKey.keyE &&
+        _currentCard != null) {
+      _handleEditNote();
     }
+  }
+
+  /// Open the current card in the Edit Note page.
+  /// After returning, reload the session to pick up any changes.
+  Future<void> _handleEditNote() async {
+    final card = _currentCard;
+    if (card == null) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => AddNotePage(deck: widget.deck, note: card),
+      ),
+    );
+    // Reload session — the note may have been edited
+    if (mounted) _loadSession();
   }
 
   void _handleHorizontalDragEnd(DragEndDetails details) {

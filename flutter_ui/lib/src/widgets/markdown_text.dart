@@ -4,11 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
-/// MarkdownText — renders markdown + LaTeX math.
+/// MarkdownText — renders markdown + LaTeX math with proper inline flow.
 ///
 /// Supports $...$ (inline math) and $$...$$ (block math).
-/// Markdown formatting (bold, italic, code, lists, etc.) is rendered
-/// via flutter_markdown. Math expressions are rendered via flutter_math_fork.
+/// Inline math flows within text using Text.rich + WidgetSpan.
+/// Block math renders as a centered block below the text.
+/// Pure markdown (no math) uses flutter_markdown's MarkdownBody.
 ///
 /// Mirrors React's MarkdownText.jsx.
 class MarkdownText extends StatelessWidget {
@@ -26,76 +27,130 @@ class MarkdownText extends StatelessWidget {
     final effectiveStyle = style ?? AppText.body;
     final parts = _parseMath(data);
 
-    if (parts.length == 1 && parts.first.type == _PartType.text) {
-      // No math — just render markdown
+    // No math at all — use full markdown rendering
+    if (parts.every((p) => p.type == _PartType.text)) {
       return MarkdownBody(
         data: data,
         styleSheet: _markdownStyleSheet(effectiveStyle),
       );
     }
 
-    // Mixed content — render each part
+    // Separate inline content from block math
+    final inlineParts = parts.where((p) => p.type != _PartType.blockMath).toList();
+    final blockParts = parts.where((p) => p.type == _PartType.blockMath).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
-      children: parts.map((part) {
-        if (part.type == _PartType.inlineMath) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 2),
+      children: [
+        // Inline content: text + inline math flowing together
+        if (inlineParts.isNotEmpty)
+          Text.rich(
+            TextSpan(
+              children: inlineParts.map((part) {
+                if (part.type == _PartType.inlineMath) {
+                  return WidgetSpan(
+                    alignment: PlaceholderAlignment.middle,
+                    child: Math.tex(
+                      part.content,
+                      mathStyle: MathStyle.text,
+                      textStyle: effectiveStyle.copyWith(color: AppColors.white),
+                      onErrorFallback: (err) => Text(
+                        '\$${part.content}\$',
+                        style: effectiveStyle.copyWith(color: AppColors.red500),
+                      ),
+                    ),
+                  );
+                } else {
+                  // Text segment — parse basic markdown inline styles
+                  return _parseInlineMarkdown(part.content, effectiveStyle);
+                }
+              }).toList(),
+            ),
+            style: effectiveStyle,
+          ),
+        // Block math: centered, larger
+        ...blockParts.map((part) => Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Center(
             child: Math.tex(
               part.content,
-              mathStyle: MathStyle.text,
-              textStyle: effectiveStyle.copyWith(color: AppColors.white),
+              mathStyle: MathStyle.display,
+              textStyle: effectiveStyle.copyWith(
+                color: AppColors.white,
+                fontSize: (effectiveStyle.fontSize ?? 14) * 1.2,
+              ),
               onErrorFallback: (err) => Text(
-                part.content,
+                '\$\$${part.content}\$\$',
                 style: effectiveStyle.copyWith(color: AppColors.red500),
               ),
             ),
-          );
-        } else if (part.type == _PartType.blockMath) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Center(
-              child: Math.tex(
-                part.content,
-                mathStyle: MathStyle.display,
-                textStyle: effectiveStyle.copyWith(
-                  color: AppColors.white,
-                  fontSize: (effectiveStyle.fontSize ?? 14) * 1.2,
-                ),
-                onErrorFallback: (err) => Text(
-                  part.content,
-                  style: effectiveStyle.copyWith(color: AppColors.red500),
-                ),
-              ),
-            ),
-          );
-        } else {
-          return MarkdownBody(
-            data: part.content,
-            styleSheet: _markdownStyleSheet(effectiveStyle),
-          );
-        }
-      }).toList(),
+          ),
+        )),
+      ],
     );
+  }
+
+  /// Parse basic inline markdown (**bold**, *italic*, `code`) into TextSpans.
+  static InlineSpan _parseInlineMarkdown(String text, TextStyle base) {
+    final spans = <InlineSpan>[];
+    final regex = RegExp(r'(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)');
+    var remaining = text;
+
+    while (remaining.isNotEmpty) {
+      final match = regex.firstMatch(remaining);
+      if (match == null) {
+        spans.add(TextSpan(text: remaining, style: base));
+        break;
+      }
+      if (match.start > 0) {
+        spans.add(TextSpan(
+          text: remaining.substring(0, match.start),
+          style: base,
+        ));
+      }
+      final token = match.group(0)!;
+      if (token.startsWith('**') && token.endsWith('**')) {
+        spans.add(TextSpan(
+          text: token.substring(2, token.length - 2),
+          style: base.copyWith(fontWeight: FontWeight.bold, color: AppColors.white),
+        ));
+      } else if (token.startsWith('*') && token.endsWith('*')) {
+        spans.add(TextSpan(
+          text: token.substring(1, token.length - 1),
+          style: base.copyWith(fontStyle: FontStyle.italic, color: AppColors.zinc400),
+        ));
+      } else if (token.startsWith('`') && token.endsWith('`')) {
+        spans.add(TextSpan(
+          text: token.substring(1, token.length - 1),
+          style: base.copyWith(
+            backgroundColor: AppColors.zinc800,
+            color: AppColors.blue500,
+            fontSize: (base.fontSize ?? 14) * 0.9,
+          ),
+        ));
+      }
+      remaining = remaining.substring(match.end);
+    }
+
+    if (spans.length == 1) return spans.first;
+    return TextSpan(children: spans);
   }
 
   /// Parse text into segments of plain text, inline math ($...$), and block math ($$...$$).
   static List<_MathPart> _parseMath(String text) {
     final parts = <_MathPart>[];
     final blockRegex = RegExp(r'\$\$([^$]+)\$\$');
-    final inlineRegex = RegExp(r'\$([^$]+)\$');
+    final inlineRegex = RegExp(r'\$([^$\n]+)\$');
 
     var remaining = text;
 
     while (remaining.isNotEmpty) {
-      // Check for block math first ($$...$$)
       final blockMatch = blockRegex.firstMatch(remaining);
       final inlineMatch = inlineRegex.firstMatch(remaining);
 
       if (blockMatch != null &&
           (inlineMatch == null || blockMatch.start <= inlineMatch.start)) {
-        // Add text before the block math
         if (blockMatch.start > 0) {
           parts.add(_MathPart(
             _PartType.text,
@@ -105,7 +160,6 @@ class MarkdownText extends StatelessWidget {
         parts.add(_MathPart(_PartType.blockMath, blockMatch.group(1)!.trim()));
         remaining = remaining.substring(blockMatch.end);
       } else if (inlineMatch != null) {
-        // Add text before the inline math
         if (inlineMatch.start > 0) {
           parts.add(_MathPart(
             _PartType.text,
@@ -115,7 +169,6 @@ class MarkdownText extends StatelessWidget {
         parts.add(_MathPart(_PartType.inlineMath, inlineMatch.group(1)!.trim()));
         remaining = remaining.substring(inlineMatch.end);
       } else {
-        // No more math — add remaining text
         parts.add(_MathPart(_PartType.text, remaining));
         break;
       }

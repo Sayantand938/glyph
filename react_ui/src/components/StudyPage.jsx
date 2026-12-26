@@ -6,7 +6,7 @@ import { api } from '../api'
 /// Study page — FSRS-6 flashcard study session.
 /// Shows one MCQ at a time. Click an option → instant feedback + auto-rating.
 /// Space bar (desktop) or swipe right (mobile) → next card.
-export function StudyPage({ deck, onBack }) {
+export function StudyPage({ deck, onBack, onEditNote }) {
   const [stats, setStats] = useState(null)
   const [currentCard, setCurrentCard] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -91,17 +91,20 @@ export function StudyPage({ deck, onBack }) {
     }
   }, [answered, currentCard])
 
-  // Keyboard: Space → next card
+  // Keyboard: Space → next card, E → edit current note
   useEffect(() => {
     const handler = (e) => {
       if (e.code === 'Space' && answered) {
         e.preventDefault()
         handleNext()
+      } else if (e.code === 'KeyE' && currentCard && onEditNote) {
+        e.preventDefault()
+        onEditNote(currentCard)
       }
     }
     document.addEventListener('keydown', handler)
     return () => document.removeEventListener('keydown', handler)
-  }, [answered, handleNext])
+  }, [answered, handleNext, currentCard, onEditNote])
 
   // Touch: swipe right → next card
   const handleTouchStart = (e) => {

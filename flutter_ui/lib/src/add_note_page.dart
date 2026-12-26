@@ -5,13 +5,15 @@ import 'theme.dart';
 import 'database_provider.dart';
 import 'widgets/app_icon.dart';
 
-/// Add Note full page — MCQ form with question, 4 options, answer, explanation, tags.
-/// Navigated from DeckPreviewPage via Navigator.push.
+/// Add/Edit Note full page — MCQ form with question, 4 options, answer, explanation, tags.
+/// Navigated from DeckPreviewPage (add mode) or StudyPage (edit mode via 'e' key).
+/// When `note` is provided, pre-populates fields and updates via db.updateNote().
 /// Mirrors React's AddNotePage.jsx.
 class AddNotePage extends StatefulWidget {
   final Deck deck;
+  final Note? note;
 
-  const AddNotePage({super.key, required this.deck});
+  const AddNotePage({super.key, required this.deck, this.note});
 
   @override
   State<AddNotePage> createState() => _AddNotePageState();
@@ -32,6 +34,18 @@ class _AddNotePageState extends State<AddNotePage> {
   @override
   void initState() {
     super.initState();
+    // Pre-populate fields when editing an existing note
+    final note = widget.note;
+    if (note != null) {
+      _questionController.text = note.question;
+      _optionControllers[0].text = note.option1;
+      _optionControllers[1].text = note.option2;
+      _optionControllers[2].text = note.option3;
+      _optionControllers[3].text = note.option4;
+      _explanationController.text = note.explanation ?? '';
+      _tagsController.text = note.tags ?? '';
+      _answer = note.answer;
+    }
     for (var i = 0; i < 4; i++) {
       _optionFocusNodes[i].addListener(() {
         setState(() => _optionFocused[i] = _optionFocusNodes[i].hasFocus);
@@ -72,21 +86,42 @@ class _AddNotePageState extends State<AddNotePage> {
     setState(() => _saveError = null);
     try {
       final db = await DatabaseProvider.instance;
-      await db.createNote(
-        widget.deck.id,
-        question: _questionController.text.trim(),
-        option1: _optionControllers[0].text.trim(),
-        option2: _optionControllers[1].text.trim(),
-        option3: _optionControllers[2].text.trim(),
-        option4: _optionControllers[3].text.trim(),
-        answer: _answer,
-        explanation: _explanationController.text.trim().isEmpty
-            ? null
-            : _explanationController.text.trim(),
-        tags: _tagsController.text.trim().isEmpty
-            ? null
-            : _tagsController.text.trim(),
-      );
+      final note = widget.note;
+      if (note != null) {
+        // Edit mode — update existing note
+        await db.updateNote(
+          note.id,
+          question: _questionController.text.trim(),
+          option1: _optionControllers[0].text.trim(),
+          option2: _optionControllers[1].text.trim(),
+          option3: _optionControllers[2].text.trim(),
+          option4: _optionControllers[3].text.trim(),
+          answer: _answer,
+          explanation: _explanationController.text.trim().isEmpty
+              ? null
+              : _explanationController.text.trim(),
+          tags: _tagsController.text.trim().isEmpty
+              ? null
+              : _tagsController.text.trim(),
+        );
+      } else {
+        // Add mode — create new note
+        await db.createNote(
+          widget.deck.id,
+          question: _questionController.text.trim(),
+          option1: _optionControllers[0].text.trim(),
+          option2: _optionControllers[1].text.trim(),
+          option3: _optionControllers[2].text.trim(),
+          option4: _optionControllers[3].text.trim(),
+          answer: _answer,
+          explanation: _explanationController.text.trim().isEmpty
+              ? null
+              : _explanationController.text.trim(),
+          tags: _tagsController.text.trim().isEmpty
+              ? null
+              : _tagsController.text.trim(),
+        );
+      }
       if (mounted) Navigator.of(context).pop();
     } catch (e) {
       if (mounted) setState(() => _saveError = 'Failed to save note: $e');
@@ -155,7 +190,11 @@ class _AddNotePageState extends State<AddNotePage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Add Note', style: AppText.brand, overflow: TextOverflow.ellipsis),
+                Text(
+                  widget.note != null ? 'Edit Note' : 'Add Note',
+                  style: AppText.brand,
+                  overflow: TextOverflow.ellipsis,
+                ),
                 Text(
                   widget.deck.name,
                   style: AppText.bodyDim,
@@ -253,7 +292,13 @@ class _AddNotePageState extends State<AddNotePage> {
                       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       minimumSize: const Size(0, 44),
                     ),
-                    child: Text(_saving ? 'Saving...' : 'Save Note'),
+                    child: Text(
+                      _saving
+                          ? 'Saving...'
+                          : widget.note != null
+                              ? 'Save Changes'
+                              : 'Save Note',
+                    ),
                   ),
                 ],
               ),

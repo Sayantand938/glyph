@@ -18,6 +18,7 @@ function App() {
   const [selectedDeck, setSelectedDeck] = useState(null)
   const [showAddNotePage, setShowAddNotePage] = useState(false)
   const [showStudyPage, setShowStudyPage] = useState(false)
+  const [editingNote, setEditingNote] = useState(null)
 
   // Fetch decks on mount and when query changes
   const fetchDecks = useCallback(async () => {
@@ -69,6 +70,8 @@ function App() {
       await api.deleteDeck(deck.id)
       setSelectedDeck(null)
       setShowAddNotePage(false)
+      setShowStudyPage(false)
+      setEditingNote(null)
       await fetchDecks()
     } catch (e) {
       console.error('Failed to delete deck:', e)
@@ -91,12 +94,16 @@ function App() {
     }
   }
 
-  const handleSaveNote = async (deckId, note) => {
+  const handleSaveNote = async (deckId, note, noteId) => {
     try {
-      await api.createNote(deckId, note)
+      if (noteId) {
+        await api.updateNote(deckId, noteId, note)
+      } else {
+        await api.createNote(deckId, note)
+      }
     } catch (e) {
-      console.error('Failed to add note:', e)
-      setError('Failed to add note. Is the server running?')
+      console.error('Failed to save note:', e)
+      setError('Failed to save note. Is the server running?')
       throw e
     }
   }
@@ -109,12 +116,19 @@ function App() {
   // Navigate from deck preview to add note page
   const handleOpenAddNote = () => setShowAddNotePage(true)
 
+  // Navigate from study page to edit note page (via 'e' key)
+  const handleEditNote = (note) => setEditingNote(note)
+
+  // Navigate back from edit note page to study page
+  const handleEditNoteBack = () => setEditingNote(null)
+
   // Navigate from deck preview to study page
   const handleOpenStudy = () => setShowStudyPage(true)
 
   // Navigate back from study page to deck preview
   const handleStudyBack = () => {
     setShowStudyPage(false)
+    setEditingNote(null)
     fetchDecks() // Refresh counts after study session
   }
 
@@ -123,16 +137,26 @@ function App() {
     setSelectedDeck(null)
     setShowAddNotePage(false)
     setShowStudyPage(false)
+    setEditingNote(null)
   }
 
   return (
     <div className="min-h-screen bg-black text-white flex flex-col items-center">
       <div className="w-full max-w-3xl flex flex-col flex-1 px-4">
-        {selectedDeck && showStudyPage ? (
+        {selectedDeck && editingNote ? (
+          /* Edit Note Page (from study) */
+          <AddNotePage
+            deck={selectedDeck}
+            note={editingNote}
+            onBack={handleEditNoteBack}
+            onSave={handleSaveNote}
+          />
+        ) : selectedDeck && showStudyPage ? (
           /* Study Page */
           <StudyPage
             deck={selectedDeck}
             onBack={handleStudyBack}
+            onEditNote={handleEditNote}
           />
         ) : selectedDeck && showAddNotePage ? (
           /* Add Note Page */

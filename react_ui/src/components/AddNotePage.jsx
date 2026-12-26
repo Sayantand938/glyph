@@ -1,18 +1,20 @@
 import { useState, useRef, useEffect } from 'react'
 import { ArrowLeftIcon } from './icons'
 
-/// Add Note full page — MCQ form with question, 4 options, answer, explanation, tags.
-/// Navigated to from DeckPreview. Has a back button to return.
-export function AddNotePage({ deck, onBack, onSave }) {
+/// Add/Edit Note full page — MCQ form with question, 4 options, answer, explanation, tags.
+/// Navigated to from DeckPreview (add mode) or StudyPage (edit mode via 'e' key).
+/// When `note` prop is provided, pre-populates fields and updates via PUT.
+export function AddNotePage({ deck, note, onBack, onSave }) {
+  const isEditMode = note != null
   const [form, setForm] = useState({
-    question: '',
-    option1: '',
-    option2: '',
-    option3: '',
-    option4: '',
-    answer: 1,
-    explanation: '',
-    tags: '',
+    question: note?.question ?? '',
+    option1: note?.option1 ?? '',
+    option2: note?.option2 ?? '',
+    option3: note?.option3 ?? '',
+    option4: note?.option4 ?? '',
+    answer: note?.answer ?? 1,
+    explanation: note?.explanation ?? '',
+    tags: note?.tags ?? '',
   })
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState(null)
@@ -50,8 +52,8 @@ export function AddNotePage({ deck, onBack, onSave }) {
         answer: form.answer,
         explanation: form.explanation.trim() || null,
         tags: form.tags.trim() || null,
-      })
-      onBack() // Return to deck preview after save
+      }, note?.id) // Pass note ID for edit mode
+      onBack() // Return after save
     } catch (e) {
       console.error('Failed to save note:', e)
       setSaveError('Failed to save note. Is the server running?')
@@ -80,7 +82,7 @@ export function AddNotePage({ deck, onBack, onSave }) {
         </button>
         <div className="flex-1 min-w-0">
           <h1 className="text-xl font-bold tracking-tight text-white truncate">
-            Add Note
+            {isEditMode ? 'Edit Note' : 'Add Note'}
           </h1>
           <p className="text-sm text-zinc-500 truncate">{deck.name}</p>
         </div>
@@ -189,7 +191,7 @@ export function AddNotePage({ deck, onBack, onSave }) {
               disabled={!isValid || saving}
               className="px-6 py-3 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-500 active:bg-blue-700 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              {saving ? 'Saving...' : 'Save Note'}
+              {saving ? 'Saving...' : isEditMode ? 'Save Changes' : 'Save Note'}
             </button>
           </div>
         </div>

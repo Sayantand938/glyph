@@ -17,6 +17,59 @@ Glyph/
 └── data/           # Shared SQLite database (gitignored)
 ```
 
+## Development Workflow
+
+### React-First, Then Port to Flutter (with approval)
+
+Every UI feature follows this cycle:
+
+```
+1. Build in React          →  2. Show user  →  3. User says "port it"  →  4. Port to Flutter
+   (react_ui)                 (wait for         (explicit approval        (flutter_ui)
+                              feedback)          required)
+```
+
+**Never port to Flutter without explicit user approval.** The user reviews the
+React implementation first and decides when it's ready to port. This is a
+standing rule — do not skip it.
+
+### Typical Feature Cycle
+
+1. **Understand the request** — read existing React + Flutter code for the area
+2. **Implement in React** — build, verify with `npm run build`, show user
+3. **Wait for "port it"** — do NOT start Flutter work until approved
+4. **Port to Flutter** — mirror the React behavior exactly, matching:
+   - Layout, spacing, colors (use `AppColors` tokens)
+   - Interaction patterns (keyboard shortcuts, swipe, click behavior)
+   - Visual feedback states (hover, selected, correct/wrong, etc.)
+5. **Verify** — `flutter analyze` + `flutter build linux --debug`, hot restart
+6. **Commit** — commit both React + Flutter changes together
+
+### Keyboard Shortcuts (Study Page)
+
+| Key | Action |
+|-----|--------|
+| `Space` | Next card (after answering) |
+| `e` | Edit current note (opens AddNotePage in edit mode) |
+| Swipe right | Next card (mobile/touch) |
+
+### Current State of the App
+
+**Working features:**
+- Deck CRUD (create, rename, delete)
+- Note CRUD (add, edit via `e` key, delete)
+- FSRS-6 study sessions with auto-rating (correct→Good, wrong→Again)
+- Markdown + LaTeX math rendering (`$...$` inline, `$$...$$` block)
+- Tags displayed as pills above the question
+- Inline stats in study header (total · new · due)
+- Edit Note from study screen (press `e`)
+
+**Known gaps / not yet built:**
+- Browse notes list (Browse button is a no-op on both platforms)
+- Settings page (gear icon is a no-op)
+- Study New / Study Due buttons both open the same unfiltered StudyPage
+- React uses native `prompt()` for rename; Flutter uses AlertDialog
+
 ## Critical Rules
 
 ### 1. React is the Reference UI — Always Ask Before Porting to Flutter
