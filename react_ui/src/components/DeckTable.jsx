@@ -46,7 +46,7 @@ function DeckRow({ deck, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="w-full grid grid-cols-[2fr_1fr_1fr_1fr] px-4 py-3.5 items-center hover:bg-zinc-800/50 transition-colors cursor-pointer text-left"
+      className="w-full grid grid-cols-[2fr_1fr_1fr_1fr] px-4 py-3.5 items-center hover:bg-zinc-800 transition-colors cursor-pointer text-left"
     >
       <div className="text-sm text-white truncate">{deck.name}</div>
       <div className="text-sm text-zinc-400 text-center">{deck.total ?? 0}</div>
