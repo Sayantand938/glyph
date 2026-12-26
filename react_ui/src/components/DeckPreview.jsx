@@ -1,7 +1,15 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { ArrowLeftIcon, KebabIcon, PlusIcon, PencilIcon, TrashIcon, ZapIcon, ClockIcon, ListIcon, DownloadIcon, UploadIcon } from './icons'
 import { DeckPreviewSkeleton } from './Skeleton'
+import { useTheme } from '../ThemeContext'
 import { api } from '../api'
+
+/// Returns the card class for the active theme.
+/// Liquid glass uses the CSS class; default uses Tailwind elevated style.
+function cardClass(theme, glassVariant = '') {
+  if (theme === 'liquid-glass') return `liquid-glass ${glassVariant}`
+  return 'rounded-lg bg-zinc-900 shadow-lg shadow-black/50'
+}
 
 /// Deck preview page — deck info screen with stats, actions, and charts.
 /// Layout: stat cards → action buttons → charts (state donut, reviews bar, due forecast).
@@ -353,6 +361,7 @@ export function DeckPreview({ deck, onBack, onRename, onDelete, onAddNote, onStu
 
 /// Row of stat cards: Total, New, Learning, Due, Review.
 function StatCards({ stats }) {
+  const theme = useTheme()
   if (!stats) return null
 
   const cards = [
@@ -368,7 +377,7 @@ function StatCards({ stats }) {
       {cards.map((card) => (
         <div
           key={card.label}
-          className={`liquid-glass ${card.glass} flex flex-col items-center gap-1 px-3 py-4`}
+          className={`${cardClass(theme, card.glass)} flex flex-col items-center gap-1 px-3 py-4`}
         >
           <span className={`text-2xl font-bold tabular-nums ${card.color}`}>
             {card.value}
@@ -458,6 +467,7 @@ function ChartsSection({ stats }) {
 
 /// Donut chart showing card state distribution (New / Learning / Review).
 function StateDonut({ stats }) {
+  const theme = useTheme()
   const total = stats.total || 1
   const segments = [
     { label: 'New', value: stats.newCount, color: '#3B82F6' },
@@ -470,7 +480,7 @@ function StateDonut({ stats }) {
   let offset = 0
 
   return (
-    <div className="liquid-glass px-4 py-4">
+    <div className={`${cardClass(theme)} px-4 py-4`}>
       <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
         Card States
       </p>
@@ -527,8 +537,9 @@ function StateDonut({ stats }) {
 
 /// Retention rate + avg stability + total reviews stats.
 function RetentionStats({ stats }) {
+  const theme = useTheme()
   return (
-    <div className="liquid-glass px-4 py-4">
+    <div className={`${cardClass(theme)} px-4 py-4`}>
       <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
         Performance
       </p>
@@ -573,11 +584,12 @@ function RetentionStats({ stats }) {
 
 /// Bar chart: reviews per day (last 14 days).
 function ReviewsBarChart({ data }) {
+  const theme = useTheme()
   const entries = Object.entries(data || {}).slice(-14)
   const max = Math.max(...entries.map(([, v]) => v), 1)
 
   return (
-    <div className="liquid-glass px-4 py-4">
+    <div className={`${cardClass(theme)} px-4 py-4`}>
       <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
         Reviews · Last 14 days
       </p>
@@ -608,12 +620,13 @@ function ReviewsBarChart({ data }) {
 
 /// Bar chart: due forecast (next 7 days).
 function DueForecastChart({ data }) {
+  const theme = useTheme()
   const entries = Object.entries(data || {})
   const max = Math.max(...entries.map(([, v]) => v), 1)
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
   return (
-    <div className="liquid-glass px-4 py-4">
+    <div className={`${cardClass(theme)} px-4 py-4`}>
       <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
         Due Forecast · Next 7 days
       </p>

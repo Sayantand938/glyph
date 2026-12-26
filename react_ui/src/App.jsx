@@ -8,7 +8,8 @@ import { DeckPreview } from './components/DeckPreview'
 import { AddNotePage } from './components/AddNotePage'
 import { StudyPage } from './components/StudyPage'
 import { BrowsePage } from './components/BrowsePage'
-import { ConfirmDialog, PromptDialog } from './components/Dialog'
+import { ConfirmDialog, PromptDialog, Dialog } from './components/Dialog'
+import { ThemeContext } from './ThemeContext'
 import { api } from './api'
 
 function App() {
@@ -27,6 +28,13 @@ function App() {
   const [addNoteOrigin, setAddNoteOrigin] = useState('deck') // 'deck' | 'study' | 'browse'
   const [deleteConfirm, setDeleteConfirm] = useState(null)
   const [renameTarget, setRenameTarget] = useState(null)
+  const [theme, setTheme] = useState(() => localStorage.getItem('glyph-theme') || 'default')
+  const [showSettings, setShowSettings] = useState(false)
+
+  // Persist theme choice
+  useEffect(() => {
+    localStorage.setItem('glyph-theme', theme)
+  }, [theme])
 
   // Fetch decks on mount and when query changes
   const fetchDecks = useCallback(async () => {
@@ -225,14 +233,17 @@ function App() {
   }
 
   return (
+    <ThemeContext.Provider value={theme}>
     <div className="h-screen overflow-hidden bg-black text-white flex flex-col items-center relative">
-      {/* Background orbs for liquid glass refraction */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-        <div className="absolute -top-20 -left-20 w-[30rem] h-[30rem] rounded-full bg-blue-600/20 blur-[100px]" />
-        <div className="absolute top-1/4 -right-20 w-[25rem] h-[25rem] rounded-full bg-purple-600/20 blur-[100px]" />
-        <div className="absolute -bottom-20 left-1/3 w-[28rem] h-[28rem] rounded-full bg-emerald-600/15 blur-[100px]" />
-        <div className="absolute top-1/2 right-1/4 w-[20rem] h-[20rem] rounded-full bg-amber-600/10 blur-[80px]" />
-      </div>
+      {/* Background orbs — only in liquid-glass theme */}
+      {theme === 'liquid-glass' && (
+        <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+          <div className="absolute -top-20 -left-20 w-[30rem] h-[30rem] rounded-full bg-blue-600/20 blur-[100px]" />
+          <div className="absolute top-1/4 -right-20 w-[25rem] h-[25rem] rounded-full bg-purple-600/20 blur-[100px]" />
+          <div className="absolute -bottom-20 left-1/3 w-[28rem] h-[28rem] rounded-full bg-emerald-600/15 blur-[100px]" />
+          <div className="absolute top-1/2 right-1/4 w-[20rem] h-[20rem] rounded-full bg-amber-600/10 blur-[80px]" />
+        </div>
+      )}
 
       <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0 px-4 relative z-10">
         {selectedDeck && editingNote ? (
@@ -284,7 +295,7 @@ function App() {
         ) : (
           /* Deck List Page */
           <>
-            <Header onSettingsClick={() => {}} />
+            <Header onSettingsClick={() => setShowSettings(true)} />
 
             {/* Error banner */}
             {error && (
@@ -343,7 +354,40 @@ function App() {
         placeholder="Deck name..."
         submitLabel="Rename"
       />
+
+      {/* Settings dialog — theme selector */}
+      <Dialog open={showSettings} onClose={() => setShowSettings(false)} title="Settings">
+        <div className="flex flex-col gap-3">
+          <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider">Theme</p>
+          {[
+            { id: 'default', label: 'Default', desc: 'Borderless elevated cards' },
+            { id: 'liquid-glass', label: 'Liquid Glass', desc: 'Transparent refractive glass' },
+          ].map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTheme(t.id)}
+              className={`flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-colors cursor-pointer ${
+                theme === t.id
+                  ? 'bg-blue-950/50 text-white'
+                  : 'bg-zinc-800/50 text-zinc-400 hover:bg-zinc-800 hover:text-white'
+              }`}
+            >
+              <span className={`w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 ${
+                theme === t.id ? 'border-blue-500' : 'border-zinc-600'
+              }`}>
+                {theme === t.id && <span className="w-2 h-2 rounded-full bg-blue-500" />}
+              </span>
+              <span>
+                <span className="block text-sm font-medium">{t.label}</span>
+                <span className="block text-xs text-zinc-500">{t.desc}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </Dialog>
     </div>
+    </ThemeContext.Provider>
   )
 }
 
