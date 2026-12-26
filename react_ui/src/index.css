@@ -133,7 +133,7 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   background: var(--nb-bg);
   border: 2px solid var(--nb-border);
   border-radius: 0;
-  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: 4px 4px 0 #FFF;
 }
 
 .nb-card-yellow {
@@ -166,7 +166,7 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   background: var(--nb-bg);
   border: 2px solid var(--nb-border);
   border-radius: 0;
-  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: 4px 4px 0 #FFF;
   transition: transform 0.05s, box-shadow 0.05s;
   font-weight: 700;
   text-transform: uppercase;
@@ -175,12 +175,12 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
 
 .nb-btn:hover {
   transform: translate(-1px, -1px);
-  box-shadow: 5px 5px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: 5px 5px 0 #FFF;
 }
 
 .nb-btn:active {
   transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.15);
+  box-shadow: 2px 2px 0 #FFF;
 }
 
 .nb-btn-yellow {
@@ -267,7 +267,7 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
 /* Add hard shadows to bordered elevated elements */
 [data-theme="neo-brutalism"] .shadow-lg,
 [data-theme="neo-brutalism"] .shadow-xl {
-  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 4px 4px 0 #FFF !important;
 }
 
 /* Buttons → neo-brutalist press effect */
@@ -346,22 +346,22 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
 /* Cards with bg-zinc-900 and rounded-lg but no border → add thick border + hard shadow */
 [data-theme="neo-brutalism"] div.rounded-lg.bg-zinc-900:not([class*="border"]) {
   border: 2px solid var(--nb-border) !important;
-  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 4px 4px 0 #FFF !important;
 }
 
 /* Study option buttons (bg-zinc-900, no border) → thick border + hard shadow */
 [data-theme="neo-brutalism"] button.bg-zinc-900 {
   border: 2px solid var(--nb-border) !important;
-  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 4px 4px 0 #FFF !important;
 }
 
 [data-theme="neo-brutalism"] button.bg-zinc-900:hover:not(:disabled) {
   background-color: var(--nb-bg) !important;
-  box-shadow: 5px 5px 0 rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 5px 5px 0 #FFF !important;
 }
 
 [data-theme="neo-brutalism"] button.bg-zinc-900:active:not(:disabled) {
-  box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 2px 2px 0 #FFF !important;
 }
 
 /* Correct answer feedback → lime border + lime shadow */
@@ -383,25 +383,25 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
 /* Dimmed (non-selected, non-correct) options after answering → keep border, reduce shadow */
 [data-theme="neo-brutalism"] button.bg-zinc-900.opacity-50 {
   border-color: rgba(255, 255, 255, 0.3) !important;
-  box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 2px 2px 0 #FFF !important;
 }
 
 /* Zinc variant buttons (BROWSE, ADD NOTE) → dark bg + thick border + hard shadow */
 [data-theme="neo-brutalism"] button.bg-zinc-800 {
   background-color: var(--nb-bg) !important;
   border: 2px solid var(--nb-border) !important;
-  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 4px 4px 0 #FFF !important;
   color: var(--nb-border) !important;
 }
 
 [data-theme="neo-brutalism"] button.bg-zinc-800:hover {
   background-color: var(--nb-bg) !important;
-  box-shadow: 5px 5px 0 rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 5px 5px 0 #FFF !important;
   color: var(--nb-border) !important;
 }
 
 [data-theme="neo-brutalism"] button.bg-zinc-800:active {
-  box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 2px 2px 0 #FFF !important;
 }
 
 /* Number badges with bg-zinc-800 → dark bg + border */
@@ -437,7 +437,7 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
 /* Kebab menu dropdown → ensure thick border */
 [data-theme="neo-brutalism"] div.absolute.bg-zinc-900 {
   border: 2px solid var(--nb-border) !important;
-  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 4px 4px 0 #FFF !important;
 }
 
 /* Settings dialog theme option buttons */
