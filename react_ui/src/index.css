@@ -244,12 +244,12 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   border-color: var(--nb-border) !important;
 }
 
+/* Color-only overrides — don't set width (respects border-b, border-t etc.) */
 [data-theme="neo-brutalism"] .border-zinc-800,
 [data-theme="neo-brutalism"] .border-zinc-700,
 [data-theme="neo-brutalism"] .border-zinc-700\/50,
 [data-theme="neo-brutalism"] .border-zinc-800\/60 {
   border-color: var(--nb-border) !important;
-  border-width: 2px !important;
 }
 
 /* Semi-transparent card backgrounds → solid dark */
@@ -326,9 +326,12 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   border-radius: 0 !important;
 }
 
-/* Header bottom borders → thick */
+/* Header bottom borders → thick, zero other sides */
 [data-theme="neo-brutalism"] .border-b {
   border-bottom-width: 2px !important;
+  border-top-width: 0 !important;
+  border-left-width: 0 !important;
+  border-right-width: 0 !important;
   border-color: var(--nb-border) !important;
 }
 
@@ -633,14 +636,17 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   background-color: var(--term-surface) !important;
 }
 
-/* All borders → green */
-[data-theme="terminal"] .border,
+/* All borders → green (color only, width from .border or .border-b) */
+[data-theme="terminal"] .border {
+  border-color: var(--term-dark) !important;
+  border-width: 1px !important;
+}
+
 [data-theme="terminal"] .border-zinc-800,
 [data-theme="terminal"] .border-zinc-700,
 [data-theme="terminal"] .border-zinc-700\/50,
 [data-theme="terminal"] .border-zinc-800\/60 {
   border-color: var(--term-dark) !important;
-  border-width: 1px !important;
 }
 
 /* Bottom-only borders → keep only bottom, don't box the element */
