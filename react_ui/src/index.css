@@ -58,12 +58,12 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
 .raindrop {
   position: absolute;
   top: -5vh;
-  width: 1px;
   background: linear-gradient(
     to bottom,
     transparent,
-    rgba(147, 197, 253, 0.6),
-    rgba(147, 197, 253, 0.8),
+    rgba(147, 197, 253, 0.9),
+    rgba(191, 219, 254, 1),
+    rgba(147, 197, 253, 0.9),
     transparent
   );
   animation-name: rain-fall;
