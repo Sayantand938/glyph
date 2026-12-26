@@ -665,13 +665,15 @@ class _DeckPreviewPageState extends State<DeckPreviewPage> {
     final s = _stats!;
     return Column(
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(child: _StateDonut(stats: s)),
-            const SizedBox(width: 16),
-            Expanded(child: _PerformancePanel(stats: s)),
-          ],
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _StateDonut(stats: s)),
+              const SizedBox(width: 16),
+              Expanded(child: _PerformancePanel(stats: s)),
+            ],
+          ),
         ),
         const SizedBox(height: 16),
         _ReviewsBarChart(data: s.reviewsPerDay),
