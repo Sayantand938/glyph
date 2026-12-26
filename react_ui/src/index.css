@@ -551,7 +551,7 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   --term-dark: #003B00;
   --term-bg: #000000;
   --term-surface: #001A00;
-  --term-amber: #FFB000;
+  --term-red: #FF3333;
 }
 
 [data-theme="terminal"] {
@@ -723,18 +723,18 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   opacity: 1 !important;
 }
 
-/* Wrong answer → amber (terminal error color) */
+/* Wrong answer → red (terminal error color) */
 [data-theme="terminal"] button.bg-red-950\/50 {
-  background-color: rgba(255, 176, 0, 0.08) !important;
-  border-color: var(--term-amber) !important;
-  color: var(--term-amber) !important;
-  box-shadow: 0 0 12px rgba(255, 176, 0, 0.2) !important;
+  background-color: rgba(255, 51, 51, 0.08) !important;
+  border-color: var(--term-red) !important;
+  color: var(--term-red) !important;
+  box-shadow: 0 0 12px rgba(255, 51, 51, 0.2) !important;
   opacity: 1 !important;
 }
 
 [data-theme="terminal"] button.bg-red-950\/50 .text-white {
-  color: var(--term-amber) !important;
-  text-shadow: 0 0 5px rgba(255, 176, 0, 0.6);
+  color: var(--term-red) !important;
+  text-shadow: 0 0 5px rgba(255, 51, 51, 0.6);
 }
 
 /* Number badges */
@@ -752,9 +752,9 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
 }
 
 [data-theme="terminal"] span.bg-red-500 {
-  background-color: var(--term-amber) !important;
+  background-color: var(--term-red) !important;
   color: #000 !important;
-  border-color: var(--term-amber) !important;
+  border-color: var(--term-red) !important;
   text-shadow: none;
 }
 
@@ -844,11 +844,11 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   background-color: rgba(0, 255, 65, 0.06) !important;
 }
 
-/* Red/error text → amber */
+/* Red/error text → red */
 [data-theme="terminal"] .text-red-400,
 [data-theme="terminal"] .text-red-300 {
-  color: var(--term-amber) !important;
-  text-shadow: 0 0 5px rgba(255, 176, 0, 0.6);
+  color: var(--term-red) !important;
+  text-shadow: 0 0 5px rgba(255, 51, 51, 0.6);
 }
 
 /* Blue/accent text → green */
