@@ -787,18 +787,20 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   color: var(--term-dim) !important;
 }
 
-[data-theme="terminal"] span.bg-emerald-500 {
+[data-theme="terminal"] span.bg-emerald-500,
+[data-theme="terminal"] span.bg-emerald-500.text-white {
   background-color: var(--term-green) !important;
   color: #000 !important;
   border-color: var(--term-green) !important;
-  text-shadow: none;
+  text-shadow: none !important;
 }
 
-[data-theme="terminal"] span.bg-red-500 {
+[data-theme="terminal"] span.bg-red-500,
+[data-theme="terminal"] span.bg-red-500.text-white {
   background-color: var(--term-red) !important;
   color: #000 !important;
   border-color: var(--term-red) !important;
-  text-shadow: none;
+  text-shadow: none !important;
 }
 
 /* Tags/badges → green border */
