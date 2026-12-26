@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { ArrowLeftIcon, PlusIcon, PencilIcon, TrashIcon, SearchIcon, InboxIcon, KebabIcon } from './icons'
 import { MarkdownText } from './MarkdownText'
 import { NoteListSkeleton } from './Skeleton'
+import { ConfirmDialog } from './Dialog'
 import { api } from '../api'
 
 /// Browse page — lists all notes in a deck with search, edit, and delete.
@@ -12,6 +13,7 @@ export function BrowsePage({ deck, onBack, onAddNote, onEditNote, onDeleteNote }
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [query, setQuery] = useState('')
+  const [deleteTarget, setDeleteTarget] = useState(null)
 
   const fetchNotes = useCallback(async () => {
     setLoading(true)
@@ -46,10 +48,14 @@ export function BrowsePage({ deck, onBack, onAddNote, onEditNote, onDeleteNote }
       })
     : notes
 
-  const handleDelete = async (note) => {
-    if (!confirm(`Delete this note?\n\n"${note.question.slice(0, 80)}"`)) return
+  const handleDelete = (note) => {
+    setDeleteTarget(note)
+  }
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return
     try {
-      await onDeleteNote(deck.id, note.id)
+      await onDeleteNote(deck.id, deleteTarget.id)
       fetchNotes()
     } catch (e) {
       console.error('Failed to delete note:', e)
@@ -129,6 +135,16 @@ export function BrowsePage({ deck, onBack, onAddNote, onEditNote, onDeleteNote }
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        onClose={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+        title="Delete Note"
+        message={deleteTarget ? `Delete this note?\n\n"${deleteTarget.question.slice(0, 80)}"` : ''}
+        confirmLabel="Delete"
+        danger
+      />
     </div>
   )
 }

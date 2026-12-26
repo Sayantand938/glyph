@@ -327,11 +327,17 @@ class _DeckPreviewPageState extends State<DeckPreviewPage> {
     }
   }
 
-  void _openStudy() {
+  void _openStudy(String filter) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => StudyPage(deck: deck)),
+      MaterialPageRoute(
+        builder: (_) => StudyPage(deck: deck, filter: filter),
+      ),
     ).then((_) => _loadStats());
   }
+
+  void _openStudyNew() => _openStudy('new');
+
+  void _openStudyDue() => _openStudy('due');
 
   void _openBrowse() {
     Navigator.of(context).push(
@@ -599,7 +605,6 @@ class _DeckPreviewPageState extends State<DeckPreviewPage> {
 
   // ---- Action buttons ----
   Widget _buildActionButtons() {
-    final s = _stats;
     return Column(
       children: [
         Row(
@@ -607,22 +612,20 @@ class _DeckPreviewPageState extends State<DeckPreviewPage> {
             Expanded(
               child: _ActionButton(
                 label: 'Study New',
-                sublabel: '${s?.newCount ?? 0}',
                 icon: AppIconName.zap,
                 color: AppColors.blue600,
                 hoverColor: AppColors.blue500,
-                onTap: _openStudy,
+                onTap: _openStudyNew,
               ),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: _ActionButton(
                 label: 'Study Due',
-                sublabel: '${s?.dueCount ?? 0}',
                 icon: AppIconName.clock,
                 color: AppColors.emerald600,
                 hoverColor: AppColors.emerald500,
-                onTap: _openStudy,
+                onTap: _openStudyDue,
               ),
             ),
           ],
@@ -683,7 +686,6 @@ class _DeckPreviewPageState extends State<DeckPreviewPage> {
 
 class _ActionButton extends StatelessWidget {
   final String label;
-  final String? sublabel;
   final AppIconName icon;
   final Color color;
   final Color hoverColor;
@@ -696,7 +698,6 @@ class _ActionButton extends StatelessWidget {
     required this.color,
     required this.hoverColor,
     required this.onTap,
-    this.sublabel,
     this.textColor,
   });
 
@@ -708,7 +709,8 @@ class _ActionButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         foregroundColor: fg,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+        minimumSize: const Size(0, 48),
       ).copyWith(
         backgroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.hovered)) return hoverColor;
@@ -721,13 +723,6 @@ class _ActionButton extends StatelessWidget {
           AppIcon(icon, size: 16, color: fg),
           const SizedBox(width: 8),
           Text(label, style: AppText.body.copyWith(fontWeight: FontWeight.w500)),
-          if (sublabel != null) ...[
-            const SizedBox(width: 6),
-            Text(
-              sublabel!,
-              style: AppText.bodyFaint.copyWith(fontSize: 12, color: fg.withValues(alpha: 0.7)),
-            ),
-          ],
         ],
       ),
     );

@@ -159,7 +159,7 @@ Future<Response> _getStudyHandler(Request req) async {
   }
 
   final stats = await _db.getDeckStudyStats(deckId);
-  final nextCard = await _db.getNextStudyCard(deckId);
+  final nextCard = await _db.getNextStudyCard(deckId, _studyFilter(req));
 
   return _jsonResponse({
     'deck': _deckToJson(deck),
@@ -205,8 +205,8 @@ Future<Response> _reviewCardHandler(Request req) async {
     reviewDurationMs: reviewDurationMs,
   );
 
-  // Fetch the next due card
-  final nextCard = await _db.getNextStudyCard(deckId);
+  // Fetch the next due card (respecting the same study filter)
+  final nextCard = await _db.getNextStudyCard(deckId, _studyFilter(req));
   final stats = await _db.getDeckStudyStats(deckId);
 
   return _jsonResponse({
@@ -524,6 +524,13 @@ Future<Response> _deleteNoteHandler(Request req) async {
 
 // ---- Helpers ----
 
+/// Reads the optional 'filter' query param ('all' | 'new' | 'due').
+/// Missing or unrecognized values default to 'all'.
+String _studyFilter(Request req) {
+  final filter = req.url.queryParameters['filter'] ?? 'all';
+  return {'all', 'new', 'due'}.contains(filter) ? filter : 'all';
+}
+
 Map<String, dynamic> _deckToJson(
   Deck deck, {
   int? noteCount,
@@ -592,7 +599,7 @@ void main(List<String> args) async {
       .addMiddleware(_corsMiddleware())
       .addHandler(_router.call);
 
-  final port = int.parse(Platform.environment['PORT'] ?? '8080');
+  final port = int.parse(Platform.environment['PORT'] ?? '8899');
   final server = await serve(handler, ip, port);
   print('Glyph server listening on http://${server.address.host}:${server.port}');
   print('Database: $dbPath');

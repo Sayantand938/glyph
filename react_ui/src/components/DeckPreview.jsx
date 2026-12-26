@@ -336,8 +336,8 @@ export function DeckPreview({ deck, onBack, onRename, onDelete, onAddNote, onStu
 
             {/* Action buttons */}
             <ActionButtons
-              stats={stats}
-              onStudy={onStudy}
+              onStudyNew={() => onStudy('new')}
+              onStudyDue={() => onStudy('due')}
               onBrowse={onBrowse}
               onAddNote={() => onAddNote(deck)}
             />
@@ -383,23 +383,21 @@ function StatCards({ stats }) {
 }
 
 /// Action buttons: Study New, Study Due, Browse, Add Note.
-function ActionButtons({ stats, onStudy, onBrowse, onAddNote }) {
+function ActionButtons({ onStudyNew, onStudyDue, onBrowse, onAddNote }) {
   return (
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-2 gap-3">
         <ActionButton
           label="Study New"
-          sublabel={String(stats?.newCount ?? 0)}
           variant="blue"
           icon={<ZapIcon className="w-4 h-4" />}
-          onClick={onStudy}
+          onClick={onStudyNew}
         />
         <ActionButton
           label="Study Due"
-          sublabel={String(stats?.dueCount ?? 0)}
           variant="green"
           icon={<ClockIcon className="w-4 h-4" />}
-          onClick={onStudy}
+          onClick={onStudyDue}
         />
       </div>
       <div className="grid grid-cols-2 gap-3">
@@ -420,7 +418,7 @@ function ActionButtons({ stats, onStudy, onBrowse, onAddNote }) {
   )
 }
 
-function ActionButton({ label, sublabel, variant, icon, onClick }) {
+function ActionButton({ label, variant, icon, onClick }) {
   const variants = {
     blue: 'bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white',
     green: 'bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white',
@@ -435,7 +433,6 @@ function ActionButton({ label, sublabel, variant, icon, onClick }) {
     >
       {icon}
       <span className="text-sm">{label}</span>
-      {sublabel && <span className="text-xs opacity-70 tabular-nums">{sublabel}</span>}
     </button>
   )
 }

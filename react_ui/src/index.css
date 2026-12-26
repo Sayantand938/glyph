@@ -59,7 +59,13 @@
   background: #3F3F46;
 }
 
-/* Overlay scroll container — scrollbar floats over content (like Flutter) */
+/* Scroll container — stable gutter prevents layout shift when scrollbar appears */
 .scroll-overlay {
-  overflow-y: overlay;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+}
+
+/* Minimum button height for content buttons — excludes small icon buttons (w-8/h-8) */
+button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="h-7"]) {
+  min-height: 48px;
 }

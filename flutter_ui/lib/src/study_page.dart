@@ -23,8 +23,9 @@ import 'widgets/skeletons.dart';
 /// Mirrors React's StudyPage.jsx.
 class StudyPage extends StatefulWidget {
   final Deck deck;
+  final String filter; // 'all' | 'new' | 'due'
 
-  const StudyPage({super.key, required this.deck});
+  const StudyPage({super.key, required this.deck, this.filter = 'all'});
 
   @override
   State<StudyPage> createState() => _StudyPageState();
@@ -75,7 +76,7 @@ class _StudyPageState extends State<StudyPage> {
     try {
       final db = await DatabaseProvider.instance;
       final stats = await db.getDeckStudyStats(widget.deck.id);
-      final nextCard = await db.getNextStudyCard(widget.deck.id);
+      final nextCard = await db.getNextStudyCard(widget.deck.id, widget.filter);
       if (!mounted) return;
       setState(() {
         _stats = stats;
@@ -112,7 +113,7 @@ class _StudyPageState extends State<StudyPage> {
         selectedOption: optionIndex,
         reviewDurationMs: duration,
       );
-      final nextCard = await db.getNextStudyCard(widget.deck.id);
+      final nextCard = await db.getNextStudyCard(widget.deck.id, widget.filter);
       final stats = await db.getDeckStudyStats(widget.deck.id);
       if (!mounted) return;
       setState(() {
@@ -482,6 +483,12 @@ class _StudyPageState extends State<StudyPage> {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          // Filter badge (New / Due) — hidden for unfiltered sessions
+          if (widget.filter != 'all')
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: _FilterBadge(filter: widget.filter),
+            ),
           // Inline stats: total · new · due
           if (stats != null)
             Row(
@@ -513,6 +520,35 @@ class _StudyPageState extends State<StudyPage> {
               ],
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Small badge in the header showing the active study filter ("New" / "Due").
+class _FilterBadge extends StatelessWidget {
+  final String filter;
+
+  const _FilterBadge({required this.filter});
+
+  @override
+  Widget build(BuildContext context) {
+    final isNew = filter == 'new';
+    final color = isNew ? AppColors.blue500 : AppColors.emerald500;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(6),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Text(
+        isNew ? 'New' : 'Due',
+        style: AppText.bodyFaint.copyWith(
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+          color: color,
+        ),
       ),
     );
   }

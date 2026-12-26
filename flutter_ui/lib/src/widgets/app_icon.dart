@@ -25,15 +25,19 @@ enum AppIconName {
   String get assetPath => 'assets/icons/$fileName.svg';
 }
 
-/// Renders an SVG icon from assets/icons/.
+/// Renders an SVG icon from assets/icons/ with runtime color tinting.
 ///
-/// Uses the same SVG files as the React app (shared/icons/*.svg)
-/// for pixel-identical rendering across platforms.
+/// **Permanent fix for the SVG tinting problem**:
+/// Instead of using ColorFilter on the rasterized image (which caused solid
+/// squares due to anti-aliasing issues with BlendMode.srcIn/srcATop), we:
+/// 1. Load the SVG file as a string
+/// 2. Replace #FFFFFF with the target color in the SVG source
+/// 3. Render with SvgPicture.string — native rendering, correct colors,
+///    proper anti-aliasing, no blend mode issues.
 ///
 /// SVGs use explicit `fill="none"` + `stroke="#FFFFFF"` on each path
 /// (flutter_svg does NOT inherit fill/stroke from root svg to path).
-/// The [color] parameter is applied via ColorFilter to tint the icon.
-class AppIcon extends StatelessWidget {
+class AppIcon extends StatefulWidget {
   final AppIconName name;
   final double size;
   final Color? color;
@@ -46,14 +50,87 @@ class AppIcon extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final iconColor = color ?? IconTheme.of(context).color ?? Colors.white;
+  State<AppIcon> createState() => _AppIconState();
+}
 
-    return SvgPicture.asset(
-      name.assetPath,
-      width: size,
-      height: size,
-      colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+class _AppIconState extends State<AppIcon> {
+  /// Cache of final tinted SVG strings, keyed by assetPath:colorHex,
+  /// so repeated AppIcon instances don't reload/reprocess the SVG file.
+  static final Map<String, String> _cache = {};
+
+  String? _svgString;
+  Color? _lastColor;
+
+  @override
+  void initState() {
+    super.initState();
+    // Defer SVG loading to didChangeDependencies — IconTheme.of(context)
+    // cannot be called in initState.
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final iconColor = widget.color ?? IconTheme.of(context).color ?? Colors.white;
+    // Only reload if color changed or first load
+    if (_svgString == null || _lastColor != iconColor) {
+      _lastColor = iconColor;
+      _loadSvg();
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant AppIcon oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.name != widget.name || oldWidget.color != widget.color) {
+      _loadSvg();
+    }
+  }
+
+  /// Convert a Flutter Color to #RRGGBB hex string.
+  static String _colorToHex(Color color) {
+    final r = (color.r * 255.0).round().clamp(0, 255).toRadixString(16).padLeft(2, '0');
+    final g = (color.g * 255.0).round().clamp(0, 255).toRadixString(16).padLeft(2, '0');
+    final b = (color.b * 255.0).round().clamp(0, 255).toRadixString(16).padLeft(2, '0');
+    return '#$r$g$b'.toUpperCase();
+  }
+
+  Future<void> _loadSvg() async {
+    // Capture bundle before async gap
+    final bundle = DefaultAssetBundle.of(context);
+    final iconColor = widget.color ?? IconTheme.of(context).color ?? Colors.white;
+    _lastColor = iconColor;
+
+    final cacheKey = '${widget.name.assetPath}:${_colorToHex(iconColor)}';
+    final cached = _cache[cacheKey];
+    if (cached != null) {
+      if (mounted) setState(() => _svgString = cached);
+      return;
+    }
+
+    final raw = await bundle.loadString(widget.name.assetPath);
+
+    // Replace #FFFFFF (and lowercase variant) with the target color.
+    // This tints the SVG at the source level — no ColorFilter needed.
+    final tinted = raw
+        .replaceAll('#FFFFFF', _colorToHex(iconColor))
+        .replaceAll('#ffffff', _colorToHex(iconColor));
+
+    _cache[cacheKey] = tinted;
+    if (mounted) setState(() => _svgString = tinted);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final svg = _svgString;
+    if (svg == null) {
+      // Placeholder while loading — same size to avoid layout shift
+      return SizedBox(width: widget.size, height: widget.size);
+    }
+    return SvgPicture.string(
+      svg,
+      width: widget.size,
+      height: widget.size,
     );
   }
 }

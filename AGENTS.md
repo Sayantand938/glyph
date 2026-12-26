@@ -97,15 +97,23 @@ Both dart_server and flutter_ui use the SAME SQLite file at:
 
 When seeding or resetting the DB, restart dart_server (it holds a file handle).
 
-### 4. SVG Icons — Use `#FFFFFF`, NOT `currentColor`
+### 4. SVG Icons — Source-Level Tinting (Permanent Fix)
 
-`flutter_svg` does NOT resolve `stroke="currentColor"` or `fill="currentColor"`.
-All SVG files in `shared/icons/` MUST use explicit `#FFFFFF` for stroke/fill.
-The `AppIcon` widget (Flutter) and inline SVGs (React) apply color via
-`ColorFilter` / CSS `currentColor` at render time.
+**Do NOT use `ColorFilter` for icon tinting.** It operates on the rasterized
+image and causes solid-square artifacts with stroke-based SVGs (anti-aliased
+edge pixels get flooded with solid color by `BlendMode.srcIn`/`srcATop`).
+
+**The permanent fix** (in `flutter_ui/lib/src/widgets/app_icon.dart`):
+1. Load SVG file as a string via `DefaultAssetBundle.loadString()`
+2. Replace `#FFFFFF` with the target color hex in the SVG **source**
+3. Render with `SvgPicture.string()` — native rendering, correct anti-aliasing
+
+All SVG files in `shared/icons/` MUST use explicit `#FFFFFF` for stroke/fill
+on **each path element** (flutter_svg does NOT inherit from root `<svg>`).
 
 When adding a new icon:
-1. Create the SVG in `shared/icons/` with `stroke="#FFFFFF"` or `fill="#FFFFFF"`
+1. Create the SVG in `shared/icons/` with `fill="none"` + `stroke="#FFFFFF"`
+   on each `<path>` (or `fill="#FFFFFF"` on each `<circle>` for fill icons)
 2. Copy to `react_ui/public/icons/` and `flutter_ui/assets/icons/`
 3. Add inline SVG component to `react_ui/src/components/icons.jsx`
 4. Add enum case to `AppIconName` in `flutter_ui/lib/src/widgets/app_icon.dart`
@@ -159,6 +167,16 @@ Rendering:
 - Flutter: `lib/src/widgets/markdown_text.dart` (flutter_markdown + flutter_math_fork)
 
 The `contentFormat` column on Notes defaults to `'markdown'`.
+
+### 9. Markdown Rendering Parity Contract
+
+React (MarkdownText.jsx) and Flutter (markdown_text.dart) are separate implementations
+that must stay in sync. When changing markdown/math rendering behavior:
+1. Update BOTH implementations in the same PR
+2. Test with these cases: inline math $...$, block math $$...$$, **bold**, *italic*, `code`,
+   mixed text+math on same line, markdown inside table cells
+3. The Flutter implementation uses Text.rich + WidgetSpan for inline math flow
+   (NOT Column children — that breaks inline layout)
 
 ## Build & Test Commands
 

@@ -187,4 +187,107 @@ void main() {
     final count = await db.countNotesInDeck(deckId);
     expect(count, 3);
   });
+
+  // ---- Study filter tests ----
+
+  /// Creates a deck with one new note and one reviewed note.
+  /// Returns (deckId, newNoteId, reviewedNoteId).
+  Future<(int, int, int)> deckWithNewAndReviewed() async {
+    final deckId = await db.createDeck('Study Deck');
+    final newNoteId = await db.createNote(
+      deckId,
+      question: 'New Q',
+      option1: 'A',
+      option2: 'B',
+      option3: 'C',
+      option4: 'D',
+      answer: 1,
+    );
+    final reviewedNoteId = await db.createNote(
+      deckId,
+      question: 'Reviewed Q',
+      option1: 'A',
+      option2: 'B',
+      option3: 'C',
+      option4: 'D',
+      answer: 1,
+    );
+    // Review the second note (correct → Good) so it is no longer new.
+    await db.reviewCard(noteId: reviewedNoteId, selectedOption: 1);
+    return (deckId, newNoteId, reviewedNoteId);
+  }
+
+  test('getNextStudyCard with filter=new returns only unstudied cards', () async {
+    final (deckId, newNoteId, _) = await deckWithNewAndReviewed();
+
+    final card = await db.getNextStudyCard(deckId, 'new');
+    expect(card, isNotNull);
+    expect(card!.id, newNoteId);
+    expect(card.fsrsLastReview, isNull);
+  });
+
+  test('getNextStudyCard with filter=due excludes new and future-due cards', () async {
+    final (deckId, _, _) = await deckWithNewAndReviewed();
+
+    // The reviewed card was just rated Good → due in the future, not now.
+    final card = await db.getNextStudyCard(deckId, 'due');
+    expect(card, isNull);
+  });
+
+  test('getNextStudyCard with filter=due returns overdue reviewed cards', () async {
+    final (deckId, _, reviewedNoteId) = await deckWithNewAndReviewed();
+
+    // Force the reviewed card to be overdue.
+    final reviewed = await db.getNoteById(reviewedNoteId);
+    await db.restoreNoteFsrsState(
+      reviewedNoteId,
+      fsrsState: reviewed!.fsrsState,
+      fsrsStep: reviewed.fsrsStep,
+      fsrsStability: reviewed.fsrsStability,
+      fsrsDifficulty: reviewed.fsrsDifficulty,
+      fsrsDue: DateTime.now().toUtc().subtract(const Duration(days: 1)),
+      fsrsLastReview: reviewed.fsrsLastReview,
+    );
+
+    final card = await db.getNextStudyCard(deckId, 'due');
+    expect(card, isNotNull);
+    expect(card!.id, reviewedNoteId);
+    expect(card.fsrsLastReview, isNotNull);
+
+    // The new card must still be excluded from the 'due' filter.
+    final newCard = await db.getNextStudyCard(deckId, 'new');
+    expect(newCard, isNotNull);
+    expect(newCard!.fsrsLastReview, isNull);
+  });
+
+  test('getNextStudyCard default filter=all includes new cards', () async {
+    final (deckId, newNoteId, _) = await deckWithNewAndReviewed();
+
+    // Default (no filter) behaves like 'all': new cards are due immediately.
+    final card = await db.getNextStudyCard(deckId);
+    expect(card, isNotNull);
+    expect(card!.id, newNoteId);
+
+    final explicitAll = await db.getNextStudyCard(deckId, 'all');
+    expect(explicitAll, isNotNull);
+    expect(explicitAll!.id, newNoteId);
+  });
+
+  test('getNextStudyCard returns null when no cards match the filter', () async {
+    final deckId = await db.createDeck('Empty Deck');
+    final noteId = await db.createNote(
+      deckId,
+      question: 'Q',
+      option1: 'A',
+      option2: 'B',
+      option3: 'C',
+      option4: 'D',
+      answer: 1,
+    );
+    await db.reviewCard(noteId: noteId, selectedOption: 1);
+
+    // Only card is reviewed and not yet due → nothing for 'new' or 'due'.
+    expect(await db.getNextStudyCard(deckId, 'new'), isNull);
+    expect(await db.getNextStudyCard(deckId, 'due'), isNull);
+  });
 }

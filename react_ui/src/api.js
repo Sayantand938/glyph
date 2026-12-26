@@ -1,8 +1,8 @@
 /// API client for the Glyph dart_server backend.
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8899'
 
-// Artificial delay for testing skeleton loaders.
+// Artificial delay for testing skeleton loaders (dev only).
 // Enable with ?slow=3000 in URL (milliseconds), persisted in sessionStorage.
 function getSimulatedDelay() {
   const params = new URLSearchParams(window.location.search)
@@ -15,9 +15,11 @@ function getSimulatedDelay() {
 }
 
 async function request(path, options = {}) {
-  const delay = getSimulatedDelay()
-  if (delay > 0) {
-    await new Promise((resolve) => setTimeout(resolve, delay))
+  if (import.meta.env.DEV) {
+    const delay = getSimulatedDelay()
+    if (delay > 0) {
+      await new Promise((resolve) => setTimeout(resolve, delay))
+    }
   }
 
   const res = await fetch(`${API_BASE}${path}`, {
@@ -74,10 +76,11 @@ export const api = {
     request(`/api/decks/${deckId}/notes/${noteId}`, { method: 'DELETE' }),
 
   // ---- Study (FSRS-6) ----
-  getStudySession: (deckId) => request(`/api/decks/${deckId}/study`),
+  getStudySession: (deckId, filter = 'all') =>
+    request(`/api/decks/${deckId}/study?filter=${filter}`),
 
-  reviewCard: (deckId, review) =>
-    request(`/api/decks/${deckId}/study/review`, {
+  reviewCard: (deckId, review, filter = 'all') =>
+    request(`/api/decks/${deckId}/study/review?filter=${filter}`, {
       method: 'POST',
       body: JSON.stringify(review),
     }),

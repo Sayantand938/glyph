@@ -8,6 +8,7 @@ import { DeckPreview } from './components/DeckPreview'
 import { AddNotePage } from './components/AddNotePage'
 import { StudyPage } from './components/StudyPage'
 import { BrowsePage } from './components/BrowsePage'
+import { ConfirmDialog, PromptDialog } from './components/Dialog'
 import { api } from './api'
 
 function App() {
@@ -19,10 +20,13 @@ function App() {
   const [selectedDeck, setSelectedDeck] = useState(null)
   const [showAddNotePage, setShowAddNotePage] = useState(false)
   const [showStudyPage, setShowStudyPage] = useState(false)
+  const [studyFilter, setStudyFilter] = useState('all') // 'all' | 'new' | 'due'
   const [showBrowsePage, setShowBrowsePage] = useState(false)
   const [editingNote, setEditingNote] = useState(null)
   const [editNoteOrigin, setEditNoteOrigin] = useState('study') // 'study' | 'browse'
   const [addNoteOrigin, setAddNoteOrigin] = useState('deck') // 'deck' | 'study' | 'browse'
+  const [deleteConfirm, setDeleteConfirm] = useState(null)
+  const [renameTarget, setRenameTarget] = useState(null)
 
   // Fetch decks on mount and when query changes
   const fetchDecks = useCallback(async () => {
@@ -44,7 +48,7 @@ function App() {
     } catch (e) {
       console.error('Failed to fetch decks:', e)
       setError(
-        'Cannot reach server. Make sure dart_server is running on port 8080.',
+        'Cannot reach server. Make sure dart_server is running on port 8899.',
       )
       setDecks([])
     } finally {
@@ -68,10 +72,14 @@ function App() {
     }
   }
 
-  const handleDeleteDeck = async (deck) => {
-    if (!confirm(`Delete "${deck.name}" and all its notes?`)) return
+  const handleDeleteDeck = (deck) => {
+    setDeleteConfirm(deck)
+  }
+
+  const confirmDeleteDeck = async () => {
+    if (!deleteConfirm) return
     try {
-      await api.deleteDeck(deck.id)
+      await api.deleteDeck(deleteConfirm.id)
       setSelectedDeck(null)
       setShowAddNotePage(false)
       setShowStudyPage(false)
@@ -86,13 +94,18 @@ function App() {
     }
   }
 
-  const handleRenameDeck = async (deck) => {
-    const newName = prompt('Rename deck:', deck.name)
-    if (!newName || !newName.trim() || newName.trim() === deck.name) return
+  const handleRenameDeck = (deck) => {
+    setRenameTarget(deck)
+  }
+
+  const confirmRenameDeck = async (newName) => {
+    if (!renameTarget) return
+    const trimmed = newName.trim()
+    if (!trimmed || trimmed === renameTarget.name) return
     try {
-      await api.updateDeck(deck.id, newName.trim())
-      if (selectedDeck?.id === deck.id) {
-        setSelectedDeck({ ...selectedDeck, name: newName.trim() })
+      await api.updateDeck(renameTarget.id, trimmed)
+      if (selectedDeck?.id === renameTarget.id) {
+        setSelectedDeck({ ...selectedDeck, name: trimmed })
       }
       await fetchDecks()
     } catch (e) {
@@ -185,8 +198,11 @@ function App() {
     await api.deleteNote(deckId, noteId)
   }
 
-  // Navigate from deck preview to study page
-  const handleOpenStudy = () => setShowStudyPage(true)
+  // Navigate from deck preview to study page (filter: 'all' | 'new' | 'due')
+  const handleOpenStudy = (filter = 'all') => {
+    setStudyFilter(filter)
+    setShowStudyPage(true)
+  }
 
   // Navigate back from study page to deck preview
   const handleStudyBack = () => {
@@ -232,6 +248,7 @@ function App() {
           /* Study Page */
           <StudyPage
             deck={selectedDeck}
+            filter={studyFilter}
             onBack={handleStudyBack}
             onEditNote={handleEditNote}
             onAddNote={handleAddNoteFromStudy}
@@ -297,6 +314,26 @@ function App() {
         open={showAddModal}
         onClose={() => setShowAddModal(false)}
         onSave={handleSaveDeck}
+      />
+
+      <ConfirmDialog
+        open={deleteConfirm !== null}
+        onClose={() => setDeleteConfirm(null)}
+        onConfirm={confirmDeleteDeck}
+        title="Delete Deck"
+        message={deleteConfirm ? `Delete "${deleteConfirm.name}" and all its notes?` : ''}
+        confirmLabel="Delete"
+        danger
+      />
+
+      <PromptDialog
+        open={renameTarget !== null}
+        onClose={() => setRenameTarget(null)}
+        onSubmit={confirmRenameDeck}
+        title="Rename Deck"
+        initialValue={renameTarget?.name ?? ''}
+        placeholder="Deck name..."
+        submitLabel="Rename"
       />
     </div>
   )

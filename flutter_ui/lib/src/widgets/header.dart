@@ -43,8 +43,17 @@ class AppHeader extends StatelessWidget {
           Text('Glyph', style: AppText.brand),
           const Spacer(),
           // Settings gear — M3 IconButton with ghost styling
+          // Placeholder: acknowledges the click with a snackbar until the
+          // Settings page is built (AGENTS.md "Known gaps").
           IconButton(
-            onPressed: onSettingsClick,
+            onPressed: () {
+              onSettingsClick?.call();
+              ScaffoldMessenger.of(context)
+                ..hideCurrentSnackBar()
+                ..showSnackBar(
+                  const SnackBar(content: Text('Settings coming soon')),
+                );
+            },
             icon: const AppIcon(AppIconName.gear, size: 20),
             style: IconButton.styleFrom(
               foregroundColor: AppColors.zinc400,

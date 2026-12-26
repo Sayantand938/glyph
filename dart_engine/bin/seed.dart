@@ -24,6 +24,7 @@ void main(List<String> args) async {
 
   await db.close();
   print('Done.');
+  exit(0);
 }
 
 Future<void> _seedCurrency(GlyphDatabase db) async {

@@ -405,13 +405,27 @@ class GlyphDatabase extends _$GlyphDatabase {
   }
 
   /// Gets the next due card in a deck for study.
-  /// Returns null if no cards are due.
-  /// New cards (never studied) are always due.
-  Future<Note?> getNextStudyCard(int deckId) async {
+  /// Returns null if no cards match the filter.
+  ///
+  /// [filter] controls which cards are eligible:
+  /// - 'all' (default): any due card, including new (never studied) cards
+  /// - 'new': only cards never studied (fsrsLastReview == null)
+  /// - 'due': only previously studied cards whose due date has passed
+  ///   (fsrsLastReview != null AND fsrsDue <= now)
+  /// Unknown values fall back to 'all'.
+  Future<Note?> getNextStudyCard(int deckId, [String filter = 'all']) async {
     final now = DateTime.now().toUtc();
     final query = select(notes)
-      ..where((n) =>
-          n.deckId.equals(deckId) & n.fsrsDue.isSmallerOrEqualValue(now))
+      ..where((n) {
+        final inDeck = n.deckId.equals(deckId);
+        return switch (filter) {
+          'new' => inDeck & n.fsrsLastReview.isNull(),
+          'due' => inDeck &
+              n.fsrsLastReview.isNotNull() &
+              n.fsrsDue.isSmallerOrEqualValue(now),
+          _ => inDeck & n.fsrsDue.isSmallerOrEqualValue(now),
+        };
+      })
       ..orderBy([(n) => OrderingTerm.asc(n.fsrsDue)])
       ..limit(1);
     return query.getSingleOrNull();
