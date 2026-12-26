@@ -356,11 +356,11 @@ function StatCards({ stats }) {
   if (!stats) return null
 
   const cards = [
-    { label: 'Total', value: stats.total, color: 'text-zinc-300', border: 'border-zinc-800' },
-    { label: 'New', value: stats.newCount, color: 'text-blue-400', border: 'border-blue-900/40' },
-    { label: 'Learning', value: stats.learningCount, color: 'text-amber-400', border: 'border-amber-900/40' },
-    { label: 'Due', value: stats.dueCount, color: 'text-emerald-400', border: 'border-emerald-900/40' },
-    { label: 'Mature', value: stats.reviewCount, color: 'text-zinc-400', border: 'border-zinc-800' },
+    { label: 'Total', value: stats.total, color: 'text-zinc-300' },
+    { label: 'New', value: stats.newCount, color: 'text-blue-400' },
+    { label: 'Learning', value: stats.learningCount, color: 'text-amber-400' },
+    { label: 'Due', value: stats.dueCount, color: 'text-emerald-400' },
+    { label: 'Mature', value: stats.reviewCount, color: 'text-zinc-400' },
   ]
 
   return (
@@ -368,7 +368,7 @@ function StatCards({ stats }) {
       {cards.map((card) => (
         <div
           key={card.label}
-          className={`flex flex-col items-center gap-1 px-3 py-4 rounded-lg border bg-zinc-900/50 ${card.border}`}
+          className="flex flex-col items-center gap-1 px-3 py-4 rounded-lg bg-zinc-900 shadow-lg shadow-black/50"
         >
           <span className={`text-2xl font-bold tabular-nums ${card.color}`}>
             {card.value}
@@ -470,7 +470,7 @@ function StateDonut({ stats }) {
   let offset = 0
 
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 px-4 py-4">
+    <div className="rounded-lg bg-zinc-900 shadow-lg shadow-black/50 px-4 py-4">
       <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
         Card States
       </p>
@@ -528,7 +528,7 @@ function StateDonut({ stats }) {
 /// Retention rate + avg stability + total reviews stats.
 function RetentionStats({ stats }) {
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 px-4 py-4">
+    <div className="rounded-lg bg-zinc-900 shadow-lg shadow-black/50 px-4 py-4">
       <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
         Performance
       </p>
@@ -577,7 +577,7 @@ function ReviewsBarChart({ data }) {
   const max = Math.max(...entries.map(([, v]) => v), 1)
 
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 px-4 py-4">
+    <div className="rounded-lg bg-zinc-900 shadow-lg shadow-black/50 px-4 py-4">
       <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
         Reviews · Last 14 days
       </p>
@@ -613,7 +613,7 @@ function DueForecastChart({ data }) {
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 px-4 py-4">
+    <div className="rounded-lg bg-zinc-900 shadow-lg shadow-black/50 px-4 py-4">
       <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
         Due Forecast · Next 7 days
       </p>
