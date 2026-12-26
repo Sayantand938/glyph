@@ -873,3 +873,21 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   text-shadow: 0 0 5px rgba(0, 255, 65, 0.6);
 }
 
+/* Blue focus/selected states → green (AddNotePage option rows) */
+[data-theme="terminal"] .focus-within\:border-blue-500:focus-within {
+  border-color: var(--term-green) !important;
+}
+
+[data-theme="terminal"] .focus-within\:ring-blue-500:focus-within {
+  --tw-ring-color: var(--term-green) !important;
+}
+
+[data-theme="terminal"] .border-blue-500 {
+  border-color: var(--term-green) !important;
+}
+
+[data-theme="terminal"] .bg-blue-600 {
+  background-color: var(--term-green) !important;
+  color: #000 !important;
+}
+
