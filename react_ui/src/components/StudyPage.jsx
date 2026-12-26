@@ -242,14 +242,14 @@ export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome, filte
           const isCorrect = correctAnswer === idx
           const showFeedback = answered
 
-          let style = 'border-zinc-800 bg-zinc-900/50 hover:border-zinc-700'
+          let style = 'bg-zinc-900 shadow-lg shadow-black/50 hover:bg-zinc-800'
           if (showFeedback) {
             if (isCorrect) {
-              style = 'border-emerald-500 bg-emerald-950/30'
+              style = 'bg-emerald-950/50 shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30'
             } else if (isSelected && !isCorrect) {
-              style = 'border-red-500 bg-red-950/30'
+              style = 'bg-red-950/50 shadow-lg shadow-red-950/30 ring-1 ring-red-500/30'
             } else {
-              style = 'border-zinc-800 bg-zinc-900/50 opacity-50'
+              style = 'bg-zinc-900 shadow-lg shadow-black/50 opacity-50'
             }
           }
 
@@ -259,7 +259,7 @@ export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome, filte
               type="button"
               onClick={() => handleOptionClick(idx)}
               disabled={answered}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg border text-left transition-all ${style} ${answered ? 'cursor-default' : 'cursor-pointer'}`}
+              className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all ${style} ${answered ? 'cursor-default' : 'cursor-pointer'}`}
             >
               {/* Badge */}
               <span
@@ -291,7 +291,7 @@ export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome, filte
       {/* Explanation — shown after answering */}
       {answered && reviewResult?.explanation && (
         <div className="px-1 pb-6">
-          <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 px-4 py-3">
+          <div className="rounded-lg bg-zinc-900 shadow-lg shadow-black/50 px-4 py-3">
             <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-1">
               Explanation
             </p>

@@ -6,9 +6,9 @@ import { InboxIcon } from './icons'
 /// Rows are clickable — onDeckClick fires with the deck.
 export function DeckTable({ decks, loading, query, onDeckClick }) {
   return (
-    <div className="border border-zinc-800 rounded-lg overflow-hidden flex flex-col flex-1 min-h-0">
+    <div className="rounded-lg overflow-hidden flex flex-col flex-1 min-h-0 bg-zinc-900 shadow-lg shadow-black/50">
       {/* Table header */}
-      <div className="grid grid-cols-[2fr_1fr_1fr_1fr] bg-zinc-900 border-b border-zinc-800 shrink-0">
+      <div className="grid grid-cols-[2fr_1fr_1fr_1fr] bg-zinc-800/50 shrink-0">
         <div className="px-4 py-3 text-xs font-medium text-zinc-500 uppercase tracking-wider">
           Deck Name
         </div>
@@ -30,7 +30,7 @@ export function DeckTable({ decks, loading, query, onDeckClick }) {
         ) : decks.length === 0 ? (
           <EmptyState query={query} />
         ) : (
-          <div className="divide-y divide-zinc-800">
+          <div>
             {decks.map((deck) => (
               <DeckRow key={deck.id} deck={deck} onClick={() => onDeckClick(deck)} />
             ))}
@@ -46,7 +46,7 @@ function DeckRow({ deck, onClick }) {
     <button
       type="button"
       onClick={onClick}
-      className="w-full grid grid-cols-[2fr_1fr_1fr_1fr] px-4 py-3.5 items-center hover:bg-zinc-900/50 transition-colors cursor-pointer text-left"
+      className="w-full grid grid-cols-[2fr_1fr_1fr_1fr] px-4 py-3.5 items-center hover:bg-zinc-800/50 transition-colors cursor-pointer text-left"
     >
       <div className="text-sm text-white truncate">{deck.name}</div>
       <div className="text-sm text-zinc-400 text-center">{deck.total ?? 0}</div>
@@ -58,7 +58,7 @@ function DeckRow({ deck, onClick }) {
 
 function LoadingRows() {
   return (
-    <div className="divide-y divide-zinc-800">
+    <div>
       {[...Array(5)].map((_, i) => (
         <div key={i} className="grid grid-cols-[2fr_1fr_1fr_1fr] px-4 py-4 items-center">
           <div className="h-4 bg-zinc-800/50 rounded w-3/4 animate-pulse" />

@@ -177,7 +177,7 @@ function NoteCard({ note, onEdit, onDelete }) {
   }, [menuOpen])
 
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 px-4 py-3">
+    <div className="rounded-lg bg-zinc-900 shadow-lg shadow-black/50 px-4 py-3">
       {/* Top row: tags + state badge + kebab menu */}
       <div className="flex items-center gap-2 mb-2">
         <div className="flex flex-wrap gap-1.5 flex-1 min-w-0">
@@ -237,10 +237,10 @@ function NoteCard({ note, onEdit, onDelete }) {
           return (
             <div
               key={idx}
-              className={`flex items-center gap-2 px-3 py-1.5 rounded-md border text-sm ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm ${
                 isCorrect
-                  ? 'border-emerald-500/50 bg-emerald-950/20 text-emerald-300'
-                  : 'border-zinc-800 bg-zinc-950/50 text-zinc-400'
+                  ? 'bg-emerald-950/30 text-emerald-300 ring-1 ring-emerald-500/20'
+                  : 'bg-zinc-950/50 text-zinc-400'
               }`}
             >
               <span
