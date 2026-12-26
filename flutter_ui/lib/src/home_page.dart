@@ -1,0 +1,130 @@
+import 'dart:async';
+
+import 'package:dart_engine/dart_engine.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'database_provider.dart';
+import 'add_deck_sheet.dart';
+import 'deck_preview_page.dart';
+import 'widgets/header.dart';
+import 'widgets/search_bar.dart';
+import 'widgets/add_button.dart';
+import 'widgets/deck_table.dart';
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  final _searchController = TextEditingController();
+  String _query = '';
+  GlyphDatabase? _db;
+  Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    _initDb();
+  }
+
+  Future<void> _initDb() async {
+    final db = await DatabaseProvider.instance;
+    if (mounted) setState(() => _db = db);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 200), () {
+      if (mounted) setState(() => _query = value);
+    });
+  }
+
+  void _openDeck(Deck deck) {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => DeckPreviewPage(deck: deck)),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final db = _db;
+
+    return Scaffold(
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 768),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppHeader(onSettingsClick: () {}),
+                  _buildSearchRow(),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.only(bottom: 16),
+                      child: db == null
+                          ? const Center(
+                              child: CircularProgressIndicator(),
+                            )
+                          : StreamBuilder<List<Deck>>(
+                              stream: db.watchAllDecks(),
+                              builder: (context, snapshot) {
+                                var decks = snapshot.data ?? [];
+                                if (_query.isNotEmpty) {
+                                  final q = _query.toLowerCase();
+                                  decks = decks
+                                      .where((d) =>
+                                          d.name.toLowerCase().contains(q))
+                                      .toList();
+                                }
+                                return DeckTable(
+                                  decks: decks,
+                                  loading: !snapshot.hasData,
+                                  query: _query,
+                                  onDeckClick: _openDeck,
+                                );
+                              },
+                            ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSearchRow() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Row(
+        children: [
+          Expanded(
+            child: AppSearchBar(
+              controller: _searchController,
+              onChanged: _onSearchChanged,
+            ),
+          ),
+          const SizedBox(width: 12),
+          AddButton(
+            onPressed: () => showAddDeckSheet(context),
+          ),
+        ],
+      ),
+    );
+  }
+}

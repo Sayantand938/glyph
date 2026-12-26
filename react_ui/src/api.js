@@ -1,0 +1,58 @@
+/// API client for the Glyph dart_server backend.
+
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080'
+
+async function request(path, options = {}) {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: { 'Content-Type': 'application/json' },
+    ...options,
+  })
+
+  if (res.status === 204) return null
+
+  const data = await res.json()
+  if (!res.ok) {
+    throw new Error(data.error || `HTTP ${res.status}`)
+  }
+  return data
+}
+
+export const api = {
+  // ---- Decks ----
+  listDecks: () => request('/api/decks'),
+
+  createDeck: (name) =>
+    request('/api/decks', {
+      method: 'POST',
+      body: JSON.stringify({ name }),
+    }),
+
+  deleteDeck: (id) =>
+    request(`/api/decks/${id}`, { method: 'DELETE' }),
+
+  updateDeck: (id, name) =>
+    request(`/api/decks/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ name }),
+    }),
+
+  searchDecks: (query) => request(`/api/decks/search/${encodeURIComponent(query)}`),
+
+  // ---- Notes ----
+  listNotes: (deckId) => request(`/api/decks/${deckId}/notes`),
+
+  createNote: (deckId, note) =>
+    request(`/api/decks/${deckId}/notes`, {
+      method: 'POST',
+      body: JSON.stringify(note),
+    }),
+
+  updateNote: (deckId, noteId, note) =>
+    request(`/api/decks/${deckId}/notes/${noteId}`, {
+      method: 'PUT',
+      body: JSON.stringify(note),
+    }),
+
+  deleteNote: (deckId, noteId) =>
+    request(`/api/decks/${deckId}/notes/${noteId}`, { method: 'DELETE' }),
+}
