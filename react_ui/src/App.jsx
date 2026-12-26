@@ -245,6 +245,15 @@ function App() {
         </div>
       )}
 
+      {/* Cyberpunk ambient neon glow */}
+      {theme === 'cyberpunk' && (
+        <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
+          <div className="absolute -top-40 -left-40 w-[35rem] h-[35rem] rounded-full bg-cyan-500/10 blur-[120px]" />
+          <div className="absolute top-1/3 -right-40 w-[30rem] h-[30rem] rounded-full bg-fuchsia-500/10 blur-[120px]" />
+          <div className="absolute -bottom-40 left-1/4 w-[32rem] h-[32rem] rounded-full bg-purple-600/8 blur-[130px]" />
+        </div>
+      )}
+
       <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0 px-4 relative z-10">
         {selectedDeck && editingNote ? (
           /* Edit Note Page (from study or browse) */
@@ -363,6 +372,9 @@ function App() {
             { id: 'default', label: 'Default', desc: 'Borderless elevated cards' },
             { id: 'liquid-glass', label: 'Liquid Glass', desc: 'Transparent refractive glass' },
             { id: 'neo-brutalism', label: 'Neo Brutalism', desc: 'Thick borders, hard shadows' },
+            { id: 'cyberpunk', label: 'Cyberpunk', desc: 'Neon glow, angular edges' },
+            { id: 'terminal', label: 'Terminal', desc: 'Retro green phosphor CRT' },
+            { id: 'neumorphism', label: 'Neumorphism', desc: 'Soft extruded surfaces' },
           ].map((t) => (
             <button
               key={t.id}
