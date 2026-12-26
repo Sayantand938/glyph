@@ -31,6 +31,7 @@ dependencies:
   # Markdown + LaTeX math rendering
   flutter_markdown: ^0.7.0
   flutter_math_fork: ^0.7.0
+  marionette_flutter: 1.0.0
 
 dev_dependencies:
   flutter_test:
