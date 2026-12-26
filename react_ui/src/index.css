@@ -287,11 +287,31 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   transform: translate(2px, 2px);
 }
 
-/* Colored buttons keep their color but get thick borders */
-[data-theme="neo-brutalism"] .bg-blue-600,
-[data-theme="neo-brutalism"] .bg-emerald-600 {
-  border: 2px solid currentColor;
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.5);
+/* Colored buttons → thick borders + matching colored hard shadows */
+[data-theme="neo-brutalism"] button.bg-blue-600:not([class*="w-7"]):not([class*="w-8"]):not([class*="h-7"]):not([class*="h-8"]) {
+  border: 2px solid #3B82F6 !important;
+  box-shadow: 4px 4px 0 #3B82F6 !important;
+}
+
+[data-theme="neo-brutalism"] button.bg-blue-600:not([class*="w-7"]):not([class*="w-8"]):not([class*="h-7"]):not([class*="h-8"]):hover {
+  box-shadow: 5px 5px 0 #3B82F6 !important;
+}
+
+[data-theme="neo-brutalism"] button.bg-blue-600:not([class*="w-7"]):not([class*="w-8"]):not([class*="h-7"]):not([class*="h-8"]):active {
+  box-shadow: 2px 2px 0 #3B82F6 !important;
+}
+
+[data-theme="neo-brutalism"] button.bg-emerald-600:not([class*="w-7"]):not([class*="w-8"]):not([class*="h-7"]):not([class*="h-8"]) {
+  border: 2px solid #10B981 !important;
+  box-shadow: 4px 4px 0 #10B981 !important;
+}
+
+[data-theme="neo-brutalism"] button.bg-emerald-600:not([class*="w-7"]):not([class*="w-8"]):not([class*="h-7"]):not([class*="h-8"]):hover {
+  box-shadow: 5px 5px 0 #10B981 !important;
+}
+
+[data-theme="neo-brutalism"] button.bg-emerald-600:not([class*="w-7"]):not([class*="w-8"]):not([class*="h-7"]):not([class*="h-8"]):active {
+  box-shadow: 2px 2px 0 #10B981 !important;
 }
 
 /* Badges and pills → thick borders, zero radius */
