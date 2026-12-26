@@ -16,16 +16,29 @@ void main() {
   runApp(const GlyphApp());
 }
 
+/// Hides all scrollbars — scrolling still works, just no visible thumb.
+class _NoScrollbarBehavior extends ScrollBehavior {
+  const _NoScrollbarBehavior();
+
+  @override
+  Widget buildScrollbar(BuildContext context, Widget child, ScrollableDetails details) {
+    return child;
+  }
+}
+
 class GlyphApp extends StatelessWidget {
   const GlyphApp({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Glyph',
-      debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
-      home: const HomePage(),
+    return ScrollConfiguration(
+      behavior: const _NoScrollbarBehavior(),
+      child: MaterialApp(
+        title: 'Glyph',
+        debugShowCheckedModeBanner: false,
+        theme: buildAppTheme(),
+        home: const HomePage(),
+      ),
     );
   }
 }
