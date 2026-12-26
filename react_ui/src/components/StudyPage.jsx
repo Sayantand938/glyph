@@ -242,7 +242,7 @@ export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome, filte
           const isCorrect = correctAnswer === idx
           const showFeedback = answered
 
-          let style = 'bg-zinc-900 shadow-lg shadow-black/50 hover:bg-zinc-700'
+          let style = 'bg-zinc-900 shadow-lg shadow-black/50 hover:bg-white/[0.05]'
           if (showFeedback) {
             if (isCorrect) {
               style = 'bg-emerald-950/50 shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30'
