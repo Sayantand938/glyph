@@ -362,6 +362,7 @@ function App() {
           {[
             { id: 'default', label: 'Default', desc: 'Borderless elevated cards' },
             { id: 'liquid-glass', label: 'Liquid Glass', desc: 'Transparent refractive glass' },
+            { id: 'neo-brutalism', label: 'Neo Brutalism', desc: 'Thick borders, hard shadows' },
           ].map((t) => (
             <button
               key={t.id}

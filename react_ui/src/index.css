@@ -116,3 +116,104 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
 .liquid-glass-emerald {
   background: rgba(16, 185, 129, 0.06);
 }
+
+/* ---- Neo Brutalism ---- */
+/* Thick borders, hard offset shadows, bright accents. No blur, no subtlety. */
+:root {
+  --nb-yellow: #FFE500;
+  --nb-cyan: #00E5FF;
+  --nb-magenta: #FF00E5;
+  --nb-lime: #B4FF00;
+  --nb-red: #FF3366;
+  --nb-bg: #0A0A0A;
+  --nb-border: #FFFFFF;
+}
+
+.nb-card {
+  background: var(--nb-bg);
+  border: 2px solid var(--nb-border);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.15);
+}
+
+.nb-card-yellow {
+  border-color: var(--nb-yellow);
+  box-shadow: 4px 4px 0 var(--nb-yellow);
+}
+
+.nb-card-cyan {
+  border-color: var(--nb-cyan);
+  box-shadow: 4px 4px 0 var(--nb-cyan);
+}
+
+.nb-card-magenta {
+  border-color: var(--nb-magenta);
+  box-shadow: 4px 4px 0 var(--nb-magenta);
+}
+
+.nb-card-lime {
+  border-color: var(--nb-lime);
+  box-shadow: 4px 4px 0 var(--nb-lime);
+}
+
+.nb-card-red {
+  border-color: var(--nb-red);
+  box-shadow: 4px 4px 0 var(--nb-red);
+}
+
+/* Neo-brutalist button — thick border, hard shadow, presses on click */
+.nb-btn {
+  background: var(--nb-bg);
+  border: 2px solid var(--nb-border);
+  border-radius: 0;
+  box-shadow: 4px 4px 0 rgba(255, 255, 255, 0.15);
+  transition: transform 0.05s, box-shadow 0.05s;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.nb-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 5px 5px 0 rgba(255, 255, 255, 0.15);
+}
+
+.nb-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 rgba(255, 255, 255, 0.15);
+}
+
+.nb-btn-yellow {
+  border-color: var(--nb-yellow);
+  color: var(--nb-yellow);
+  box-shadow: 4px 4px 0 var(--nb-yellow);
+}
+.nb-btn-yellow:hover { box-shadow: 5px 5px 0 var(--nb-yellow); }
+.nb-btn-yellow:active { box-shadow: 2px 2px 0 var(--nb-yellow); }
+
+.nb-btn-cyan {
+  border-color: var(--nb-cyan);
+  color: var(--nb-cyan);
+  box-shadow: 4px 4px 0 var(--nb-cyan);
+}
+.nb-btn-cyan:hover { box-shadow: 5px 5px 0 var(--nb-cyan); }
+.nb-btn-cyan:active { box-shadow: 2px 2px 0 var(--nb-cyan); }
+
+.nb-btn-lime {
+  border-color: var(--nb-lime);
+  color: var(--nb-lime);
+  box-shadow: 4px 4px 0 var(--nb-lime);
+}
+.nb-btn-lime:hover { box-shadow: 5px 5px 0 var(--nb-lime); }
+.nb-btn-lime:active { box-shadow: 2px 2px 0 var(--nb-lime); }
+
+/* Neo-brutalist badge/pill */
+.nb-badge {
+  border: 2px solid currentColor;
+  border-radius: 0;
+  padding: 2px 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}

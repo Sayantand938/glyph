@@ -6,8 +6,18 @@ import { api } from '../api'
 
 /// Returns the card class for the active theme.
 /// Liquid glass uses the CSS class; default uses Tailwind elevated style.
-function cardClass(theme, glassVariant = '') {
-  if (theme === 'liquid-glass') return `liquid-glass ${glassVariant}`
+/// Neo-brutalism uses thick borders + hard shadows.
+function cardClass(theme, variant = '') {
+  if (theme === 'liquid-glass') return `liquid-glass ${variant}`
+  if (theme === 'neo-brutalism') {
+    const nbVariants = {
+      'liquid-glass-blue': 'nb-card-cyan',
+      'liquid-glass-amber': 'nb-card-yellow',
+      'liquid-glass-emerald': 'nb-card-lime',
+      '': 'nb-card',
+    }
+    return nbVariants[variant] || 'nb-card'
+  }
   return 'rounded-lg bg-zinc-900 shadow-lg shadow-black/50'
 }
 
