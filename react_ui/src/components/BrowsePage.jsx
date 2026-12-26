@@ -239,7 +239,7 @@ function NoteCard({ note, onEdit, onDelete }) {
               key={idx}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-sm ${
                 isCorrect
-                  ? 'bg-emerald-950/30 text-emerald-300 ring-1 ring-emerald-500/20'
+                  ? 'bg-emerald-950/30 text-emerald-300'
                   : 'bg-zinc-950/50 text-zinc-400'
               }`}
             >

@@ -245,9 +245,9 @@ export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome, filte
           let style = 'bg-zinc-900 shadow-lg shadow-black/50 hover:bg-white/[0.05]'
           if (showFeedback) {
             if (isCorrect) {
-              style = 'bg-emerald-950/50 shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-500/30'
+              style = 'bg-emerald-950/50 shadow-lg shadow-emerald-950/30'
             } else if (isSelected && !isCorrect) {
-              style = 'bg-red-950/50 shadow-lg shadow-red-950/30 ring-1 ring-red-500/30'
+              style = 'bg-red-950/50 shadow-lg shadow-red-950/30'
             } else {
               style = 'bg-zinc-900 shadow-lg shadow-black/50 opacity-50'
             }
