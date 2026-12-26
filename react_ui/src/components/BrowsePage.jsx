@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { ArrowLeftIcon, PlusIcon, PencilIcon, TrashIcon, SearchIcon, InboxIcon, KebabIcon } from './icons'
 import { MarkdownText } from './MarkdownText'
+import { NoteListSkeleton } from './Skeleton'
 import { api } from '../api'
 
 /// Browse page — lists all notes in a deck with search, edit, and delete.
@@ -103,9 +104,7 @@ export function BrowsePage({ deck, onBack, onAddNote, onEditNote, onDeleteNote }
       {/* Content */}
       <div className="flex-1 scroll-overlay min-h-0 pb-6">
         {loading ? (
-          <div className="flex items-center justify-center py-16">
-            <div className="w-8 h-8 border-2 border-zinc-700 border-t-blue-500 rounded-full animate-spin" />
-          </div>
+          <NoteListSkeleton count={4} />
         ) : error ? (
           <div className="flex items-center justify-center py-16">
             <p className="text-red-400 text-sm">{error}</p>

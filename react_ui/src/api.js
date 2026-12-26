@@ -2,7 +2,24 @@
 
 const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8080'
 
+// Artificial delay for testing skeleton loaders.
+// Enable with ?slow=3000 in URL (milliseconds), persisted in sessionStorage.
+function getSimulatedDelay() {
+  const params = new URLSearchParams(window.location.search)
+  const slow = params.get('slow')
+  if (slow !== null) {
+    sessionStorage.setItem('glyph_slow', slow)
+    return parseInt(slow, 10) || 0
+  }
+  return parseInt(sessionStorage.getItem('glyph_slow') || '0', 10) || 0
+}
+
 async function request(path, options = {}) {
+  const delay = getSimulatedDelay()
+  if (delay > 0) {
+    await new Promise((resolve) => setTimeout(resolve, delay))
+  }
+
   const res = await fetch(`${API_BASE}${path}`, {
     headers: { 'Content-Type': 'application/json' },
     ...options,
@@ -63,5 +80,22 @@ export const api = {
     request(`/api/decks/${deckId}/study/review`, {
       method: 'POST',
       body: JSON.stringify(review),
+    }),
+
+  getDeckStats: (deckId) => request(`/api/decks/${deckId}/stats`),
+
+  // ---- Review Logs (export/import) ----
+  listReviewLogs: (deckId) => request(`/api/decks/${deckId}/review-logs`),
+
+  createReviewLog: (deckId, log) =>
+    request(`/api/decks/${deckId}/review-logs`, {
+      method: 'POST',
+      body: JSON.stringify(log),
+    }),
+
+  restoreFsrsState: (deckId, noteId, fsrs) =>
+    request(`/api/decks/${deckId}/notes/${noteId}/fsrs`, {
+      method: 'PUT',
+      body: JSON.stringify(fsrs),
     }),
 }

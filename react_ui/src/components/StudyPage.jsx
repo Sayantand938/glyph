@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { ArrowLeftIcon } from './icons'
 import { MarkdownText } from './MarkdownText'
+import { StudyCardSkeleton } from './Skeleton'
 import { api } from '../api'
 
 /// Study page — FSRS-6 flashcard study session.
@@ -148,8 +149,11 @@ export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome }) {
 
   if (loading) {
     return (
-      <div className="flex flex-col flex-1 min-h-0 items-center justify-center">
-        <div className="w-8 h-8 border-2 border-zinc-700 border-t-blue-500 rounded-full animate-spin" />
+      <div className="flex flex-col flex-1 min-h-0">
+        <StudyHeader deck={deck} onBack={onBack} />
+        <div className="px-1 pt-6">
+          <StudyCardSkeleton />
+        </div>
       </div>
     )
   }

@@ -6,6 +6,7 @@ import 'database_provider.dart';
 import 'add_note_page.dart';
 import 'widgets/app_icon.dart';
 import 'widgets/markdown_text.dart';
+import 'widgets/skeletons.dart';
 
 /// Browse page — lists all notes in a deck with search, edit, and delete.
 /// Each note card shows tags, question, options (correct highlighted),
@@ -121,13 +122,15 @@ class _BrowsePageState extends State<BrowsePage> {
                   _buildSearchBar(),
                   Expanded(
                     child: db == null
-                        ? const Center(child: CircularProgressIndicator())
+                        ? const SingleChildScrollView(
+                            child: NoteListSkeleton(count: 4),
+                          )
                         : StreamBuilder<List<Note>>(
                             stream: db.watchNotesForDeck(widget.deck.id),
                             builder: (context, snapshot) {
                               if (!snapshot.hasData) {
-                                return const Center(
-                                  child: CircularProgressIndicator(),
+                                return const SingleChildScrollView(
+                                  child: NoteListSkeleton(count: 4),
                                 );
                               }
                               final allNotes = snapshot.data!;
@@ -265,7 +268,7 @@ class _BrowsePageState extends State<BrowsePage> {
   }
 }
 
-/// FSRS state badge — New (blue), Learning (amber), Review (emerald).
+/// FSRS state badge — New (blue), Learning (amber), Mature (emerald).
 class _StateBadge extends StatelessWidget {
   final Note note;
 
@@ -279,7 +282,7 @@ class _StateBadge extends StatelessWidget {
     if (note.fsrsState == 1 || note.fsrsState == 3) {
       return _buildBadge('Learning', AppColors.amber400, AppColors.amber500);
     }
-    return _buildBadge('Review', AppColors.emerald500, AppColors.emerald500);
+    return _buildBadge('Mature', AppColors.emerald500, AppColors.emerald500);
   }
 
   Widget _buildBadge(String label, Color textColor, Color borderColor) {

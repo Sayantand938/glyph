@@ -7,6 +7,7 @@ import 'database_provider.dart';
 import 'add_note_page.dart';
 import 'widgets/app_icon.dart';
 import 'widgets/markdown_text.dart';
+import 'widgets/skeletons.dart';
 
 /// Study page — FSRS-6 flashcard study session.
 /// Shows one MCQ at a time. Tap an option → instant feedback + auto-rating.
@@ -274,18 +275,9 @@ class _StudyPageState extends State<StudyPage> {
   }
 
   Widget _buildLoading() {
-    return const Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: 32,
-          height: 32,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            color: AppColors.blue500,
-          ),
-        ),
-      ],
+    return SingleChildScrollView(
+      padding: const EdgeInsets.only(top: 24),
+      child: const StudyCardSkeleton(),
     );
   }
 

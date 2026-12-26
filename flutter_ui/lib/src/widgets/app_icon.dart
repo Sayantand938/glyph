@@ -12,7 +12,12 @@ enum AppIconName {
   trash('trash'),
   kebab('kebab'),
   arrowLeft('arrow-left'),
-  pencil('pencil');
+  pencil('pencil'),
+  zap('zap'),
+  clock('clock'),
+  list('list'),
+  download('download'),
+  upload('upload');
 
   final String fileName;
   const AppIconName(this.fileName);

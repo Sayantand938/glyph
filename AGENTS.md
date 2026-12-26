@@ -144,6 +144,8 @@ Uses the official `fsrs` Dart package (v2.0+). Key concepts:
 - Due cards: `fsrsDue <= now` AND `fsrsLastReview != null`
 - Review logs stored in `ReviewLogs` table
 - Fuzzing is DISABLED for deterministic scheduling
+- **UI terminology**: FSRS state 2 (review) is displayed as **"Mature"** in the UI
+  (not "Review") to avoid confusion with the act of reviewing
 
 ### 8. Markdown + LaTeX Math Support
 

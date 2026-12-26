@@ -25,11 +25,15 @@ void _setupRouter() {
     // Study (FSRS-6)
     ..get('/api/decks/<deckId>/study', _getStudyHandler)
     ..post('/api/decks/<deckId>/study/review', _reviewCardHandler)
+    ..get('/api/decks/<deckId>/stats', _getDeckStatsHandler)
+    ..get('/api/decks/<deckId>/review-logs', _getReviewLogsHandler)
+    ..post('/api/decks/<deckId>/review-logs', _createReviewLogHandler)
     // Notes (nested under decks)
     ..get('/api/decks/<deckId>/notes', _listNotesHandler)
     ..post('/api/decks/<deckId>/notes', _createNoteHandler)
     ..get('/api/decks/<deckId>/notes/<noteId>', _getNoteHandler)
     ..put('/api/decks/<deckId>/notes/<noteId>', _updateNoteHandler)
+    ..put('/api/decks/<deckId>/notes/<noteId>/fsrs', _restoreFsrsHandler)
     ..delete('/api/decks/<deckId>/notes/<noteId>', _deleteNoteHandler);
 }
 
@@ -225,6 +229,139 @@ Future<Response> _reviewCardHandler(Request req) async {
       'dueCount': stats.dueCount,
     },
   });
+}
+
+Future<Response> _getDeckStatsHandler(Request req) async {
+  final deckId = int.tryParse(req.params['deckId'] ?? '');
+  if (deckId == null) {
+    return _jsonResponse({'error': 'Invalid deck id.'}, status: 400);
+  }
+
+  final deck = await _db.getDeckById(deckId);
+  if (deck == null) {
+    return _jsonResponse({'error': 'Deck not found.'}, status: 404);
+  }
+
+  final stats = await _db.getDeckDetailedStats(deckId);
+  return _jsonResponse({
+    'total': stats.total,
+    'newCount': stats.newCount,
+    'learningCount': stats.learningCount,
+    'reviewCount': stats.reviewCount,
+    'dueCount': stats.dueCount,
+    'totalReviews': stats.totalReviews,
+    'retentionRate': stats.retentionRate,
+    'avgStability': stats.avgStability,
+    'reviewsPerDay': stats.reviewsPerDay,
+    'dueForecast': stats.dueForecast,
+  });
+}
+
+// ---- Review log handlers (for export/import) ----
+
+Future<Response> _getReviewLogsHandler(Request req) async {
+  final deckId = int.tryParse(req.params['deckId'] ?? '');
+  if (deckId == null) {
+    return _jsonResponse({'error': 'Invalid deck id.'}, status: 400);
+  }
+
+  final deck = await _db.getDeckById(deckId);
+  if (deck == null) {
+    return _jsonResponse({'error': 'Deck not found.'}, status: 404);
+  }
+
+  final logs = await _db.getReviewLogsForDeck(deckId);
+  return _jsonResponse(logs.map((log) => {
+    'id': log.id,
+    'noteId': log.noteId,
+    'rating': log.rating,
+    'reviewedAt': log.reviewedAt.toIso8601String(),
+    'reviewDurationMs': log.reviewDurationMs,
+    'stateBefore': log.stateBefore,
+    'stateAfter': log.stateAfter,
+  }).toList());
+}
+
+Future<Response> _createReviewLogHandler(Request req) async {
+  final deckId = int.tryParse(req.params['deckId'] ?? '');
+  if (deckId == null) {
+    return _jsonResponse({'error': 'Invalid deck id.'}, status: 400);
+  }
+
+  final body = await _readJsonBody(req);
+  final noteId = body['noteId'] as int?;
+  final rating = body['rating'] as int?;
+  final reviewedAtStr = body['reviewedAt'] as String?;
+  final reviewDurationMs = body['reviewDurationMs'] as int?;
+  final stateBefore = body['stateBefore'] as int?;
+  final stateAfter = body['stateAfter'] as int?;
+
+  if (noteId == null || rating == null || reviewedAtStr == null ||
+      stateBefore == null || stateAfter == null) {
+    return _jsonResponse(
+      {'error': 'Fields noteId, rating, reviewedAt, stateBefore, stateAfter are required.'},
+      status: 400,
+    );
+  }
+
+  final reviewedAt = DateTime.tryParse(reviewedAtStr);
+  if (reviewedAt == null) {
+    return _jsonResponse({'error': 'Invalid reviewedAt format.'}, status: 400);
+  }
+
+  await _db.insertReviewLog(
+    noteId: noteId,
+    rating: rating,
+    reviewedAt: reviewedAt,
+    reviewDurationMs: reviewDurationMs,
+    stateBefore: stateBefore,
+    stateAfter: stateAfter,
+  );
+  return _jsonResponse({'ok': true}, status: 201);
+}
+
+Future<Response> _restoreFsrsHandler(Request req) async {
+  final deckId = int.tryParse(req.params['deckId'] ?? '');
+  final noteId = int.tryParse(req.params['noteId'] ?? '');
+  if (deckId == null || noteId == null) {
+    return _jsonResponse({'error': 'Invalid deck or note id.'}, status: 400);
+  }
+
+  final body = await _readJsonBody(req);
+  final fsrsState = body['fsrsState'] as int?;
+  final fsrsDueStr = body['fsrsDue'] as String?;
+
+  if (fsrsState == null || fsrsDueStr == null) {
+    return _jsonResponse(
+      {'error': 'Fields fsrsState and fsrsDue are required.'},
+      status: 400,
+    );
+  }
+
+  final fsrsDue = DateTime.tryParse(fsrsDueStr);
+  if (fsrsDue == null) {
+    return _jsonResponse({'error': 'Invalid fsrsDue format.'}, status: 400);
+  }
+
+  final fsrsLastReviewStr = body['fsrsLastReview'] as String?;
+  final fsrsLastReview = fsrsLastReviewStr != null
+      ? DateTime.tryParse(fsrsLastReviewStr)
+      : null;
+
+  final ok = await _db.restoreNoteFsrsState(
+    noteId,
+    fsrsState: fsrsState,
+    fsrsStep: body['fsrsStep'] as int?,
+    fsrsStability: (body['fsrsStability'] as num?)?.toDouble(),
+    fsrsDifficulty: (body['fsrsDifficulty'] as num?)?.toDouble(),
+    fsrsDue: fsrsDue,
+    fsrsLastReview: fsrsLastReview,
+  );
+
+  if (!ok) {
+    return _jsonResponse({'error': 'Note not found.'}, status: 404);
+  }
+  return _jsonResponse({'ok': true});
 }
 
 // ---- Note handlers ----

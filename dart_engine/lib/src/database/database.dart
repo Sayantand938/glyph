@@ -191,6 +191,58 @@ class GlyphDatabase extends _$GlyphDatabase {
     });
   }
 
+  /// Gets all review logs for notes in a deck (for export/backup).
+  Future<List<ReviewLog>> getReviewLogsForDeck(int deckId) async {
+    final noteIds = (await getNotesForDeck(deckId)).map((n) => n.id).toList();
+    if (noteIds.isEmpty) return [];
+    return (select(reviewLogs)..where((r) => r.noteId.isIn(noteIds))).get();
+  }
+
+  /// Inserts a review log entry (for import/restore).
+  Future<void> insertReviewLog({
+    required int noteId,
+    required int rating,
+    required DateTime reviewedAt,
+    int? reviewDurationMs,
+    required int stateBefore,
+    required int stateAfter,
+  }) async {
+    await into(reviewLogs).insert(
+      ReviewLogsCompanion.insert(
+        noteId: noteId,
+        rating: rating,
+        reviewedAt: Value(reviewedAt),
+        reviewDurationMs: Value(reviewDurationMs),
+        stateBefore: stateBefore,
+        stateAfter: stateAfter,
+      ),
+    );
+  }
+
+  /// Restores FSRS scheduling state on a note (for import/restore).
+  Future<bool> restoreNoteFsrsState(
+    int noteId, {
+    required int fsrsState,
+    int? fsrsStep,
+    double? fsrsStability,
+    double? fsrsDifficulty,
+    required DateTime fsrsDue,
+    DateTime? fsrsLastReview,
+  }) {
+    return (update(notes)..where((n) => n.id.equals(noteId)))
+        .write(
+          NotesCompanion(
+            fsrsState: Value(fsrsState),
+            fsrsStep: Value(fsrsStep),
+            fsrsStability: Value(fsrsStability),
+            fsrsDifficulty: Value(fsrsDifficulty),
+            fsrsDue: Value(fsrsDue),
+            fsrsLastReview: Value(fsrsLastReview),
+          ),
+        )
+        .then((rows) => rows > 0);
+  }
+
   /// Count of notes in a deck.
   Future<int> countNotesInDeck(int deckId) {
     final countExp = notes.id.count();
@@ -249,6 +301,107 @@ class GlyphDatabase extends _$GlyphDatabase {
             !n.fsrsDue.isAfter(now))
         .length;
     return DeckStudyStats(total: total, newCount: newCount, dueCount: dueCount);
+  }
+
+  /// Gets detailed statistics for a deck: card state distribution, retention
+  /// rate, reviews per day (last 30 days), due forecast (next 7 days),
+  /// and average FSRS stability.
+  Future<DeckDetailedStats> getDeckDetailedStats(int deckId) async {
+    final now = DateTime.now().toUtc();
+    final allNotes = await getNotesForDeck(deckId);
+
+    // Card state distribution
+    final newCount = allNotes.where((n) => n.fsrsLastReview == null).length;
+    final learningCount = allNotes
+        .where((n) =>
+            n.fsrsLastReview != null &&
+            (n.fsrsState == 1 || n.fsrsState == 3))
+        .length;
+    final reviewCount = allNotes
+        .where((n) => n.fsrsLastReview != null && n.fsrsState == 2)
+        .length;
+    final dueCount = allNotes
+        .where((n) =>
+            n.fsrsLastReview != null && !n.fsrsDue.isAfter(now))
+        .length;
+
+    // Average stability (reviewed cards only)
+    final reviewedNotes =
+        allNotes.where((n) => n.fsrsStability != null).toList();
+    final avgStability = reviewedNotes.isEmpty
+        ? 0.0
+        : reviewedNotes
+                .map((n) => n.fsrsStability!)
+                .reduce((a, b) => a + b) /
+            reviewedNotes.length;
+
+    // Review logs for this deck's notes
+    final noteIds = allNotes.map((n) => n.id).toList();
+    final logs = noteIds.isEmpty
+        ? <ReviewLog>[]
+        : await (select(reviewLogs)
+              ..where((r) => r.noteId.isIn(noteIds)))
+            .get();
+
+    // Retention rate: % of reviews with rating >= 3 (good/easy)
+    final totalReviews = logs.length;
+    final successfulReviews = logs.where((r) => r.rating >= 3).length;
+    final retentionRate = totalReviews == 0
+        ? 0.0
+        : successfulReviews / totalReviews * 100;
+
+    // Reviews per day (last 30 days)
+    final reviewsPerDay = <String, int>{};
+    for (var i = 29; i >= 0; i--) {
+      final day = now.subtract(Duration(days: i));
+      final key =
+          '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+      reviewsPerDay[key] = 0;
+    }
+    for (final log in logs) {
+      final d = log.reviewedAt.toUtc();
+      final key =
+          '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+      if (reviewsPerDay.containsKey(key)) {
+        reviewsPerDay[key] = reviewsPerDay[key]! + 1;
+      }
+    }
+
+    // Due forecast (next 7 days)
+    final dueForecast = <String, int>{};
+    for (var i = 0; i < 7; i++) {
+      final day = now.add(Duration(days: i));
+      final key =
+          '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
+      dueForecast[key] = 0;
+    }
+    for (final note in allNotes) {
+      if (note.fsrsLastReview == null) continue; // skip new cards
+      final dueDay = note.fsrsDue.toUtc();
+      final key =
+          '${dueDay.year}-${dueDay.month.toString().padLeft(2, '0')}-${dueDay.day.toString().padLeft(2, '0')}';
+      if (dueForecast.containsKey(key)) {
+        dueForecast[key] = dueForecast[key]! + 1;
+      } else if (dueDay.isBefore(now)) {
+        // Overdue — count in today's bucket
+        final todayKey =
+            '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
+        dueForecast[todayKey] = dueForecast[todayKey]! + 1;
+      }
+    }
+
+    return DeckDetailedStats(
+      total: allNotes.length,
+      newCount: newCount,
+      learningCount: learningCount,
+      reviewCount: reviewCount,
+      dueCount: dueCount,
+      totalReviews: totalReviews,
+      retentionRate: retentionRate,
+      avgStability: avgStability,
+      reviewsPerDay: reviewsPerDay,
+      dueForecast: dueForecast,
+    );
   }
 
   /// Gets the next due card in a deck for study.
@@ -363,6 +516,33 @@ class DeckStudyStats {
     required this.total,
     required this.newCount,
     required this.dueCount,
+  });
+}
+
+/// Detailed statistics for a deck — used by the deck info screen.
+class DeckDetailedStats {
+  final int total;
+  final int newCount;
+  final int learningCount;
+  final int reviewCount;
+  final int dueCount;
+  final int totalReviews;
+  final double retentionRate;
+  final double avgStability;
+  final Map<String, int> reviewsPerDay; // ISO date → count (last 30 days)
+  final Map<String, int> dueForecast; // ISO date → count (next 7 days)
+
+  const DeckDetailedStats({
+    required this.total,
+    required this.newCount,
+    required this.learningCount,
+    required this.reviewCount,
+    required this.dueCount,
+    required this.totalReviews,
+    required this.retentionRate,
+    required this.avgStability,
+    required this.reviewsPerDay,
+    required this.dueForecast,
   });
 }
 

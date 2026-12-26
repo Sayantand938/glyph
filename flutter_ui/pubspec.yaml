@@ -22,6 +22,9 @@ dependencies:
   # JetBrains Mono font
   google_fonts: ^6.2.0
 
+  # File picker for import/export
+  file_selector: ^1.0.3
+
   # SVG rendering — shared icons with React
   flutter_svg: ^2.0.0
 

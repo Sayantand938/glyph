@@ -254,6 +254,7 @@ function App() {
             onAddNote={handleOpenAddNote}
             onStudy={handleOpenStudy}
             onBrowse={handleOpenBrowse}
+            onImportComplete={fetchDecks}
           />
         ) : (
           /* Deck List Page */
