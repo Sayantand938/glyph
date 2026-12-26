@@ -53,25 +53,3 @@
 button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="h-7"]) {
   min-height: 48px;
 }
-
-/* Animated raindrops — thin streaks falling behind glass */
-.raindrop {
-  position: absolute;
-  top: -5vh;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    rgba(147, 197, 253, 0.9),
-    rgba(191, 219, 254, 1),
-    rgba(147, 197, 253, 0.9),
-    transparent
-  );
-  animation-name: rain-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-}
-
-@keyframes rain-fall {
-  from { transform: translateY(-5vh); }
-  to { transform: translateY(110vh); }
-}
