@@ -6,7 +6,6 @@ import 'app_icon.dart';
 
 /// Deck table — header row + clickable data rows + empty state.
 /// Columns: Deck Name | Total | New | Due
-/// Total shows real note count. New/Due are stubs until SRS lands.
 /// Rows are clickable — onDeckClick fires with the deck.
 /// Mirrors React's DeckTable.jsx.
 class DeckTable extends StatelessWidget {
@@ -25,50 +24,63 @@ class DeckTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: const BorderSide(color: AppColors.zinc800),
+    final colors = context.themeColors;
+    // React container: transparent bg (header/rows paint their own surface),
+    // faint border, .glow outer shadow (inset shadow unsupported in Flutter).
+    return Container(
+      decoration: const BoxDecoration(
+        boxShadow: [BoxShadow(color: Color(0x1A00FF41), blurRadius: 8)],
       ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _buildHeader(),
-          const Divider(),
-          Expanded(child: _buildBody()),
-        ],
+      child: Material(
+        color: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(colors.borderRadius),
+          side: BorderSide(color: colors.borderColor, width: colors.borderWidth),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _buildHeader(context),
+            const Divider(),
+            _buildBody(context),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
+    final colors = context.themeColors;
+    final headerStyle = context.textTableHeader;
     return Container(
-      color: AppColors.zinc900,
+      color: colors.cardBg,
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          Expanded(flex: 2, child: Text('DECK NAME', style: AppText.tableHeader)),
+          Expanded(flex: 2, child: Text('DECK NAME', style: headerStyle)),
           Expanded(
-            child: Text('TOTAL', textAlign: TextAlign.center, style: AppText.tableHeader),
+            child: Text('TOTAL', textAlign: TextAlign.center, style: headerStyle),
           ),
           Expanded(
-            child: Text('NEW', textAlign: TextAlign.center, style: AppText.tableHeader),
+            child: Text('NEW', textAlign: TextAlign.center, style: headerStyle),
           ),
           Expanded(
-            child: Text('DUE', textAlign: TextAlign.center, style: AppText.tableHeader),
+            child: Text('DUE', textAlign: TextAlign.center, style: headerStyle),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildBody() {
+  Widget _buildBody(BuildContext context) {
     if (loading) return const _LoadingRows();
     if (decks.isEmpty) return _EmptyState(query: query);
 
     return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: decks.length,
       separatorBuilder: (_, _) => const Divider(),
       itemBuilder: (context, index) {
@@ -79,43 +91,78 @@ class DeckTable extends StatelessWidget {
   }
 }
 
-class _DeckRow extends StatelessWidget {
+class _DeckRow extends StatefulWidget {
   final DeckWithCount deck;
   final VoidCallback? onTap;
 
   const _DeckRow({required this.deck, this.onTap});
 
   @override
+  State<_DeckRow> createState() => _DeckRowState();
+}
+
+class _DeckRowState extends State<_DeckRow> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        hoverColor: AppColors.zinc900.withValues(alpha: 0.5),
-        highlightColor: AppColors.zinc800.withValues(alpha: 0.5),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          child: Row(
-            children: [
-              Expanded(
-                flex: 2,
-                child: Text(
-                  deck.deck.name,
-                  style: AppText.body,
-                  overflow: TextOverflow.ellipsis,
-                ),
+    final colors = context.themeColors;
+    final rowBg = colors.surfaceBg;
+    // React .btn row text: bold + 0.1em letter-spacing (1.6px)
+    final rowTextStyle = context.textBody.copyWith(
+      fontWeight: FontWeight.bold,
+      letterSpacing: 1.6,
+    );
+
+    // React .btn row: resting 1px faint border all around; hover = 8% green
+    // bg + bright green border + 12px/30% glow (theme.css .btn:hover).
+    final hoverBg = _hovered ? const Color(0x1400FF41) : null; // rgba(0,255,65,0.08)
+    final rowBorder = _hovered
+        ? Border.all(color: const Color(0xFF00FF41), width: 1.0)
+        : Border.all(color: colors.borderColor, width: 1.0);
+    final rowShadow = _hovered
+        ? [const BoxShadow(color: Color(0x4D00FF41), blurRadius: 12)]
+        : null;
+
+    return MouseRegion(
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: Container(
+        decoration: BoxDecoration(
+          color: hoverBg ?? rowBg,
+          border: rowBorder,
+          boxShadow: rowShadow,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: widget.onTap,
+            hoverColor: Colors.transparent,
+            highlightColor: colors.cardBgHover.withValues(alpha: 0.5),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: Text(
+                      widget.deck.deck.name.toUpperCase(),
+                      style: rowTextStyle,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  Expanded(
+                    child: Text('${widget.deck.noteCount}', textAlign: TextAlign.center, style: rowTextStyle),
+                  ),
+                  Expanded(
+                    child: Text('${widget.deck.newCount}', textAlign: TextAlign.center, style: rowTextStyle),
+                  ),
+                  Expanded(
+                    child: Text('${widget.deck.dueCount}', textAlign: TextAlign.center, style: rowTextStyle),
+                  ),
+                ],
               ),
-              // Total = real note count. New/Due = stubs until SRS lands.
-              Expanded(
-                child: Text('${deck.noteCount}', textAlign: TextAlign.center, style: AppText.bodyMuted),
-              ),
-              Expanded(
-                child: Text('0', textAlign: TextAlign.center, style: AppText.bodyMuted),
-              ),
-              Expanded(
-                child: Text('0', textAlign: TextAlign.center, style: AppText.bodyMuted),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -129,6 +176,8 @@ class _LoadingRows extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: 5,
       separatorBuilder: (_, _) => const Divider(),
       itemBuilder: (_, _) => Padding(
@@ -176,6 +225,7 @@ class _SkeletonState extends State<_Skeleton>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.themeColors;
     return FadeTransition(
       opacity: Tween(begin: 0.3, end: 0.6).animate(_controller),
       child: FractionallySizedBox(
@@ -184,8 +234,8 @@ class _SkeletonState extends State<_Skeleton>
         child: Container(
           height: 16,
           decoration: BoxDecoration(
-            color: AppColors.zinc800,
-            borderRadius: BorderRadius.circular(4),
+            color: colors.surfaceBg,
+            borderRadius: BorderRadius.circular(colors.borderRadius * 0.5),
           ),
         ),
       ),
@@ -200,19 +250,22 @@ class _EmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    final colors = context.themeColors;
+    return Container(
+      height: 200,
+      alignment: Alignment.center,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const AppIcon(
+          AppIcon(
             AppIconName.inbox,
             size: 48,
-            color: AppColors.zinc700,
+            color: colors.textMuted,
           ),
           const SizedBox(height: 8),
           Text(
             query.isEmpty ? 'No decks yet' : 'No results for "$query"',
-            style: AppText.bodyFaint,
+            style: context.textBodyDim,
           ),
         ],
       ),

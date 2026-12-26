@@ -1,6 +1,10 @@
 import { MarkdownText } from '../MarkdownText'
 
 /// Single MCQ option button with number badge and correct/wrong feedback.
+/// Feedback tints match the Flutter study_option_button.dart values:
+/// correct = 6% green bg + green border, wrong = 4% red bg + red border.
+/// (The old bg-emerald-950/50 / bg-red-950/50 classes were dead — the
+/// generic button rule beat them on specificity, so no tint rendered.)
 export function OptionButton({
   index,
   option,
@@ -10,14 +14,14 @@ export function OptionButton({
   answered,
   onClick,
 }) {
-  let style = 'bg-zinc-900 shadow-lg shadow-black/50 hover:bg-white/[0.05]'
+  let style = ''
   if (showFeedback) {
     if (isCorrect) {
-      style = 'bg-emerald-950/50 shadow-lg shadow-emerald-950/30'
+      style = 'bg-term-green/6 border-term-green'
     } else if (isSelected && !isCorrect) {
-      style = 'bg-red-950/50 shadow-lg shadow-red-950/30'
+      style = 'bg-term-red/4 border-term-red'
     } else {
-      style = 'bg-zinc-900 shadow-lg shadow-black/50 opacity-50'
+      style = 'opacity-50'
     }
   }
 
@@ -26,29 +30,29 @@ export function OptionButton({
       type="button"
       onClick={onClick}
       disabled={answered}
-      className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left transition-all ${style} ${answered ? 'cursor-default' : 'cursor-pointer'}`}
+      className={`btn w-full flex items-center gap-3 px-4 py-3 text-left ${style}`}
     >
       {/* Number badge */}
       <span
         className={`w-7 h-7 rounded-md flex items-center justify-center text-xs font-bold shrink-0 ${
           showFeedback && isCorrect
-            ? 'bg-emerald-500 text-white'
+            ? 'bg-term-green text-black'
             : showFeedback && isSelected && !isCorrect
-              ? 'bg-red-500 text-white'
-              : 'bg-zinc-800 text-zinc-400'
+              ? 'bg-term-red text-black'
+              : 'bg-term-surface border border-term-faint text-term-dim'
         }`}
       >
         {index}
       </span>
-      <span className="text-sm text-white flex-1">
+      <span className="text-sm text-term-green flex-1">
         <MarkdownText>{option}</MarkdownText>
       </span>
       {/* Feedback icon */}
       {showFeedback && isCorrect && (
-        <span className="text-emerald-400 text-lg">✓</span>
+        <span className="text-term-green text-lg">✓</span>
       )}
       {showFeedback && isSelected && !isCorrect && (
-        <span className="text-red-400 text-lg">✗</span>
+        <span className="text-term-red text-lg">✗</span>
       )}
     </button>
   )

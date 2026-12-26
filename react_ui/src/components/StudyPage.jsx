@@ -1,4 +1,5 @@
 import { MarkdownText } from './MarkdownText'
+import { NoteImage } from './NoteImage'
 import { StudyCardSkeleton } from './Skeleton'
 import { StudyHeader } from './study/StudyHeader'
 import { OptionButton } from './study/OptionButton'
@@ -28,7 +29,7 @@ export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome, filte
   if (loading) {
     return (
       <div className="flex flex-col flex-1 min-h-0">
-        <StudyHeader deck={deck} onBack={onBack} filter={filter} />
+        <StudyHeader deck={deck} onBack={onBack} />
         <div className="px-1 pt-6">
           <StudyCardSkeleton />
         </div>
@@ -39,9 +40,9 @@ export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome, filte
   if (error) {
     return (
       <div className="flex flex-col flex-1 min-h-0">
-        <StudyHeader deck={deck} onBack={onBack} filter={filter} />
+        <StudyHeader deck={deck} onBack={onBack} />
         <div className="flex-1 flex items-center justify-center">
-          <p className="text-red-400 text-sm">{error}</p>
+          <p className="text-term-red text-sm">{error}</p>
         </div>
       </div>
     )
@@ -51,17 +52,17 @@ export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome, filte
   if (!currentCard) {
     return (
       <div className="flex flex-col flex-1 min-h-0">
-        <StudyHeader deck={deck} onBack={onBack} filter={filter} />
+        <StudyHeader deck={deck} onBack={onBack} />
         <div className="flex-1 flex flex-col items-center justify-center gap-4">
           <div className="text-5xl">🎉</div>
-          <h2 className="text-xl font-bold text-white">Session Complete!</h2>
-          <p className="text-sm text-zinc-400">
+          <h2 className="text-xl font-bold text-term-green">Session Complete!</h2>
+          <p className="text-sm text-term-green">
             Reviewed {reviewedCount} card{reviewedCount !== 1 ? 's' : ''}
           </p>
           <button
             type="button"
             onClick={onBack}
-            className="mt-4 px-6 py-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white text-sm font-medium transition-colors cursor-pointer"
+            className="btn mt-4 px-6 py-3 text-sm"
           >
             Back to Deck
           </button>
@@ -76,7 +77,11 @@ export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome, filte
     currentCard.option3,
     currentCard.option4,
   ]
-  const correctAnswer = reviewResult?.correctAnswer
+  // Grade from the card itself (answer ships with nextCard) so feedback is
+  // instant — reviewResult only arrives after the server round-trip, and
+  // using it alone caused a red flash on the selected option before the
+  // correct green/red state rendered.
+  const correctAnswer = reviewResult?.correctAnswer ?? currentCard.answer
 
   return (
     <div
@@ -84,25 +89,31 @@ export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome, filte
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <StudyHeader deck={deck} onBack={onBack} stats={stats} filter={filter} />
+      <StudyHeader deck={deck} onBack={onBack} stats={stats} />
 
       {/* Question */}
       <div className="px-1 pt-6 pb-4">
-        {currentCard.tags && (
+        {(currentCard.tags || filter !== 'all') && (
           <div className="flex flex-wrap gap-1.5 mb-3">
-            {currentCard.tags.split(',').map((tag) => (
+            {filter !== 'all' && (
+              <span className="badge text-term-dim text-xs">
+                {filter === 'new' ? 'New' : 'Due'}
+              </span>
+            )}
+            {currentCard.tags && currentCard.tags.split(',').map((tag) => (
               <span
                 key={tag.trim()}
-                className="px-2 py-0.5 rounded-md bg-zinc-800/80 border border-zinc-700/50 text-xs text-zinc-400"
+                className="badge text-term-dim text-xs"
               >
                 {tag.trim()}
               </span>
             ))}
           </div>
         )}
-        <div className="text-lg font-medium text-white leading-relaxed">
+        <div className="text-lg font-medium text-term-green leading-relaxed">
           <MarkdownText>{currentCard.question}</MarkdownText>
         </div>
+        <NoteImage path={currentCard.imagePath} className="mt-3" />
       </div>
 
       {/* Options */}
@@ -125,7 +136,9 @@ export function StudyPage({ deck, onBack, onEditNote, onAddNote, onGoHome, filte
       </div>
 
       {/* Explanation */}
-      {answered && <ExplanationBox explanation={reviewResult?.explanation} />}
+      {answered && (
+        <ExplanationBox explanation={reviewResult?.explanation ?? currentCard.explanation} />
+      )}
     </div>
   )
 }

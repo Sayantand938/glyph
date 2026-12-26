@@ -15,16 +15,20 @@ class AddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return IconButton.filled(
+    final colors = context.themeColors;
+
+    // Terminal: dark surface bg, subtle dark green border, bright green icon
+    return IconButton(
       onPressed: onPressed,
-      icon: const AppIcon(AppIconName.plus, size: 20, color: AppColors.white),
+      icon: AppIcon(AppIconName.plus, size: 20, color: const Color(0xFF00FF41)),
       style: IconButton.styleFrom(
-        backgroundColor: AppColors.blue600,
-        foregroundColor: AppColors.white,
-        hoverColor: AppColors.blue500,
-        highlightColor: AppColors.blue700,
+        backgroundColor: const Color(0xFF001A00), // --term-surface
+        foregroundColor: const Color(0xFF00FF41),
+        hoverColor: const Color(0x1A00FF41), // rgba(0,255,65,0.1) on hover
+        highlightColor: const Color(0x1A00FF41),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(colors.borderRadius),
+          side: const BorderSide(color: Color(0xFF003B00), width: 1.0), // --term-dark
         ),
         fixedSize: const Size(44, 44),
         minimumSize: const Size(44, 44),

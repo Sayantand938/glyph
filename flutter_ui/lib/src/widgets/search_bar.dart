@@ -21,15 +21,16 @@ class AppSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.themeColors;
     return TextField(
       controller: controller,
       onChanged: onChanged,
-      style: AppText.body,
+      style: context.textBody,
       decoration: InputDecoration(
         hintText: placeholder,
-        prefixIcon: const Padding(
-          padding: EdgeInsets.only(left: 12, right: 8),
-          child: AppIcon(AppIconName.search, size: 20, color: AppColors.zinc500),
+        prefixIcon: Padding(
+          padding: const EdgeInsets.only(left: 12, right: 8),
+          child: AppIcon(AppIconName.search, size: 20, color: colors.textMuted),
         ),
         prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 20),
       ),

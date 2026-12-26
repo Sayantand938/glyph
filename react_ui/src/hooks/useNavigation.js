@@ -13,6 +13,7 @@ export function useNavigation(onDecksChanged) {
   const [editingNote, setEditingNote] = useState(null)
   const [editNoteOrigin, setEditNoteOrigin] = useState('study') // 'study' | 'browse'
   const [addNoteOrigin, setAddNoteOrigin] = useState('deck') // 'deck' | 'study' | 'browse'
+  const [previewingNote, setPreviewingNote] = useState(null)
 
   // ---- Deck-level navigation ----
   const openDeck = (deck) => setSelectedDeck(deck)
@@ -23,6 +24,7 @@ export function useNavigation(onDecksChanged) {
     setShowStudyPage(false)
     setShowBrowsePage(false)
     setEditingNote(null)
+    setPreviewingNote(null)
     setAddNoteOrigin('deck')
     setEditNoteOrigin('study')
   }
@@ -89,6 +91,11 @@ export function useNavigation(onDecksChanged) {
     // study origin: showStudyPage is still true, no action needed
   }
 
+  // ---- Note preview page (study-mode dry run, from browse) ----
+  const openPreviewFromBrowse = (note) => setPreviewingNote(note)
+
+  const closePreview = () => setPreviewingNote(null)
+
   // ---- Note operations ----
   const saveNote = async (deckId, note, noteId) => {
     if (noteId) {
@@ -109,6 +116,7 @@ export function useNavigation(onDecksChanged) {
     setShowStudyPage(false)
     setShowBrowsePage(false)
     setEditingNote(null)
+    setPreviewingNote(null)
     setAddNoteOrigin('deck')
     setEditNoteOrigin('study')
   }
@@ -128,6 +136,7 @@ export function useNavigation(onDecksChanged) {
     studyFilter,
     showBrowsePage,
     editingNote,
+    previewingNote,
     // Deck navigation
     openDeck,
     goBackToDecks,
@@ -149,6 +158,9 @@ export function useNavigation(onDecksChanged) {
     openEditNoteFromStudy,
     openEditNoteFromBrowse,
     closeEditNote,
+    // Note preview
+    openPreviewFromBrowse,
+    closePreview,
     // Note operations
     saveNote,
     deleteNote,

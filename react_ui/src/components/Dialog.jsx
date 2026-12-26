@@ -20,13 +20,13 @@ export function Dialog({ open, onClose, title, children, actions }) {
       onClick={onClose}
     >
       <div
-        className="bg-zinc-900 border border-zinc-800 rounded-lg shadow-xl max-w-sm w-full mx-4 p-6"
+        className="dialog-panel max-w-sm w-full mx-4 p-6"
         onClick={(e) => e.stopPropagation()}
       >
         {title && (
-          <h2 className="text-lg font-bold text-white mb-2">{title}</h2>
+          <h2 className="text-lg font-bold text-term-green mb-2">{title}</h2>
         )}
-        <div className="text-sm text-zinc-400">{children}</div>
+        <div className="text-sm text-term-green">{children}</div>
         {actions && (
           <div className="flex justify-end gap-3 mt-4">{actions}</div>
         )}
@@ -52,18 +52,14 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, message, confir
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-3 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="btn px-6 py-3 text-sm"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={handleConfirm}
-            className={`px-6 py-3 rounded-lg text-sm font-medium text-white transition-colors cursor-pointer ${
-              danger
-                ? 'bg-red-600 hover:bg-red-500'
-                : 'bg-blue-600 hover:bg-blue-500'
-            }`}
+            className="btn px-6 py-3 text-sm"
           >
             {confirmLabel}
           </button>
@@ -104,7 +100,7 @@ export function PromptDialog({ open, onClose, onSubmit, title, initialValue = ''
           <button
             type="button"
             onClick={onClose}
-            className="px-6 py-3 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="btn px-6 py-3 text-sm"
           >
             {cancelLabel}
           </button>
@@ -112,7 +108,7 @@ export function PromptDialog({ open, onClose, onSubmit, title, initialValue = ''
             type="button"
             onClick={handleSubmit}
             disabled={!value.trim()}
-            className="px-6 py-3 rounded-lg text-sm font-medium bg-blue-600 hover:bg-blue-500 text-white transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn px-6 py-3 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {submitLabel}
           </button>
@@ -128,7 +124,7 @@ export function PromptDialog({ open, onClose, onSubmit, title, initialValue = ''
         onKeyDown={(e) => {
           if (e.key === 'Enter') handleSubmit()
         }}
-        className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-4 py-3 text-sm text-white placeholder-zinc-600 outline-none focus:border-blue-500"
+        className="input px-4 py-3 text-sm"
       />
     </Dialog>
   )

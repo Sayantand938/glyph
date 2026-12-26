@@ -7,10 +7,6 @@ import '../theme.dart';
 /// MarkdownText — renders markdown + LaTeX math with proper inline flow.
 ///
 /// Supports $...$ (inline math) and $$...$$ (block math).
-/// Inline math flows within text using Text.rich + WidgetSpan.
-/// Block math renders as a centered block below the text.
-/// Pure markdown (no math) uses flutter_markdown's MarkdownBody.
-///
 /// Mirrors React's MarkdownText.jsx.
 class MarkdownText extends StatelessWidget {
   final String data;
@@ -24,18 +20,17 @@ class MarkdownText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveStyle = style ?? AppText.body;
+    final colors = context.themeColors;
+    final effectiveStyle = style ?? context.textBody;
     final parts = _parseMath(data);
 
-    // No math at all — use full markdown rendering
     if (parts.every((p) => p.type == _PartType.text)) {
       return MarkdownBody(
         data: data,
-        styleSheet: _markdownStyleSheet(effectiveStyle),
+        styleSheet: _markdownStyleSheet(colors, effectiveStyle),
       );
     }
 
-    // Separate inline content from block math
     final inlineParts = parts.where((p) => p.type != _PartType.blockMath).toList();
     final blockParts = parts.where((p) => p.type == _PartType.blockMath).toList();
 
@@ -43,7 +38,6 @@ class MarkdownText extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Inline content: text + inline math flowing together
         if (inlineParts.isNotEmpty)
           Text.rich(
             TextSpan(
@@ -54,22 +48,20 @@ class MarkdownText extends StatelessWidget {
                     child: Math.tex(
                       part.content,
                       mathStyle: MathStyle.text,
-                      textStyle: effectiveStyle.copyWith(color: AppColors.white),
+                      textStyle: effectiveStyle.copyWith(color: colors.textPrimary),
                       onErrorFallback: (err) => Text(
                         '\$${part.content}\$',
-                        style: effectiveStyle.copyWith(color: AppColors.red500),
+                        style: effectiveStyle.copyWith(color: colors.accentErrorHover),
                       ),
                     ),
                   );
                 } else {
-                  // Text segment — parse basic markdown inline styles
-                  return _parseInlineMarkdown(part.content, effectiveStyle);
+                  return _parseInlineMarkdown(colors, part.content, effectiveStyle);
                 }
               }).toList(),
             ),
             style: effectiveStyle,
           ),
-        // Block math: centered, larger
         ...blockParts.map((part) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: Center(
@@ -77,12 +69,12 @@ class MarkdownText extends StatelessWidget {
               part.content,
               mathStyle: MathStyle.display,
               textStyle: effectiveStyle.copyWith(
-                color: AppColors.white,
+                color: colors.textPrimary,
                 fontSize: (effectiveStyle.fontSize ?? 14) * 1.2,
               ),
               onErrorFallback: (err) => Text(
                 '\$\$${part.content}\$\$',
-                style: effectiveStyle.copyWith(color: AppColors.red500),
+                style: effectiveStyle.copyWith(color: colors.accentErrorHover),
               ),
             ),
           ),
@@ -91,8 +83,7 @@ class MarkdownText extends StatelessWidget {
     );
   }
 
-  /// Parse basic inline markdown (**bold**, *italic*, `code`) into TextSpans.
-  static InlineSpan _parseInlineMarkdown(String text, TextStyle base) {
+  static InlineSpan _parseInlineMarkdown(AppThemeColors colors, String text, TextStyle base) {
     final spans = <InlineSpan>[];
     final regex = RegExp(r'(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)');
     var remaining = text;
@@ -113,19 +104,19 @@ class MarkdownText extends StatelessWidget {
       if (token.startsWith('**') && token.endsWith('**')) {
         spans.add(TextSpan(
           text: token.substring(2, token.length - 2),
-          style: base.copyWith(fontWeight: FontWeight.bold, color: AppColors.white),
+          style: base.copyWith(fontWeight: FontWeight.bold, color: colors.textPrimary),
         ));
       } else if (token.startsWith('*') && token.endsWith('*')) {
         spans.add(TextSpan(
           text: token.substring(1, token.length - 1),
-          style: base.copyWith(fontStyle: FontStyle.italic, color: AppColors.zinc400),
+          style: base.copyWith(fontStyle: FontStyle.italic, color: colors.textSecondary),
         ));
       } else if (token.startsWith('`') && token.endsWith('`')) {
         spans.add(TextSpan(
           text: token.substring(1, token.length - 1),
           style: base.copyWith(
-            backgroundColor: AppColors.zinc800,
-            color: AppColors.blue500,
+            backgroundColor: colors.surfaceBg,
+            color: colors.accentPrimaryHover,
             fontSize: (base.fontSize ?? 14) * 0.9,
           ),
         ));
@@ -137,7 +128,6 @@ class MarkdownText extends StatelessWidget {
     return TextSpan(children: spans);
   }
 
-  /// Parse text into segments of plain text, inline math ($...$), and block math ($$...$$).
   static List<_MathPart> _parseMath(String text) {
     final parts = <_MathPart>[];
     final blockRegex = RegExp(r'\$\$([^$]+)\$\$');
@@ -177,34 +167,34 @@ class MarkdownText extends StatelessWidget {
     return parts.isEmpty ? [_MathPart(_PartType.text, text)] : parts;
   }
 
-  MarkdownStyleSheet _markdownStyleSheet(TextStyle base) {
+  MarkdownStyleSheet _markdownStyleSheet(AppThemeColors colors, TextStyle base) {
     return MarkdownStyleSheet(
       p: base,
-      strong: base.copyWith(fontWeight: FontWeight.bold, color: AppColors.white),
-      em: base.copyWith(fontStyle: FontStyle.italic, color: AppColors.zinc400),
+      strong: base.copyWith(fontWeight: FontWeight.bold, color: colors.textPrimary),
+      em: base.copyWith(fontStyle: FontStyle.italic, color: colors.textSecondary),
       code: base.copyWith(
-        backgroundColor: AppColors.zinc800,
-        color: AppColors.blue500,
+        backgroundColor: colors.surfaceBg,
+        color: colors.accentPrimaryHover,
         fontSize: (base.fontSize ?? 14) * 0.9,
       ),
       codeblockDecoration: BoxDecoration(
-        color: AppColors.zinc900,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.zinc800),
+        color: colors.cardBg,
+        borderRadius: BorderRadius.circular(colors.borderRadius),
+        border: Border.all(color: colors.surfaceBg),
       ),
       codeblockPadding: const EdgeInsets.all(12),
-      listBullet: base.copyWith(color: AppColors.zinc400),
-      h1: base.copyWith(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.white),
-      h2: base.copyWith(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.white),
-      h3: base.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.white),
-      blockquote: base.copyWith(color: AppColors.zinc500, fontStyle: FontStyle.italic),
+      listBullet: base.copyWith(color: colors.textSecondary),
+      h1: base.copyWith(fontSize: 20, fontWeight: FontWeight.bold, color: colors.textPrimary),
+      h2: base.copyWith(fontSize: 18, fontWeight: FontWeight.bold, color: colors.textPrimary),
+      h3: base.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: colors.textPrimary),
+      blockquote: base.copyWith(color: colors.textMuted, fontStyle: FontStyle.italic),
       blockquoteDecoration: BoxDecoration(
-        border: Border(left: BorderSide(color: AppColors.zinc700, width: 2)),
+        border: Border(left: BorderSide(color: colors.cardBgHover, width: 2)),
       ),
       blockquotePadding: const EdgeInsets.only(left: 12),
-      a: base.copyWith(color: AppColors.blue500, decoration: TextDecoration.underline),
-      horizontalRuleDecoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: AppColors.zinc800, width: 1)),
+      a: base.copyWith(color: colors.accentPrimaryHover, decoration: TextDecoration.underline),
+      horizontalRuleDecoration: BoxDecoration(
+        border: Border(top: BorderSide(color: colors.surfaceBg, width: 1)),
       ),
     );
   }

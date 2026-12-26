@@ -7,8 +7,6 @@ import 'database_provider.dart';
 ///
 /// On mobile (narrow screens) this is a bottom sheet.
 /// On desktop (wide screens) this is a centered dialog.
-/// Uses M3 showModalBottomSheet / Dialog for behavior,
-/// theme for visual styling.
 /// Mirrors React's AddDeckModal.jsx.
 Future<void> showAddDeckSheet(BuildContext context, {VoidCallback? onSaved}) {
   final width = MediaQuery.of(context).size.width;
@@ -75,6 +73,7 @@ class _AddDeckContentState extends State<_AddDeckContent> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.themeColors;
     final isMobile = MediaQuery.of(context).size.width < 600;
 
     return Padding(
@@ -88,7 +87,6 @@ class _AddDeckContentState extends State<_AddDeckContent> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // Drag handle (mobile only)
           if (isMobile)
             Center(
               child: Container(
@@ -96,49 +94,43 @@ class _AddDeckContentState extends State<_AddDeckContent> {
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 16),
                 decoration: BoxDecoration(
-                  color: AppColors.zinc700,
+                  color: colors.cardBgHover,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             ),
-
-          Text('Add Deck', style: AppText.modalTitle),
+          Text('Add Deck', style: context.textModalTitle),
           const SizedBox(height: 4),
           Text(
             'Give your new deck a name.',
-            style: AppText.modalSubtitle,
+            style: context.textModalSubtitle,
           ),
           const SizedBox(height: 20),
-
-          // M3 TextField — fill color overridden for modal context
           TextField(
             controller: _controller,
             autofocus: true,
-            style: AppText.body,
+            style: context.textBody,
             decoration: InputDecoration(
               hintText: 'Deck name...',
-              fillColor: AppColors.zinc950,
-              hintStyle: AppText.bodyFaint,
+              fillColor: colors.inputBg,
+              hintStyle: context.textBodyFaint,
             ),
             onChanged: (_) => setState(() {}),
             onSubmitted: (_) => _save(),
           ),
           const SizedBox(height: 24),
-
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              // M3 TextButton — ghost style from theme
               TextButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Cancel'),
+                child: const Text('CANCEL'),
               ),
               const SizedBox(width: 8),
-              // M3 FilledButton — blue style from theme
               FilledButton(
                 onPressed:
                     _controller.text.trim().isEmpty || _saving ? null : _save,
-                child: Text(_saving ? 'Saving...' : 'Save'),
+                child: Text((_saving ? 'Saving...' : 'Save').toUpperCase()),
               ),
             ],
           ),

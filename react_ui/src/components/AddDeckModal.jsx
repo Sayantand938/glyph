@@ -50,14 +50,14 @@ export function AddDeckModal({ open, onClose, onSave }) {
 
       {/* Panel */}
       <div
-        className="relative w-full sm:max-w-md bg-zinc-900 border border-zinc-800 rounded-t-2xl sm:rounded-2xl p-6 mx-0 sm:mx-4"
+        className="dialog-panel relative w-full sm:max-w-md p-6 mx-0 sm:mx-4"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag handle (mobile only) */}
-        <div className="w-10 h-1 bg-zinc-700 rounded-full mx-auto mb-4 sm:hidden" />
+        <div className="w-10 h-1 bg-term-faint rounded-full mx-auto mb-4 sm:hidden" />
 
-        <h2 className="text-lg font-bold text-white mb-1">Add Deck</h2>
-        <p className="text-sm text-zinc-500 mb-5">
+        <h2 className="text-lg font-bold text-term-green mb-1">Add Deck</h2>
+        <p className="text-sm text-term-green mb-5">
           Give your new deck a name.
         </p>
 
@@ -71,12 +71,12 @@ export function AddDeckModal({ open, onClose, onSave }) {
             if (e.key === 'Enter') handleSave()
             if (e.key === 'Escape') handleCancel()
           }}
-          className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-4 py-2.5 text-sm text-white placeholder-zinc-600 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors mb-2"
+          className="input px-4 py-2.5 text-sm mb-2"
         />
 
         {/* Save error */}
         {saveError && (
-          <p className="text-sm text-red-400 mb-4">{saveError}</p>
+          <p className="text-sm text-term-red mb-4">{saveError}</p>
         )}
         {!saveError && <div className="mb-4" />}
 
@@ -84,7 +84,7 @@ export function AddDeckModal({ open, onClose, onSave }) {
           <button
             type="button"
             onClick={handleCancel}
-            className="px-4 py-2 rounded-lg text-sm font-medium text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
+            className="btn px-4 py-2 text-sm"
           >
             Cancel
           </button>
@@ -92,7 +92,7 @@ export function AddDeckModal({ open, onClose, onSave }) {
             type="button"
             onClick={handleSave}
             disabled={!name.trim() || saving}
-            className="px-4 py-2 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-500 active:bg-blue-700 transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            className="btn px-4 py-2 text-sm disabled:opacity-40 disabled:cursor-not-allowed"
           >
             {saving ? 'Saving...' : 'Save'}
           </button>

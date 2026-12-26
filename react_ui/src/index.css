@@ -1,6 +1,2 @@
 @import "./styles/base.css";
-@import "./styles/themes/liquid-glass.css";
-@import "./styles/themes/neo-brutalism.css";
-@import "./styles/themes/neo-brutalism-app.css";
-@import "./styles/themes/terminal.css";
-@import "./styles/themes/terminal-components.css";
+@import "./styles/theme.css";

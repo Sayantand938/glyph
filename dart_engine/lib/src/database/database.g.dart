@@ -423,6 +423,17 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, Note> {
     requiredDuringInsert: false,
     defaultValue: const Constant('markdown'),
   );
+  static const VerificationMeta _imagePathMeta = const VerificationMeta(
+    'imagePath',
+  );
+  @override
+  late final GeneratedColumn<String> imagePath = GeneratedColumn<String>(
+    'image_path',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _fsrsStateMeta = const VerificationMeta(
     'fsrsState',
   );
@@ -529,6 +540,7 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, Note> {
     explanation,
     tags,
     contentFormat,
+    imagePath,
     fsrsState,
     fsrsStep,
     fsrsStability,
@@ -631,6 +643,12 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, Note> {
           data['content_format']!,
           _contentFormatMeta,
         ),
+      );
+    }
+    if (data.containsKey('image_path')) {
+      context.handle(
+        _imagePathMeta,
+        imagePath.isAcceptableOrUnknown(data['image_path']!, _imagePathMeta),
       );
     }
     if (data.containsKey('fsrs_state')) {
@@ -743,6 +761,10 @@ class $NotesTable extends Notes with TableInfo<$NotesTable, Note> {
         DriftSqlType.string,
         data['${effectivePrefix}content_format'],
       )!,
+      imagePath: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}image_path'],
+      ),
       fsrsState: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}fsrs_state'],
@@ -809,6 +831,13 @@ class Note extends DataClass implements Insertable<Note> {
   /// Markdown supports LaTeX math via $...$ (inline) and $$...$$ (block).
   final String contentFormat;
 
+  /// Optional image attached to the note.
+  ///
+  /// Stores only the RELATIVE path into the monorepo's data/media/ folder
+  /// (e.g. 'media/a1b2c3.png') — the image bytes live on disk, never as
+  /// blobs in the database. Null when the note has no image.
+  final String? imagePath;
+
   /// FSRS card state: 1=learning, 2=review, 3=relearning.
   /// New cards start at 1 (learning) with step=0.
   final int fsrsState;
@@ -843,6 +872,7 @@ class Note extends DataClass implements Insertable<Note> {
     this.explanation,
     this.tags,
     required this.contentFormat,
+    this.imagePath,
     required this.fsrsState,
     this.fsrsStep,
     this.fsrsStability,
@@ -870,6 +900,9 @@ class Note extends DataClass implements Insertable<Note> {
       map['tags'] = Variable<String>(tags);
     }
     map['content_format'] = Variable<String>(contentFormat);
+    if (!nullToAbsent || imagePath != null) {
+      map['image_path'] = Variable<String>(imagePath);
+    }
     map['fsrs_state'] = Variable<int>(fsrsState);
     if (!nullToAbsent || fsrsStep != null) {
       map['fsrs_step'] = Variable<int>(fsrsStep);
@@ -904,6 +937,9 @@ class Note extends DataClass implements Insertable<Note> {
           : Value(explanation),
       tags: tags == null && nullToAbsent ? const Value.absent() : Value(tags),
       contentFormat: Value(contentFormat),
+      imagePath: imagePath == null && nullToAbsent
+          ? const Value.absent()
+          : Value(imagePath),
       fsrsState: Value(fsrsState),
       fsrsStep: fsrsStep == null && nullToAbsent
           ? const Value.absent()
@@ -940,6 +976,7 @@ class Note extends DataClass implements Insertable<Note> {
       explanation: serializer.fromJson<String?>(json['explanation']),
       tags: serializer.fromJson<String?>(json['tags']),
       contentFormat: serializer.fromJson<String>(json['contentFormat']),
+      imagePath: serializer.fromJson<String?>(json['imagePath']),
       fsrsState: serializer.fromJson<int>(json['fsrsState']),
       fsrsStep: serializer.fromJson<int?>(json['fsrsStep']),
       fsrsStability: serializer.fromJson<double?>(json['fsrsStability']),
@@ -965,6 +1002,7 @@ class Note extends DataClass implements Insertable<Note> {
       'explanation': serializer.toJson<String?>(explanation),
       'tags': serializer.toJson<String?>(tags),
       'contentFormat': serializer.toJson<String>(contentFormat),
+      'imagePath': serializer.toJson<String?>(imagePath),
       'fsrsState': serializer.toJson<int>(fsrsState),
       'fsrsStep': serializer.toJson<int?>(fsrsStep),
       'fsrsStability': serializer.toJson<double?>(fsrsStability),
@@ -988,6 +1026,7 @@ class Note extends DataClass implements Insertable<Note> {
     Value<String?> explanation = const Value.absent(),
     Value<String?> tags = const Value.absent(),
     String? contentFormat,
+    Value<String?> imagePath = const Value.absent(),
     int? fsrsState,
     Value<int?> fsrsStep = const Value.absent(),
     Value<double?> fsrsStability = const Value.absent(),
@@ -1008,6 +1047,7 @@ class Note extends DataClass implements Insertable<Note> {
     explanation: explanation.present ? explanation.value : this.explanation,
     tags: tags.present ? tags.value : this.tags,
     contentFormat: contentFormat ?? this.contentFormat,
+    imagePath: imagePath.present ? imagePath.value : this.imagePath,
     fsrsState: fsrsState ?? this.fsrsState,
     fsrsStep: fsrsStep.present ? fsrsStep.value : this.fsrsStep,
     fsrsStability: fsrsStability.present
@@ -1040,6 +1080,7 @@ class Note extends DataClass implements Insertable<Note> {
       contentFormat: data.contentFormat.present
           ? data.contentFormat.value
           : this.contentFormat,
+      imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
       fsrsState: data.fsrsState.present ? data.fsrsState.value : this.fsrsState,
       fsrsStep: data.fsrsStep.present ? data.fsrsStep.value : this.fsrsStep,
       fsrsStability: data.fsrsStability.present
@@ -1071,6 +1112,7 @@ class Note extends DataClass implements Insertable<Note> {
           ..write('explanation: $explanation, ')
           ..write('tags: $tags, ')
           ..write('contentFormat: $contentFormat, ')
+          ..write('imagePath: $imagePath, ')
           ..write('fsrsState: $fsrsState, ')
           ..write('fsrsStep: $fsrsStep, ')
           ..write('fsrsStability: $fsrsStability, ')
@@ -1096,6 +1138,7 @@ class Note extends DataClass implements Insertable<Note> {
     explanation,
     tags,
     contentFormat,
+    imagePath,
     fsrsState,
     fsrsStep,
     fsrsStability,
@@ -1120,6 +1163,7 @@ class Note extends DataClass implements Insertable<Note> {
           other.explanation == this.explanation &&
           other.tags == this.tags &&
           other.contentFormat == this.contentFormat &&
+          other.imagePath == this.imagePath &&
           other.fsrsState == this.fsrsState &&
           other.fsrsStep == this.fsrsStep &&
           other.fsrsStability == this.fsrsStability &&
@@ -1142,6 +1186,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
   final Value<String?> explanation;
   final Value<String?> tags;
   final Value<String> contentFormat;
+  final Value<String?> imagePath;
   final Value<int> fsrsState;
   final Value<int?> fsrsStep;
   final Value<double?> fsrsStability;
@@ -1162,6 +1207,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
     this.explanation = const Value.absent(),
     this.tags = const Value.absent(),
     this.contentFormat = const Value.absent(),
+    this.imagePath = const Value.absent(),
     this.fsrsState = const Value.absent(),
     this.fsrsStep = const Value.absent(),
     this.fsrsStability = const Value.absent(),
@@ -1183,6 +1229,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
     this.explanation = const Value.absent(),
     this.tags = const Value.absent(),
     this.contentFormat = const Value.absent(),
+    this.imagePath = const Value.absent(),
     this.fsrsState = const Value.absent(),
     this.fsrsStep = const Value.absent(),
     this.fsrsStability = const Value.absent(),
@@ -1210,6 +1257,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
     Expression<String>? explanation,
     Expression<String>? tags,
     Expression<String>? contentFormat,
+    Expression<String>? imagePath,
     Expression<int>? fsrsState,
     Expression<int>? fsrsStep,
     Expression<double>? fsrsStability,
@@ -1231,6 +1279,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
       if (explanation != null) 'explanation': explanation,
       if (tags != null) 'tags': tags,
       if (contentFormat != null) 'content_format': contentFormat,
+      if (imagePath != null) 'image_path': imagePath,
       if (fsrsState != null) 'fsrs_state': fsrsState,
       if (fsrsStep != null) 'fsrs_step': fsrsStep,
       if (fsrsStability != null) 'fsrs_stability': fsrsStability,
@@ -1254,6 +1303,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
     Value<String?>? explanation,
     Value<String?>? tags,
     Value<String>? contentFormat,
+    Value<String?>? imagePath,
     Value<int>? fsrsState,
     Value<int?>? fsrsStep,
     Value<double?>? fsrsStability,
@@ -1275,6 +1325,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
       explanation: explanation ?? this.explanation,
       tags: tags ?? this.tags,
       contentFormat: contentFormat ?? this.contentFormat,
+      imagePath: imagePath ?? this.imagePath,
       fsrsState: fsrsState ?? this.fsrsState,
       fsrsStep: fsrsStep ?? this.fsrsStep,
       fsrsStability: fsrsStability ?? this.fsrsStability,
@@ -1322,6 +1373,9 @@ class NotesCompanion extends UpdateCompanion<Note> {
     if (contentFormat.present) {
       map['content_format'] = Variable<String>(contentFormat.value);
     }
+    if (imagePath.present) {
+      map['image_path'] = Variable<String>(imagePath.value);
+    }
     if (fsrsState.present) {
       map['fsrs_state'] = Variable<int>(fsrsState.value);
     }
@@ -1363,6 +1417,7 @@ class NotesCompanion extends UpdateCompanion<Note> {
           ..write('explanation: $explanation, ')
           ..write('tags: $tags, ')
           ..write('contentFormat: $contentFormat, ')
+          ..write('imagePath: $imagePath, ')
           ..write('fsrsState: $fsrsState, ')
           ..write('fsrsStep: $fsrsStep, ')
           ..write('fsrsStability: $fsrsStability, ')
@@ -2052,6 +2107,7 @@ typedef $$NotesTableCreateCompanionBuilder =
       Value<String?> explanation,
       Value<String?> tags,
       Value<String> contentFormat,
+      Value<String?> imagePath,
       Value<int> fsrsState,
       Value<int?> fsrsStep,
       Value<double?> fsrsStability,
@@ -2074,6 +2130,7 @@ typedef $$NotesTableUpdateCompanionBuilder =
       Value<String?> explanation,
       Value<String?> tags,
       Value<String> contentFormat,
+      Value<String?> imagePath,
       Value<int> fsrsState,
       Value<int?> fsrsStep,
       Value<double?> fsrsStability,
@@ -2145,6 +2202,11 @@ class $$NotesTableFilterComposer
 
   ColumnFilters<String> get contentFormat => $composableBuilder(
     column: $table.contentFormat,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2253,6 +2315,11 @@ class $$NotesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get imagePath => $composableBuilder(
+    column: $table.imagePath,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get fsrsState => $composableBuilder(
     column: $table.fsrsState,
     builder: (column) => ColumnOrderings(column),
@@ -2340,6 +2407,9 @@ class $$NotesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get imagePath =>
+      $composableBuilder(column: $table.imagePath, builder: (column) => column);
+
   GeneratedColumn<int> get fsrsState =>
       $composableBuilder(column: $table.fsrsState, builder: (column) => column);
 
@@ -2410,6 +2480,7 @@ class $$NotesTableTableManager
                 Value<String?> explanation = const Value.absent(),
                 Value<String?> tags = const Value.absent(),
                 Value<String> contentFormat = const Value.absent(),
+                Value<String?> imagePath = const Value.absent(),
                 Value<int> fsrsState = const Value.absent(),
                 Value<int?> fsrsStep = const Value.absent(),
                 Value<double?> fsrsStability = const Value.absent(),
@@ -2430,6 +2501,7 @@ class $$NotesTableTableManager
                 explanation: explanation,
                 tags: tags,
                 contentFormat: contentFormat,
+                imagePath: imagePath,
                 fsrsState: fsrsState,
                 fsrsStep: fsrsStep,
                 fsrsStability: fsrsStability,
@@ -2452,6 +2524,7 @@ class $$NotesTableTableManager
                 Value<String?> explanation = const Value.absent(),
                 Value<String?> tags = const Value.absent(),
                 Value<String> contentFormat = const Value.absent(),
+                Value<String?> imagePath = const Value.absent(),
                 Value<int> fsrsState = const Value.absent(),
                 Value<int?> fsrsStep = const Value.absent(),
                 Value<double?> fsrsStability = const Value.absent(),
@@ -2472,6 +2545,7 @@ class $$NotesTableTableManager
                 explanation: explanation,
                 tags: tags,
                 contentFormat: contentFormat,
+                imagePath: imagePath,
                 fsrsState: fsrsState,
                 fsrsStep: fsrsStep,
                 fsrsStability: fsrsStability,

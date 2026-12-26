@@ -13,6 +13,7 @@ enum AppIconName {
   kebab('kebab'),
   arrowLeft('arrow-left'),
   pencil('pencil'),
+  eye('eye'),
   zap('zap'),
   clock('clock'),
   list('list'),

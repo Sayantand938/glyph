@@ -4,6 +4,7 @@ import 'package:marionette_flutter/marionette_flutter.dart';
 
 import 'src/theme.dart';
 import 'src/home_page.dart';
+import 'src/widgets/terminal_crt_overlay.dart';
 
 import 'debug/marionette_config.dart' as debug_config;
 
@@ -34,8 +35,14 @@ class GlyphApp extends StatelessWidget {
     return MaterialApp(
       title: 'Glyph',
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(),
+      theme: buildAppTheme(terminalThemeColors),
       scrollBehavior: const _NoScrollbarBehavior(),
+      builder: (context, child) => Stack(
+        children: [
+          child!,
+          const TerminalCRTOverlay(),
+        ],
+      ),
       home: const HomePage(),
     );
   }

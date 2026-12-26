@@ -4,6 +4,39 @@
 @theme {
   --font-sans: "JetBrains Mono", ui-monospace, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* ============================================================
+     TERMINAL DESIGN TOKENS — single source of truth.
+     Mirrors flutter_ui/lib/src/theme/themes/terminal_theme.dart.
+     JSX uses these via semantic utilities (text-term-green,
+     bg-term-surface, border-term-faint, ...). What the class
+     says is what renders — no override layer.
+     ============================================================ */
+  --color-term-green: #00FF41;    /* textPrimary / accentPrimary / accentSuccess */
+  --color-term-dim: #00CC33;      /* textSecondary / textMuted */
+  --color-term-faint: #003B00;    /* borderColor / textFaint */
+  --color-term-bg: #000000;       /* scaffoldBg */
+  --color-term-surface: #001A00;  /* cardBg / surfaceBg / inputBg */
+  --color-term-red: #FF3333;      /* accentError */
+
+  /* Chart colors — intentionally non-terminal, shared with Flutter charts */
+  --color-chart-new: #3B82F6;
+  --color-chart-learning: #FBBF24;
+  --color-chart-mature: #10B981;
+  --color-chart-track: #27272A;
+  --color-chart-amber: #F59E0B;
+  --color-chart-red: #EF4444;
+
+  /* Terminal shape language: zero radius everywhere.
+     Mirrors Flutter's borderRadius: 0.0. */
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-full: 0px;
 }
 
 /* KaTeX dark theme overrides — match OLED black design */
@@ -48,9 +81,3 @@
 .scroll-overlay {
   overflow-y: auto;
 }
-
-/* Minimum button height for content buttons — excludes small icon buttons (w-8/h-8) */
-button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="h-7"]) {
-  min-height: 48px;
-}
-

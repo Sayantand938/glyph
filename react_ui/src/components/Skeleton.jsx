@@ -4,7 +4,7 @@
 export function Skeleton({ className = '' }) {
   return (
     <div
-      className={`animate-pulse rounded-md bg-zinc-800/60 ${className}`}
+      className={`animate-pulse rounded-md bg-term-surface ${className}`}
     />
   )
 }
@@ -12,7 +12,7 @@ export function Skeleton({ className = '' }) {
 /// Skeleton for a stat card (number + label).
 export function StatCardSkeleton() {
   return (
-    <div className="flex flex-col items-center gap-2 px-3 py-4 rounded-lg border border-zinc-800 bg-zinc-900/50">
+    <div className="card flex flex-col items-center gap-2 px-3 py-4">
       <Skeleton className="h-8 w-12" />
       <Skeleton className="h-3 w-16" />
     </div>
@@ -38,7 +38,7 @@ export function ActionButtonSkeleton() {
 /// Skeleton for a chart panel.
 export function ChartSkeleton({ height = 'h-32' }) {
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 px-4 py-4">
+    <div className="card px-4 py-4">
       <Skeleton className="h-3 w-24 mb-3" />
       <Skeleton className={`w-full ${height}`} />
     </div>
@@ -48,7 +48,7 @@ export function ChartSkeleton({ height = 'h-32' }) {
 /// Skeleton for a note card in Browse page.
 export function NoteCardSkeleton() {
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 px-4 py-3">
+    <div className="card px-4 py-3">
       {/* Tags + badge row */}
       <div className="flex items-center gap-2 mb-3">
         <Skeleton className="h-5 w-16" />
@@ -108,7 +108,7 @@ export function DeckTableSkeleton({ rows = 5 }) {
       {Array.from({ length: rows }).map((_, i) => (
         <div
           key={i}
-          className="flex items-center gap-4 px-4 py-4 border-b border-zinc-800/40"
+          className="flex items-center gap-4 px-4 py-4 border-b border-term-faint"
         >
           <Skeleton className="h-5 w-5 rounded" />
           <div className="flex-1">

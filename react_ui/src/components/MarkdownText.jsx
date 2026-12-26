@@ -13,59 +13,59 @@ export function MarkdownText({ children, className = '' }) {
         remarkPlugins={[remarkMath]}
         rehypePlugins={[rehypeKatex]}
         components={{
-          // Style overrides to match our OLED black theme
+          // Style overrides to match our terminal theme (semantic tokens)
           p: ({ children }) => <p className="m-0 leading-relaxed">{children}</p>,
           strong: ({ children }) => (
-            <strong className="font-bold text-white">{children}</strong>
+            <strong className="font-bold text-term-green">{children}</strong>
           ),
-          em: ({ children }) => <em className="italic text-zinc-300">{children}</em>,
+          em: ({ children }) => <em className="italic text-term-green">{children}</em>,
           code: ({ children, className }) => {
             const isBlock = className?.includes('language-')
             if (isBlock) {
               return (
-                <pre className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 my-2 overflow-x-auto">
-                  <code className="text-sm text-zinc-300 font-mono">{children}</code>
+                <pre className="bg-term-surface border border-term-faint rounded-lg p-3 my-2 overflow-x-auto">
+                  <code className="text-sm text-term-green font-mono">{children}</code>
                 </pre>
               )
             }
             return (
-              <code className="bg-zinc-800 px-1.5 py-0.5 rounded text-sm text-blue-400 font-mono">
+              <code className="bg-term-surface px-1.5 py-0.5 rounded text-sm text-term-green font-mono">
                 {children}
               </code>
             )
           },
           ul: ({ children }) => (
-            <ul className="list-disc list-inside my-2 space-y-1 text-zinc-300">{children}</ul>
+            <ul className="list-disc list-inside my-2 space-y-1 text-term-green">{children}</ul>
           ),
           ol: ({ children }) => (
-            <ol className="list-decimal list-inside my-2 space-y-1 text-zinc-300">{children}</ol>
+            <ol className="list-decimal list-inside my-2 space-y-1 text-term-green">{children}</ol>
           ),
-          li: ({ children }) => <li className="text-zinc-300">{children}</li>,
+          li: ({ children }) => <li className="text-term-green">{children}</li>,
           h1: ({ children }) => (
-            <h1 className="text-xl font-bold text-white mt-4 mb-2">{children}</h1>
+            <h1 className="text-xl font-bold text-term-green mt-4 mb-2">{children}</h1>
           ),
           h2: ({ children }) => (
-            <h2 className="text-lg font-bold text-white mt-3 mb-2">{children}</h2>
+            <h2 className="text-lg font-bold text-term-green mt-3 mb-2">{children}</h2>
           ),
           h3: ({ children }) => (
-            <h3 className="text-base font-bold text-white mt-2 mb-1">{children}</h3>
+            <h3 className="text-base font-bold text-term-green mt-2 mb-1">{children}</h3>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="border-l-2 border-zinc-700 pl-4 my-2 text-zinc-400 italic">
+            <blockquote className="border-l-2 border-term-faint pl-4 my-2 text-term-green italic">
               {children}
             </blockquote>
           ),
           a: ({ children, href }) => (
             <a
               href={href}
-              className="text-blue-400 hover:text-blue-300 underline"
+              className="text-term-green hover:text-term-dim underline"
               target="_blank"
               rel="noopener noreferrer"
             >
               {children}
             </a>
           ),
-          hr: () => <hr className="border-zinc-800 my-4" />,
+          hr: () => <hr className="border-term-faint my-4" />,
         }}
       >
         {children}

@@ -33,16 +33,21 @@ class DatabaseProvider {
   /// Default DB path: monorepo-root/data/glyph.db
   ///
   /// Resolution order (GLYPH_DB_PATH env var is checked first in _open):
-  /// 1. Walk up from the executable's directory (Platform.script) to find
-  ///    the monorepo root (marked by the dart_engine/ directory), then
-  ///    append data/glyph.db.
-  /// 2. Hardcoded absolute path as last resort.
-  static String get _defaultDbPath {
+  /// 1. [monorepoRoot] + /data/glyph.db
+  /// 2. Hardcoded absolute path as last resort (inside monorepoRoot).
+  static String get _defaultDbPath => '$monorepoRoot/data/glyph.db';
+
+  /// Monorepo root — the directory containing dart_engine/.
+  ///
+  /// Walks up from the executable's directory (Platform.script), with a
+  /// hardcoded absolute path as last resort. Shared by the database and
+  /// the media folder (data/media/) resolution.
+  static String get monorepoRoot {
     try {
       var dir = File.fromUri(Platform.script).parent;
       for (var i = 0; i < 8; i++) {
         if (Directory('${dir.path}/dart_engine').existsSync()) {
-          return '${dir.path}/data/glyph.db';
+          return dir.path;
         }
         final parent = dir.parent;
         if (parent.path == dir.path) break; // filesystem root reached
@@ -51,7 +56,7 @@ class DatabaseProvider {
     } catch (_) {
       // fall through to the hardcoded path below
     }
-    return '/home/sayantan/Projects/26-dec-2026/Glyph/data/glyph.db';
+    return '/home/sayantan/Projects/26-dec-2026/Glyph';
   }
 
   /// For tests — in-memory database.

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
-/// Skeleton loader widgets — pulsing placeholder blocks matching the OLED theme.
+/// Skeleton loader widgets — pulsing placeholder blocks matching the active theme.
 /// Mirrors React's Skeleton.jsx components.
 
 class Skeleton extends StatefulWidget {
@@ -46,6 +46,7 @@ class _SkeletonState extends State<Skeleton>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.themeColors;
     return AnimatedBuilder(
       animation: _animation,
       builder: (context, child) {
@@ -53,7 +54,7 @@ class _SkeletonState extends State<Skeleton>
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            color: AppColors.zinc800.withValues(alpha: _animation.value),
+            color: colors.surfaceBg.withValues(alpha: _animation.value),
             borderRadius: BorderRadius.circular(widget.borderRadius),
           ),
         );
@@ -68,12 +69,13 @@ class StatCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.themeColors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
       decoration: BoxDecoration(
-        color: AppColors.zinc900.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.zinc800),
+        color: colors.cardBg.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(colors.borderRadius),
+        border: Border.all(color: colors.borderColor, width: colors.borderWidth),
       ),
       child: const Column(
         children: [
@@ -114,7 +116,8 @@ class ActionButtonSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Skeleton(width: double.infinity, height: 56, borderRadius: 8);
+    final colors = context.themeColors;
+    return Skeleton(width: double.infinity, height: 56, borderRadius: colors.borderRadius);
   }
 }
 
@@ -126,12 +129,13 @@ class ChartSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.themeColors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       decoration: BoxDecoration(
-        color: AppColors.zinc900.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.zinc800),
+        color: colors.cardBg.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(colors.borderRadius),
+        border: Border.all(color: colors.borderColor, width: colors.borderWidth),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,17 +155,17 @@ class NoteCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.themeColors;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: AppColors.zinc900.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.zinc800),
+        color: colors.cardBg.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(colors.borderRadius),
+        border: Border.all(color: colors.borderColor, width: colors.borderWidth),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Tags + badge row
           const Row(
             children: [
               Skeleton(width: 64, height: 20),
@@ -172,10 +176,8 @@ class NoteCardSkeleton extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          // Question
           const Skeleton(width: double.infinity, height: 20),
           const SizedBox(height: 12),
-          // Options
           ...List.generate(4, (i) => const Padding(
             padding: EdgeInsets.only(bottom: 6),
             child: Skeleton(width: double.infinity, height: 36),
@@ -209,10 +211,10 @@ class StudyCardSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.themeColors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Tags
         const Row(
           children: [
             Skeleton(width: 64, height: 20),
@@ -221,15 +223,13 @@ class StudyCardSkeleton extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        // Question
         const Skeleton(width: double.infinity, height: 28),
         const SizedBox(height: 8),
         const Skeleton(width: 200, height: 28),
         const SizedBox(height: 24),
-        // Options
-        ...List.generate(4, (i) => const Padding(
-          padding: EdgeInsets.only(bottom: 8),
-          child: Skeleton(width: double.infinity, height: 56, borderRadius: 8),
+        ...List.generate(4, (i) => Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Skeleton(width: double.infinity, height: 56, borderRadius: colors.borderRadius),
         )),
       ],
     );
@@ -244,12 +244,13 @@ class DeckTableSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.themeColors;
     return Column(
       children: List.generate(rows, (i) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           border: Border(
-            bottom: BorderSide(color: AppColors.zinc800, width: 0.5),
+            bottom: BorderSide(color: colors.borderColor, width: colors.borderWidth * 0.8),
           ),
         ),
         child: const Row(

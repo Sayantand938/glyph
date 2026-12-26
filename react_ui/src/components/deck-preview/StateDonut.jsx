@@ -1,9 +1,9 @@
-import { useTheme } from '../../ThemeContext'
 import { cardClass } from './cardClass'
 
 /// Donut chart showing card state distribution (New / Learning / Mature).
+/// Segment colors are chart tokens (see base.css @theme) — intentionally
+/// non-terminal, shared with the Flutter charts.
 export function StateDonut({ stats }) {
-  const theme = useTheme()
   const total = stats.total || 1
   const segments = [
     { label: 'New', value: stats.newCount, color: '#3B82F6' },
@@ -16,8 +16,8 @@ export function StateDonut({ stats }) {
   let offset = 0
 
   return (
-    <div className={`${cardClass(theme)} px-4 py-4`}>
-      <p className="text-xs text-zinc-500 font-medium uppercase tracking-wider mb-3">
+    <div className={`${cardClass()} px-4 py-4`}>
+      <p className="text-xs text-term-green font-medium uppercase tracking-wider mb-3">
         Card States
       </p>
       <div className="flex items-center gap-4">
@@ -60,8 +60,8 @@ export function StateDonut({ stats }) {
                 className="w-2.5 h-2.5 rounded-full shrink-0"
                 style={{ backgroundColor: seg.color }}
               />
-              <span className="text-xs text-zinc-400">
-                {seg.label} <span className="text-zinc-300 font-medium tabular-nums">{seg.value}</span>
+              <span className="text-xs text-term-green">
+                {seg.label} <span className="text-term-green font-medium tabular-nums">{seg.value}</span>
               </span>
             </div>
           ))}

@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'database_provider.dart';
 import 'add_deck_sheet.dart';
 import 'deck_preview_page.dart';
+import 'settings_dialog.dart';
 import 'widgets/header.dart';
 import 'widgets/search_bar.dart';
 import 'widgets/add_button.dart';
@@ -61,18 +62,20 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       body: SafeArea(
-        child: Center(
+        child: Align(
+          alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 768),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AppHeader(onSettingsClick: () {}),
-                  _buildSearchRow(),
-                  Expanded(
-                    child: Padding(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppHeader(
+                        onSettingsClick: () => showSettingsDialog(context)),
+                    _buildSearchRow(),
+                    Padding(
                       padding: const EdgeInsets.only(bottom: 16),
                       child: db == null
                           ? const Center(
@@ -85,8 +88,9 @@ class _HomePageState extends State<HomePage> {
                                 if (_query.isNotEmpty) {
                                   final q = _query.toLowerCase();
                                   decks = decks
-                                      .where((d) =>
-                                          d.deck.name.toLowerCase().contains(q))
+                                      .where((d) => d.deck.name
+                                          .toLowerCase()
+                                          .contains(q))
                                       .toList();
                                 }
                                 return DeckTable(
@@ -98,8 +102,8 @@ class _HomePageState extends State<HomePage> {
                               },
                             ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

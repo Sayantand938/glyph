@@ -75,7 +75,27 @@ export const api = {
   deleteNote: (deckId, noteId) =>
     request(`/api/decks/${deckId}/notes/${noteId}`, { method: 'DELETE' }),
 
-  // ---- Study (FSRS-6) ----
+  // ---- Media (note images — files on disk, paths in the DB) ----
+
+/// Uploads raw image bytes to the server, which saves them to data/media/.
+/// Returns the relative path ('media/<file>') to store on the note.
+uploadImage: async (blob, ext = 'png') => {
+  const res = await fetch(`${API_BASE}/api/media?ext=${ext}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/octet-stream' },
+    body: blob,
+  })
+  const data = await res.json()
+  if (!res.ok) {
+    throw new Error(data.error || `HTTP ${res.status}`)
+  }
+  return data.path
+},
+
+/// Absolute URL for a stored image path — used as <img src>.
+mediaUrl: (path) => `${API_BASE}/${path}`,
+
+// ---- Study (FSRS-6) ----
   getStudySession: (deckId, filter = 'all') =>
     request(`/api/decks/${deckId}/study?filter=${filter}`),
 

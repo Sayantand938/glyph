@@ -47,6 +47,13 @@ class Notes extends Table {
   TextColumn get contentFormat =>
       text().withDefault(const Constant('markdown'))();
 
+  /// Optional image attached to the note.
+  ///
+  /// Stores only the RELATIVE path into the monorepo's data/media/ folder
+  /// (e.g. 'media/a1b2c3.png') — the image bytes live on disk, never as
+  /// blobs in the database. Null when the note has no image.
+  TextColumn get imagePath => text().nullable()();
+
   // ---- FSRS-6 scheduling state ----
 
   /// FSRS card state: 1=learning, 2=review, 3=relearning.

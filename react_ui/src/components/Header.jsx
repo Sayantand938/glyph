@@ -18,12 +18,12 @@ export function Header({ onSettingsClick }) {
   }
 
   return (
-    <header className="flex items-center justify-between py-5 border-b border-zinc-800/60">
+    <header className="flex items-center justify-between py-5 border-b border-term-faint">
       <div className="flex items-center gap-3">
         <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center">
           <CubeIcon className="w-5 h-5 text-black" />
         </div>
-        <span className="text-xl font-bold tracking-tight text-white">
+        <span className="text-xl font-bold tracking-tight text-term-green">
           Glyph
         </span>
       </div>
@@ -31,14 +31,14 @@ export function Header({ onSettingsClick }) {
       <button
         type="button"
         onClick={handleSettingsClick}
-        className="w-11 h-11 flex items-center justify-center rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800/60 transition-colors cursor-pointer"
+        className="icon-btn"
         aria-label="Settings"
       >
         <GearIcon className="w-5 h-5" />
       </button>
 
       {showToast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 rounded-lg bg-zinc-900 border border-zinc-800 text-zinc-400 text-sm shadow-lg">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 px-4 py-2 card text-term-green text-sm">
           Settings coming soon
         </div>
       )}
