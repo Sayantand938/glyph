@@ -234,7 +234,7 @@ function App() {
 
   return (
     <ThemeContext.Provider value={theme}>
-    <div className="h-screen overflow-hidden bg-black text-white flex flex-col items-center relative">
+    <div data-theme={theme} className="h-screen overflow-hidden bg-black text-white flex flex-col items-center relative">
       {/* Background orbs — only in liquid-glass theme */}
       {theme === 'liquid-glass' && (
         <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
