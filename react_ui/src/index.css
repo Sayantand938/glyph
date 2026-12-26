@@ -340,6 +340,13 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   box-shadow: none !important;
 }
 
+[data-theme="neo-brutalism"] input.bg-transparent:focus {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
 [data-theme="neo-brutalism"] input:focus,
 [data-theme="neo-brutalism"] textarea:focus {
   border-color: var(--nb-cyan) !important;
@@ -525,6 +532,15 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   -webkit-backdrop-filter: none !important;
   border: none !important;
   box-shadow: none !important;
+}
+
+[data-theme="liquid-glass"] input.bg-transparent:focus {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 
 /* Liquid Glass: fix solid-bg elements that should be glass */
@@ -844,6 +860,13 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   background-color: transparent !important;
   border: none !important;
   box-shadow: none !important;
+}
+
+[data-theme="terminal"] input.bg-transparent:focus {
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  outline: none !important;
 }
 
 [data-theme="terminal"] input:focus,
