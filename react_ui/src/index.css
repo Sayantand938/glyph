@@ -54,51 +54,24 @@ button:not([class*="w-8"]):not([class*="h-8"]):not([class*="w-7"]):not([class*="
   min-height: 48px;
 }
 
-/* Abstract line pattern — diagonal lines drifting slowly */
-.line-pattern {
-  background: repeating-linear-gradient(
-    45deg,
+/* Animated raindrops — thin streaks falling behind glass */
+.raindrop {
+  position: absolute;
+  top: -5vh;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
     transparent,
-    transparent 40px,
-    rgba(59, 130, 246, 0.12) 40px,
-    rgba(59, 130, 246, 0.12) 41px
+    rgba(147, 197, 253, 0.6),
+    rgba(147, 197, 253, 0.8),
+    transparent
   );
-  animation: line-drift-1 30s linear infinite;
+  animation-name: rain-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
 }
 
-.line-pattern-2 {
-  background: repeating-linear-gradient(
-    -45deg,
-    transparent,
-    transparent 60px,
-    rgba(168, 85, 247, 0.08) 60px,
-    rgba(168, 85, 247, 0.08) 61px
-  );
-  animation: line-drift-2 40s linear infinite reverse;
-}
-
-.line-pattern-3 {
-  background: repeating-linear-gradient(
-    90deg,
-    transparent,
-    transparent 80px,
-    rgba(16, 185, 129, 0.06) 80px,
-    rgba(16, 185, 129, 0.06) 81px
-  );
-  animation: line-drift-3 50s linear infinite;
-}
-
-@keyframes line-drift-1 {
-  from { background-position: 0 0; }
-  to { background-position: 200px 200px; }
-}
-
-@keyframes line-drift-2 {
-  from { background-position: 0 0; }
-  to { background-position: -300px 300px; }
-}
-
-@keyframes line-drift-3 {
-  from { background-position: 0 0; }
-  to { background-position: 400px 0; }
+@keyframes rain-fall {
+  from { transform: translateY(-5vh); }
+  to { transform: translateY(110vh); }
 }

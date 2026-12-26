@@ -226,11 +226,28 @@ function App() {
 
   return (
     <div className="h-screen overflow-hidden bg-black text-white flex flex-col items-center relative">
-      {/* Abstract line pattern — diagonal lines for glassmorphism to frost */}
+      {/* Animated raindrops — streaks falling behind glass */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none" aria-hidden="true">
-        <div className="absolute inset-0 line-pattern" />
-        <div className="absolute inset-0 line-pattern-2" />
-        <div className="absolute inset-0 line-pattern-3" />
+        {Array.from({ length: 40 }, (_, i) => {
+          const left = (i * 37 + 13) % 100
+          const delay = (i * 0.37) % 3
+          const duration = 0.8 + ((i * 0.13) % 0.6)
+          const opacity = 0.08 + ((i * 0.07) % 0.12)
+          const height = 15 + ((i * 11) % 25)
+          return (
+            <div
+              key={i}
+              className="raindrop"
+              style={{
+                left: `${left}%`,
+                height: `${height}px`,
+                opacity,
+                animationDuration: `${duration}s`,
+                animationDelay: `${delay}s`,
+              }}
+            />
+          )
+        })}
       </div>
 
       <div className="w-full max-w-3xl flex flex-col flex-1 min-h-0 px-4 relative z-10">
