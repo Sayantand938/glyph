@@ -1,7 +1,7 @@
 name: flutter_ui
 description: "Glyph — Flutter UI with embedded Drift database."
 publish_to: 'none'
-version: 1.0.4+4
+version: 1.0.5+5
 
 environment:
   sdk: ^3.14.3

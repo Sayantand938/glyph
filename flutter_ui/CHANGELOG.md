@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.4
+## 1.0.5
 
 - **Study header**: stats wrap to second row on narrow screens (was cramped single row)
 - **Swipe gesture**: robust swipe-right detection using drag distance + velocity
