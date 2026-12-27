@@ -6,6 +6,7 @@ import '../widgets/app_icon.dart';
 
 /// Header bar for the study page.
 /// Back button + deck name + inline stats (total · new · due).
+/// On narrow screens, stats wrap to a second row below the title.
 /// The NEW/DUE filter badge lives in the tags row above the question
 /// (StudyCardView), not here.
 class StudyHeader extends StatelessWidget {
@@ -24,15 +25,17 @@ class StudyHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.themeColors;
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 20),
+      padding: const EdgeInsets.symmetric(vertical: 16),
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(color: colors.borderColor, width: colors.borderWidth),
         ),
       ),
-      child: Row(
-        children: [
-          Container(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isNarrow = constraints.maxWidth < 500;
+
+          final backButton = Container(
             decoration: BoxDecoration(
               color: colors.surfaceBg,
               border: Border.all(color: colors.borderColor, width: colors.borderWidth),
@@ -55,45 +58,76 @@ class StudyHeader extends StatelessWidget {
               ),
               tooltip: 'Back',
             ),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              deckName,
-              style: context.textBrand,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          if (stats != null)
-            Row(
-              mainAxisSize: MainAxisSize.min,
+          );
+
+          final title = Text(
+            deckName,
+            style: context.textBrand,
+            overflow: TextOverflow.ellipsis,
+          );
+
+          final statsRow = stats != null
+              ? Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _StatItem(
+                      value: '${stats!.total}',
+                      label: 'total',
+                      valueColor: colors.textPrimary,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text('·', style: TextStyle(color: colors.textMuted)),
+                    ),
+                    _StatItem(
+                      value: '${stats!.newCount}',
+                      label: 'new',
+                      valueColor: colors.textPrimary,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text('·', style: TextStyle(color: colors.textMuted)),
+                    ),
+                    _StatItem(
+                      value: '${stats!.dueCount}',
+                      label: 'due',
+                      valueColor: colors.textPrimary,
+                    ),
+                  ],
+                )
+              : null;
+
+          if (isNarrow && statsRow != null) {
+            // Narrow: title row, then stats on a second row
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _StatItem(
-                  value: '${stats!.total}',
-                  label: 'total',
-                  valueColor: colors.textPrimary,
+                Row(
+                  children: [
+                    backButton,
+                    const SizedBox(width: 12),
+                    Expanded(child: title),
+                  ],
                 ),
+                const SizedBox(height: 8),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text('·', style: TextStyle(color: colors.textMuted)),
-                ),
-                _StatItem(
-                  value: '${stats!.newCount}',
-                  label: 'new',
-                  valueColor: colors.textPrimary,
-                ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text('·', style: TextStyle(color: colors.textMuted)),
-                ),
-                _StatItem(
-                  value: '${stats!.dueCount}',
-                  label: 'due',
-                  valueColor: colors.textPrimary,
+                  padding: const EdgeInsets.only(left: 56), // align with title
+                  child: statsRow,
                 ),
               ],
-            ),
-        ],
+            );
+          }
+
+          // Wide: single row with stats on the right
+          return Row(
+            children: [
+              backButton,
+              const SizedBox(width: 12),
+              Expanded(child: title),
+              if (statsRow != null) statsRow,
+            ],
+          );
+        },
       ),
     );
   }
