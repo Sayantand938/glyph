@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme_colors.dart';
@@ -6,7 +5,7 @@ import 'app_theme_colors.dart';
 /// Material 3 theme built from theme-aware [AppThemeColors].
 /// Rebuilt whenever the active theme mode changes.
 ThemeData buildAppTheme(AppThemeColors colors) {
-  final mono = GoogleFonts.jetBrainsMono();
+  const mono = TextStyle(fontFamily: 'JetBrainsMono');
   final radius = BorderRadius.circular(colors.borderRadius);
   final textTheme = TextTheme(
     bodyLarge: mono.copyWith(fontSize: 14, color: colors.textPrimary),
