@@ -30,9 +30,12 @@ class AddButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(colors.borderRadius),
           side: BorderSide(color: colors.borderColor, width: colors.borderWidth),
         ),
-        fixedSize: const Size(44, 44),
+        // Width fixed at 44; height intentionally NOT fixed — the home
+        // search row uses CrossAxisAlignment.stretch so this button matches
+        // the TextField's height exactly (was fixedSize 44x44, which left
+        // the button visibly shorter and floating centered next to the
+        // taller search field).
         minimumSize: const Size(44, 44),
-        maximumSize: const Size(44, 44),
         padding: EdgeInsets.zero,
       ),
       tooltip: tooltip,

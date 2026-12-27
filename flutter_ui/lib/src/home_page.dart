@@ -116,6 +116,9 @@ class _HomePageState extends State<HomePage> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
       child: Row(
+        // Stretch so the AddButton matches the search field's height
+        // instead of floating centered next to it.
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
             child: AppSearchBar(

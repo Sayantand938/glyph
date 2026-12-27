@@ -10,7 +10,7 @@ export function SearchBar({ value, onChange, placeholder = 'Search...' }) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="input pl-10 pr-4 py-3 text-sm"
+        className="input h-12 pl-10 pr-4 py-3 text-sm"
       />
     </div>
   )
