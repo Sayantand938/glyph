@@ -5,6 +5,11 @@ All notable changes to Glyph will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.6] - 2026-12-27
+
+### Added
+- **Retention rate stat card** — added as 6th card in deck preview stats row (was only in Performance panel). Shows percentage with color coding (green ≥60%, red <60%). Grid is now 3+3 on mobile, 6-in-a-row on desktop
+
 ## [1.0.5] - 2026-12-27
 
 ### Fixed

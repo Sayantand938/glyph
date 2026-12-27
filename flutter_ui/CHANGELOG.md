@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.6
+
+- **Retention rate stat card**: added as 6th card in deck preview (3+3 grid on mobile, 6-in-a-row on desktop)
+
 ## 1.0.5
 
 - **Study header**: stats wrap to second row on narrow screens (was cramped single row)

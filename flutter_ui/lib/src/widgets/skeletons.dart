@@ -105,6 +105,8 @@ class StatCardsSkeleton extends StatelessWidget {
         Expanded(child: StatCardSkeleton()),
         SizedBox(width: 12),
         Expanded(child: StatCardSkeleton()),
+        SizedBox(width: 12),
+        Expanded(child: StatCardSkeleton()),
       ],
     );
   }
