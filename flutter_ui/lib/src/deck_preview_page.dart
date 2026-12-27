@@ -246,23 +246,37 @@ class _DeckPreviewPageState extends State<DeckPreviewPage> {
 
   Widget _buildCharts() {
     final s = _stats!;
-    return Column(
-      children: [
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(child: StateDonutChart(stats: s)),
-              const SizedBox(width: 16),
-              Expanded(child: PerformancePanel(stats: s)),
-            ],
-          ),
-        ),
-        const SizedBox(height: 16),
-        ReviewsBarChart(data: s.reviewsPerDay),
-        const SizedBox(height: 16),
-        DueForecastChart(data: s.dueForecast),
-      ],
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isNarrow = constraints.maxWidth < 500;
+
+        final donut = StateDonutChart(stats: s);
+        final performance = PerformancePanel(stats: s);
+
+        return Column(
+          children: [
+            if (isNarrow) ...[
+              donut,
+              const SizedBox(height: 16),
+              performance,
+            ] else
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: donut),
+                    const SizedBox(width: 16),
+                    Expanded(child: performance),
+                  ],
+                ),
+              ),
+            const SizedBox(height: 16),
+            ReviewsBarChart(data: s.reviewsPerDay, isNarrow: isNarrow),
+            const SizedBox(height: 16),
+            DueForecastChart(data: s.dueForecast),
+          ],
+        );
+      },
     );
   }
 }
