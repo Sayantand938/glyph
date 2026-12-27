@@ -112,7 +112,13 @@ class StudyOptionButton extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: MarkdownText(
-                    data: label.toUpperCase(),
+                    // Never case-transform option content: labels can contain
+                    // LaTeX (e.g. $\frac{1}{2}$) and uppercasing corrupts the
+                    // commands (\frac -> \FRAC is invalid, math fails to parse
+                    // and renders as raw red source). React had the same bug
+                    // via .btn's text-transform: uppercase — fixed there with
+                    // normal-case on the content span.
+                    data: label,
                     // React .btn: font-weight 700 + letter-spacing 0.1em (1.6px)
                     style: context.textBody.copyWith(
                       color: textColor,

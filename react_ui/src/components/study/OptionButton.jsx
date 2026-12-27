@@ -44,7 +44,10 @@ export function OptionButton({
       >
         {index}
       </span>
-      <span className="text-sm text-term-green flex-1">
+      {/* normal-case: .btn sets text-transform: uppercase, which would
+          visually corrupt rendered math (KaTeX glyphs) and plain option
+          text. Content must never be case-transformed. */}
+      <span className="text-sm text-term-green flex-1 normal-case">
         <MarkdownText>{option}</MarkdownText>
       </span>
       {/* Feedback icon */}
