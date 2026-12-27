@@ -376,18 +376,18 @@ packages:
     dependency: "direct main"
     description:
       name: marionette_flutter
-      sha256: e47659c461f683efebc7cac75159924314604c3bc9067c985751ab61d7300215
+      sha256: "89090683cd744cca708c470086750636b9f41984769ebe7aded4c628f1cf678c"
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.0"
+    version: "1.1.0"
   marionette_material:
     dependency: "direct main"
     description:
       name: marionette_material
-      sha256: "3896edd629960888be6a1896b6b116a1c1fd03b98ada47db9f265dae3e2b3759"
+      sha256: "2c752b3b985471a9f0cb8edd3dcc147200ad1e855742f714025ef39adbf5b935"
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.0"
+    version: "1.1.0"
   markdown:
     dependency: transitive
     description:
