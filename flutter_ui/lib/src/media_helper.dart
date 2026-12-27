@@ -3,20 +3,23 @@ import 'dart:math';
 
 import 'database_provider.dart';
 
-/// Media folder helpers — note images live in `<monorepoRoot>/data/media/`
+/// Media folder helpers — note images live in `<dataDir>/media/`
 /// and the notes table stores only the relative path (`media/<file>`).
+///
+/// On desktop, dataDir is the monorepo's `data/` (shared with dart_server).
+/// On mobile, it's the app's documents directory.
 ///
 /// The dart_server resolves the same folder as a sibling of the database
 /// file, so both clients agree on paths. React uploads bytes over HTTP;
 /// Flutter writes files directly.
 class MediaHelper {
-  /// The data/media/ directory (created on demand when saving).
-  static Directory get mediaDir =>
-      Directory('${DatabaseProvider.monorepoRoot}/data/media');
+  /// The media/ directory (created on demand when saving).
+  static Future<Directory> get mediaDir async =>
+      Directory('${await DatabaseProvider.dataDir()}/media');
 
   /// Resolves a stored relative path (`media/<file>`) to an absolute path.
-  static String resolveMediaPath(String relativePath) =>
-      '${DatabaseProvider.monorepoRoot}/data/$relativePath';
+  static Future<String> resolveMediaPath(String relativePath) async =>
+      '${await DatabaseProvider.dataDir()}/$relativePath';
 
   /// Short unique file stem: time-ordered + random suffix (same scheme
   /// as the dart_server's upload handler).
@@ -26,7 +29,7 @@ class MediaHelper {
     return '$time$rand';
   }
 
-  /// Reads an image from the system clipboard and saves it to data/media/.
+  /// Reads an image from the system clipboard and saves it to media/.
   /// Returns the relative path (`media/<file>`), or null when the
   /// clipboard holds no image.
   ///
@@ -75,9 +78,10 @@ class MediaHelper {
 
     if (bytes == null || bytes.isEmpty) return null;
 
-    await mediaDir.create(recursive: true);
+    final dir = await mediaDir;
+    await dir.create(recursive: true);
     final name = '${_fileStem()}.$ext';
-    await File('${mediaDir.path}/$name').writeAsBytes(bytes, flush: true);
+    await File('${dir.path}/$name').writeAsBytes(bytes, flush: true);
     return 'media/$name';
   }
 }

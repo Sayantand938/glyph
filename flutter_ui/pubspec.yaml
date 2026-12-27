@@ -1,7 +1,7 @@
 name: flutter_ui
 description: "Glyph — Flutter UI with embedded Drift database."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.2+2
 
 environment:
   sdk: ^3.14.3
@@ -19,8 +19,8 @@ dependencies:
   # Embedded SQLite for Flutter (native libs for all platforms)
   sqlite3_flutter_libs: ^0.5.0
 
-  # JetBrains Mono font
-  google_fonts: ^6.2.0
+  # Platform-specific directories (Android documents dir, etc.)
+  path_provider: ^2.1.5
 
   # File picker for import/export
   file_selector: ^1.0.3
@@ -43,3 +43,12 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icons/
+  fonts:
+    - family: JetBrainsMono
+      fonts:
+        - asset: assets/fonts/JetBrainsMono-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/JetBrainsMono-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/JetBrainsMono-Bold.ttf
+          weight: 700

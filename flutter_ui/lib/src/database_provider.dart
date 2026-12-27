@@ -1,17 +1,22 @@
 import 'dart:io';
 
 import 'package:dart_engine/dart_engine.dart';
+import 'package:path_provider/path_provider.dart';
 
 /// Singleton provider for the embedded Glyph database.
 ///
-/// Both the Flutter app and dart_server share the same SQLite file
-/// at the monorepo's `data/glyph.db`. Override with the
-/// `GLYPH_DB_PATH` environment variable if needed.
+/// On desktop (Linux/macOS/Windows), the database lives at the monorepo's
+/// `data/glyph.db` so dart_server and Flutter share the same file.
+/// On mobile (Android/iOS), it lives in the app's documents directory
+/// since there is no monorepo and the install location is read-only.
+///
+/// Override with the `GLYPH_DB_PATH` environment variable if needed.
 ///
 /// For testing skeleton loaders: set GLYPH_SLOW_MS env var (e.g. 3000)
 /// to add artificial delay before the database is ready.
 class DatabaseProvider {
   static GlyphDatabase? _instance;
+  static String? _dataDir;
 
   static Future<GlyphDatabase> get instance async {
     if (_instance != null) return _instance!;
@@ -26,22 +31,34 @@ class DatabaseProvider {
       await Future.delayed(Duration(milliseconds: slowMs));
     }
 
-    final dbPath = Platform.environment['GLYPH_DB_PATH'] ?? _defaultDbPath;
+    final dbPath = Platform.environment['GLYPH_DB_PATH'] ?? await _defaultDbPath();
     return GlyphDatabase(dbPath);
   }
 
-  /// Default DB path: monorepo-root/data/glyph.db
+  /// Default DB path — platform-specific.
+  static Future<String> _defaultDbPath() async {
+    final dir = await dataDir();
+    return '$dir/glyph.db';
+  }
+
+  /// The directory where app data (database, media) lives.
   ///
-  /// Resolution order (GLYPH_DB_PATH env var is checked first in _open):
-  /// 1. [monorepoRoot] + /data/glyph.db
-  /// 2. Hardcoded absolute path as last resort (inside monorepoRoot).
-  static String get _defaultDbPath => '$monorepoRoot/data/glyph.db';
+  /// - Mobile (Android/iOS): app's documents directory (writable, persistent)
+  /// - Desktop: monorepo `data/` directory (shared with dart_server)
+  static Future<String> dataDir() async {
+    if (_dataDir != null) return _dataDir!;
+
+    if (Platform.isAndroid || Platform.isIOS) {
+      final docs = await getApplicationDocumentsDirectory();
+      _dataDir = '${docs.path}/glyph';
+    } else {
+      _dataDir = '$monorepoRoot/data';
+    }
+    return _dataDir!;
+  }
 
   /// Monorepo root — the directory containing dart_engine/.
-  ///
-  /// Walks up from the executable's directory (Platform.script), with a
-  /// hardcoded absolute path as last resort. Shared by the database and
-  /// the media folder (data/media/) resolution.
+  /// Desktop only; walks up from the executable's directory.
   static String get monorepoRoot {
     try {
       var dir = File.fromUri(Platform.script).parent;

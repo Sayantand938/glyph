@@ -1,4 +1,3 @@
-import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_theme_colors.dart';
@@ -13,7 +12,7 @@ extension AppThemeContext on BuildContext {
   // ---- Text styles ----
 
   TextStyle _mono(TextStyle base) {
-    return GoogleFonts.jetBrainsMono().merge(base);
+    return const TextStyle(fontFamily: 'JetBrainsMono').merge(base);
   }
 
   TextStyle get textBrand => _mono(TextStyle(
