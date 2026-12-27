@@ -7,6 +7,22 @@
    Mirrors Flutter's central buildAppTheme() approach.
    ============================================================ */
 
+/* ---- CRT scanlines + subtle flicker ---- */
+[data-theme="terminal"]::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 1px,
+    rgba(0, 0, 0, 0.25) 1px,
+    rgba(0, 0, 0, 0.25) 3px
+  );
+}
+
 /* ---- Screen glow vignette ---- */
 [data-theme="terminal"]::before {
   content: '';

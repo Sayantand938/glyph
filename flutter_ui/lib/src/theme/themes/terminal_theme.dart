@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app_theme_colors.dart';
 
-/// Terminal theme — green phosphor CRT, monospace, zero radius.
+/// Terminal theme — green phosphor CRT, scanlines, monospace, zero radius.
 ///
 /// Ported from React: react_ui/src/styles/themes/terminal.css + terminal-components.css
 ///
