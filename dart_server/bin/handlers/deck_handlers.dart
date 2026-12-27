@@ -22,7 +22,7 @@ Future<Response> listDecksHandler(Request req) async {
 
 Future<Response> createDeckHandler(Request req) async {
   final body = await readJsonBody(req);
-  final name = body['name'] as String?;
+  final name = readStr(body, 'name');
 
   if (name == null || name.trim().isEmpty) {
     return errorResponse('Field "name" is required and must be non-empty.');
@@ -47,7 +47,7 @@ Future<Response> updateDeckHandler(Request req) async {
   if (id == null) return errorResponse('Invalid deck id.');
 
   final body = await readJsonBody(req);
-  final name = body['name'] as String?;
+  final name = readStr(body, 'name');
   if (name == null || name.trim().isEmpty) {
     return errorResponse('Field "name" is required and must be non-empty.');
   }

@@ -30,9 +30,9 @@ Future<Response> reviewCardHandler(Request req) async {
   if (deckId == null) return errorResponse('Invalid deck id.');
 
   final body = await readJsonBody(req);
-  final noteId = body['noteId'] as int?;
-  final selectedOption = body['selectedOption'] as int?;
-  final reviewDurationMs = body['reviewDurationMs'] as int?;
+  final noteId = readInt(body, 'noteId');
+  final selectedOption = readInt(body, 'selectedOption');
+  final reviewDurationMs = readInt(body, 'reviewDurationMs');
 
   if (noteId == null) return errorResponse('Field "noteId" is required.');
   if (selectedOption == null || selectedOption < 1 || selectedOption > 4) {

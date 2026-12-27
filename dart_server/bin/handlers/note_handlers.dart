@@ -24,12 +24,12 @@ Future<Response> createNoteHandler(Request req) async {
 
   final body = await readJsonBody(req);
 
-  final question = body['question'] as String?;
-  final option1 = body['option1'] as String?;
-  final option2 = body['option2'] as String?;
-  final option3 = body['option3'] as String?;
-  final option4 = body['option4'] as String?;
-  final answer = body['answer'] as int?;
+  final question = readStr(body, 'question');
+  final option1 = readStr(body, 'option1');
+  final option2 = readStr(body, 'option2');
+  final option3 = readStr(body, 'option3');
+  final option4 = readStr(body, 'option4');
+  final answer = readInt(body, 'answer');
 
   if (question == null || question.trim().isEmpty) {
     return errorResponse('Field "question" is required.');
@@ -52,10 +52,10 @@ Future<Response> createNoteHandler(Request req) async {
     option3: option3,
     option4: option4,
     answer: answer,
-    explanation: body['explanation'] as String?,
-    tags: body['tags'] as String?,
-    contentFormat: body['contentFormat'] as String? ?? 'markdown',
-    imagePath: body['imagePath'] as String?,
+    explanation: readStr(body, 'explanation'),
+    tags: readStr(body, 'tags'),
+    contentFormat: readStr(body, 'contentFormat') ?? 'markdown',
+    imagePath: readStr(body, 'imagePath'),
   );
   final note = await db.getNoteById(id);
   return jsonResponse(noteToJson(note!), status: 201);
@@ -84,7 +84,7 @@ Future<Response> updateNoteHandler(Request req) async {
   }
 
   final body = await readJsonBody(req);
-  final answer = body['answer'] as int?;
+  final answer = readInt(body, 'answer');
 
   if (answer != null && (answer < 1 || answer > 4)) {
     return errorResponse('Field "answer" must be between 1 and 4.');
@@ -92,16 +92,16 @@ Future<Response> updateNoteHandler(Request req) async {
 
   final updated = await db.updateNote(
     noteId,
-    question: body['question'] as String?,
-    option1: body['option1'] as String?,
-    option2: body['option2'] as String?,
-    option3: body['option3'] as String?,
-    option4: body['option4'] as String?,
+    question: readStr(body, 'question'),
+    option1: readStr(body, 'option1'),
+    option2: readStr(body, 'option2'),
+    option3: readStr(body, 'option3'),
+    option4: readStr(body, 'option4'),
     answer: answer,
-    explanation: body['explanation'] as String?,
-    tags: body['tags'] as String?,
-    contentFormat: body['contentFormat'] as String?,
-    imagePath: body['imagePath'] as String?,
+    explanation: readStr(body, 'explanation'),
+    tags: readStr(body, 'tags'),
+    contentFormat: readStr(body, 'contentFormat'),
+    imagePath: readStr(body, 'imagePath'),
   );
   if (!updated) return errorResponse('Note not found.', status: 404);
 
@@ -131,8 +131,8 @@ Future<Response> restoreFsrsHandler(Request req) async {
   }
 
   final body = await readJsonBody(req);
-  final fsrsState = body['fsrsState'] as int?;
-  final fsrsDueStr = body['fsrsDue'] as String?;
+  final fsrsState = readInt(body, 'fsrsState');
+  final fsrsDueStr = readStr(body, 'fsrsDue');
 
   if (fsrsState == null || fsrsDueStr == null) {
     return errorResponse('Fields fsrsState and fsrsDue are required.');
@@ -141,7 +141,7 @@ Future<Response> restoreFsrsHandler(Request req) async {
   final fsrsDue = DateTime.tryParse(fsrsDueStr);
   if (fsrsDue == null) return errorResponse('Invalid fsrsDue format.');
 
-  final fsrsLastReviewStr = body['fsrsLastReview'] as String?;
+  final fsrsLastReviewStr = readStr(body, 'fsrsLastReview');
   final fsrsLastReview = fsrsLastReviewStr != null
       ? DateTime.tryParse(fsrsLastReviewStr)
       : null;
@@ -149,9 +149,9 @@ Future<Response> restoreFsrsHandler(Request req) async {
   final ok = await db.restoreNoteFsrsState(
     noteId,
     fsrsState: fsrsState,
-    fsrsStep: body['fsrsStep'] as int?,
-    fsrsStability: (body['fsrsStability'] as num?)?.toDouble(),
-    fsrsDifficulty: (body['fsrsDifficulty'] as num?)?.toDouble(),
+    fsrsStep: readInt(body, 'fsrsStep'),
+    fsrsStability: readDouble(body, 'fsrsStability'),
+    fsrsDifficulty: readDouble(body, 'fsrsDifficulty'),
     fsrsDue: fsrsDue,
     fsrsLastReview: fsrsLastReview,
   );

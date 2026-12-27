@@ -6,12 +6,13 @@ import 'package:shelf/shelf.dart';
 import 'package:shelf_router/shelf_router.dart';
 
 /// Shared database instance — initialized in main() before the server starts.
-late final GlyphDatabase db;
+/// Plain `late` (not `late final`) so tests can inject an in-memory database.
+late GlyphDatabase db;
 
 /// Media folder for note images — sibling of the database file
 /// (data/media/). Initialized in main(); image bytes live here on disk,
 /// the notes table stores only the relative path (`media/<file>`).
-late final Directory mediaDir;
+late Directory mediaDir;
 
 // ---- JSON helpers ----
 
@@ -57,10 +58,33 @@ Future<Map<String, dynamic>> readJsonBody(Request req) async {
   try {
     final body = await req.readAsString();
     if (body.isEmpty) return {};
-    return jsonDecode(body) as Map<String, dynamic>;
+    final decoded = jsonDecode(body);
+    // A JSON body that isn't an object (e.g. an array) reads as empty
+    // rather than throwing a TypeError that escapes as a 500.
+    return decoded is Map<String, dynamic> ? decoded : {};
   } on FormatException {
     return {};
   }
+}
+
+/// Safe JSON field readers — a wrong-typed field reads as null (absent)
+/// instead of throwing a type-cast TypeError that escapes as a 500.
+/// Required-field validation in the handlers turns null into a 400.
+String? readStr(Map<String, dynamic> body, String key) {
+  final v = body[key];
+  return v is String ? v : null;
+}
+
+int? readInt(Map<String, dynamic> body, String key) {
+  final v = body[key];
+  if (v is int) return v;
+  if (v is num && v == v.truncateToDouble()) return v.toInt();
+  return null;
+}
+
+double? readDouble(Map<String, dynamic> body, String key) {
+  final v = body[key];
+  return v is num ? v.toDouble() : null;
 }
 
 Response jsonResponse(Object body, {int status = 200}) {

@@ -28,12 +28,12 @@ Future<Response> createReviewLogHandler(Request req) async {
   if (deckId == null) return errorResponse('Invalid deck id.');
 
   final body = await readJsonBody(req);
-  final noteId = body['noteId'] as int?;
-  final rating = body['rating'] as int?;
-  final reviewedAtStr = body['reviewedAt'] as String?;
-  final reviewDurationMs = body['reviewDurationMs'] as int?;
-  final stateBefore = body['stateBefore'] as int?;
-  final stateAfter = body['stateAfter'] as int?;
+  final noteId = readInt(body, 'noteId');
+  final rating = readInt(body, 'rating');
+  final reviewedAtStr = readStr(body, 'reviewedAt');
+  final reviewDurationMs = readInt(body, 'reviewDurationMs');
+  final stateBefore = readInt(body, 'stateBefore');
+  final stateAfter = readInt(body, 'stateAfter');
 
   if (noteId == null || rating == null || reviewedAtStr == null ||
       stateBefore == null || stateAfter == null) {
