@@ -5,6 +5,11 @@ All notable changes to Glyph will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.8] - 2026-12-27
+
+### Changed
+- **Browse card**: state badge (NEW/LEARNING/MATURE) now flows **inline with tags** in the same Wrap — appears as just another tag pill instead of a separate element on the right
+
 ## [1.0.7] - 2026-12-27
 
 ### Fixed

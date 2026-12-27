@@ -43,7 +43,7 @@ class BrowseNoteCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Top row: tags + state badge + kebab menu
+          // Top row: tags + state badge (inline) + kebab menu
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -51,13 +51,12 @@ class BrowseNoteCard extends StatelessWidget {
                 child: Wrap(
                   spacing: 6,
                   runSpacing: 6,
-                  children: tags
-                      .map((tag) => TagPill(label: tag, fontSize: 14))
-                      .toList(),
+                  children: [
+                    ...tags.map((tag) => TagPill(label: tag, fontSize: 14)),
+                    NoteStateBadge(note: note),
+                  ],
                 ),
               ),
-              const SizedBox(width: 8),
-              NoteStateBadge(note: note),
               const SizedBox(width: 8),
               PopupMenuButton<String>(
                 icon: AppIcon(AppIconName.kebab, size: 16, color: colors.textPrimary),

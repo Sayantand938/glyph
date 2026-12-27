@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8
+
+- **Browse card**: state badge flows inline with tags (same Wrap) — looks like a tag pill
+
 ## 1.0.7
 
 - **Browse card**: state badge + kebab menu align to top of card (CrossAxisAlignment.start)
