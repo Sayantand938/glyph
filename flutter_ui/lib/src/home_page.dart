@@ -115,22 +115,26 @@ class _HomePageState extends State<HomePage> {
   Widget _buildSearchRow() {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Row(
-        // Stretch so the AddButton matches the search field's height
-        // instead of floating centered next to it.
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: AppSearchBar(
-              controller: _searchController,
-              onChanged: _onSearchChanged,
+      // IntrinsicHeight gives the Row a bounded height (this row lives
+      // inside a SingleChildScrollView, where plain
+      // CrossAxisAlignment.stretch forced an infinite height and broke
+      // layout). Stretch then makes the AddButton match the TextField.
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: AppSearchBar(
+                controller: _searchController,
+                onChanged: _onSearchChanged,
+              ),
             ),
-          ),
-          const SizedBox(width: 12),
-          AddButton(
-            onPressed: () => showAddDeckSheet(context),
-          ),
-        ],
+            const SizedBox(width: 12),
+            AddButton(
+              onPressed: () => showAddDeckSheet(context),
+            ),
+          ],
+        ),
       ),
     );
   }

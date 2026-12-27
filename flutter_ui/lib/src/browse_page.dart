@@ -237,30 +237,34 @@ class _BrowsePageState extends State<BrowsePage> {
   Widget _buildSearchBar(BuildContext context, AppThemeColors colors) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
-      child: Row(
-        // Stretch so the AddButton matches the search field's height.
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(
-            child: TextField(
-              controller: _searchController,
-              style: context.textBody,
-              decoration: InputDecoration(
-                hintText: 'Search notes...',
-                prefixIcon: Padding(
-                  padding: const EdgeInsets.only(left: 12, right: 8),
-                  child: AppIcon(AppIconName.search, size: 16, color: colors.textMuted),
+      // IntrinsicHeight bounds the Row's height (scrollable ancestor
+      // would otherwise let stretch force an infinite height); stretch
+      // then makes the AddButton match the TextField's height.
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _searchController,
+                style: context.textBody,
+                decoration: InputDecoration(
+                  hintText: 'Search notes...',
+                  prefixIcon: Padding(
+                    padding: const EdgeInsets.only(left: 12, right: 8),
+                    child: AppIcon(AppIconName.search, size: 16, color: colors.textMuted),
+                  ),
+                  prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 16),
                 ),
-                prefixIconConstraints: const BoxConstraints(minWidth: 36, minHeight: 16),
               ),
             ),
-          ),
-          const SizedBox(width: 12),
-          AddButton(
-            onPressed: _handleAddNote,
-            tooltip: 'Add note',
-          ),
-        ],
+            const SizedBox(width: 12),
+            AddButton(
+              onPressed: _handleAddNote,
+              tooltip: 'Add note',
+            ),
+          ],
+        ),
       ),
     );
   }
