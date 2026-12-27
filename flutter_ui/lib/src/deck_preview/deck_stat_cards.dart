@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 
-/// Grid of 5 stat cards: Total, New, Learning, Due, Mature.
-/// Wide screens: single row of 5. Narrow screens: 3+2 wrapped grid.
+/// Grid of 6 stat cards: Total, New, Learning, Due, Mature, Retention.
+/// Wide screens: single row of 6. Narrow screens: 3+3 grid.
 class DeckStatCards extends StatelessWidget {
   final DeckDetailedStats stats;
 
@@ -13,12 +13,16 @@ class DeckStatCards extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.themeColors;
+    final rate = stats.retentionRate;
+    final rateColor = rate >= 60 ? colors.textPrimary : colors.accentError;
+
     final cards = [
-      ('Total', stats.total, colors.textPrimary),
-      ('New', stats.newCount, colors.textPrimary),
-      ('Learning', stats.learningCount, colors.textPrimary),
-      ('Due', stats.dueCount, colors.textPrimary),
-      ('Mature', stats.reviewCount, colors.textPrimary),
+      ('Total', '${stats.total}', colors.textPrimary),
+      ('New', '${stats.newCount}', colors.textPrimary),
+      ('Learning', '${stats.learningCount}', colors.textPrimary),
+      ('Due', '${stats.dueCount}', colors.textPrimary),
+      ('Mature', '${stats.reviewCount}', colors.textPrimary),
+      ('Retention', '${rate.toStringAsFixed(0)}%', rateColor),
     ];
 
     return LayoutBuilder(
@@ -26,7 +30,7 @@ class DeckStatCards extends StatelessWidget {
         final isNarrow = constraints.maxWidth < 500;
 
         if (isNarrow) {
-          // 3 + 2 grid on narrow screens
+          // 3 + 3 grid on narrow screens
           return Column(
             children: [
               Row(
@@ -34,17 +38,13 @@ class DeckStatCards extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Row(
-                children: [
-                  ...cards.skip(3).map((c) => _buildCard(context, c, colors)),
-                  // Spacer to align 2 cards with the 3-col grid above
-                  Expanded(child: const SizedBox.shrink()),
-                ],
+                children: cards.skip(3).map((c) => _buildCard(context, c, colors)).toList(),
               ),
             ],
           );
         }
 
-        // Single row of 5 on wide screens
+        // Single row of 6 on wide screens
         return Row(
           children: cards.map((c) => _buildCard(context, c, colors)).toList(),
         );
@@ -52,7 +52,7 @@ class DeckStatCards extends StatelessWidget {
     );
   }
 
-  Widget _buildCard(BuildContext context, (String, int, Color) c, AppThemeColors colors) {
+  Widget _buildCard(BuildContext context, (String, String, Color) c, AppThemeColors colors) {
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -67,7 +67,7 @@ class DeckStatCards extends StatelessWidget {
           child: Column(
             children: [
               Text(
-                '${c.$2}',
+                c.$2,
                 style: context.textBody.copyWith(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
