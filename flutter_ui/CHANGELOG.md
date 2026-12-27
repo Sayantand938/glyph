@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.3
+
+- **Mobile layout fixes** for deck preview page
+  - Stat cards: responsive 3+2 grid on narrow screens (was 5-in-a-row with text wrapping)
+  - Charts: donut + performance stack vertically on mobile
+  - Donut chart: legend wraps below chart on very narrow screens
+  - Reviews chart: 7 days on mobile (was 14), larger labels
+  - Due forecast: larger day labels on mobile
+
 ## 1.0.2
 
 - **Fix Android database path**: use `getApplicationDocumentsDirectory()` on mobile instead of hardcoded `/home/...` path

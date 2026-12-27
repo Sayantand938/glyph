@@ -42,11 +42,14 @@ class StateDonutChart extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              SizedBox(
-                width: 100,
-                height: 100,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final isNarrow = constraints.maxWidth < 300;
+              final donutSize = isNarrow ? 80.0 : 100.0;
+
+              final donut = SizedBox(
+                width: donutSize,
+                height: donutSize,
                 child: CustomPaint(
                   painter: _DonutPainter(
                     segments: segments
@@ -57,45 +60,61 @@ class StateDonutChart extends StatelessWidget {
                     textStyle: context.textBody,
                   ),
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: segments.map((s) {
-                    return Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 10,
-                            height: 10,
-                            decoration: BoxDecoration(
-                              color: s.$3,
-                              shape: BoxShape.rectangle,
-                              borderRadius: BorderRadius.zero,
-                            ),
+              );
+
+              final legend = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: segments.map((s) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Row(
+                      children: [
+                        Container(
+                          width: 10,
+                          height: 10,
+                          decoration: BoxDecoration(
+                            color: s.$3,
+                            shape: BoxShape.rectangle,
+                            borderRadius: BorderRadius.zero,
                           ),
-                          const SizedBox(width: 8),
-                          Text(
-                            '${s.$1} ',
-                            style: context.textBody.copyWith(fontSize: 12),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${s.$1} ',
+                          style: context.textBody.copyWith(fontSize: 12),
+                        ),
+                        Text(
+                          '${s.$2}',
+                          style: context.textBody.copyWith(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                            color: colors.textPrimary,
                           ),
-                          Text(
-                            '${s.$2}',
-                            style: context.textBody.copyWith(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
-                              color: colors.textPrimary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-            ],
+                        ),
+                      ],
+                    ),
+                  );
+                }).toList(),
+              );
+
+              if (isNarrow) {
+                return Column(
+                  children: [
+                    donut,
+                    const SizedBox(height: 12),
+                    legend,
+                  ],
+                );
+              }
+
+              return Row(
+                children: [
+                  donut,
+                  const SizedBox(width: 16),
+                  Expanded(child: legend),
+                ],
+              );
+            },
           ),
         ],
       ),
