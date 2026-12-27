@@ -109,7 +109,16 @@ class _AppIconState extends State<AppIcon> {
       return;
     }
 
-    final raw = await bundle.loadString(widget.name.assetPath);
+    final String raw;
+    try {
+      raw = await bundle.loadString(widget.name.assetPath);
+    } catch (e) {
+      // Missing/empty asset (e.g. stale bundle after an icon was added —
+      // needs a FULL restart, not hot restart). Fail gracefully: keep the
+      // sized placeholder instead of an unhandled async exception.
+      debugPrint('AppIcon: failed to load ${widget.name.assetPath}: $e');
+      return;
+    }
 
     // Replace #FFFFFF (and lowercase variant) with the target color.
     // This tints the SVG at the source level — no ColorFilter needed.
