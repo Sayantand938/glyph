@@ -46,6 +46,7 @@ class _StudyPageState extends State<StudyPage> {
   int _reviewedCount = 0;
   DateTime? _cardStartTime;
   double? _swipeStartX;
+  double? _swipeCurrentX;
 
   @override
   void initState() {
@@ -183,12 +184,26 @@ class _StudyPageState extends State<StudyPage> {
 
   void _handleHorizontalDragEnd(DragEndDetails details) {
     if (!_answered || _swipeStartX == null) return;
-    if (details.velocity.pixelsPerSecond.dx > 500) _handleNext();
+    // Swipe RIGHT → next card. Use both drag distance and velocity
+    // for reliable detection (velocity alone can be inconsistent).
+    final deltaX = (_swipeCurrentX ?? _swipeStartX!) - _swipeStartX!;
+    final velocityX = details.velocity.pixelsPerSecond.dx;
+    // Swipe right: positive delta (finger moved right) with sufficient
+    // distance (>80px) or fast velocity (>300 px/s)
+    if (deltaX > 80 || (deltaX > 40 && velocityX > 300)) {
+      _handleNext();
+    }
     _swipeStartX = null;
+    _swipeCurrentX = null;
   }
 
   void _handleHorizontalDragStart(DragStartDetails details) {
     _swipeStartX = details.globalPosition.dx;
+    _swipeCurrentX = details.globalPosition.dx;
+  }
+
+  void _handleHorizontalDragUpdate(DragUpdateDetails details) {
+    _swipeCurrentX = details.globalPosition.dx;
   }
 
   @override
@@ -198,6 +213,7 @@ class _StudyPageState extends State<StudyPage> {
       onKeyEvent: _handleKeyEvent,
       child: GestureDetector(
         onHorizontalDragStart: _handleHorizontalDragStart,
+        onHorizontalDragUpdate: _handleHorizontalDragUpdate,
         onHorizontalDragEnd: _handleHorizontalDragEnd,
         child: Scaffold(
           body: SafeArea(

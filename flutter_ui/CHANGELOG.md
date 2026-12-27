@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4
+
+- **Study header**: stats wrap to second row on narrow screens (was cramped single row)
+- **Swipe gesture**: robust swipe-right detection using drag distance + velocity
+
 ## 1.0.3
 
 - **Mobile layout fixes** for deck preview page
