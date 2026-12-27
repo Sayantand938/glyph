@@ -1,0 +1,153 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag to release (e.g. v1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  FLUTTER_VERSION: '3.35.7'
+  APP_NAME: 'glyph'
+
+jobs:
+  build-android:
+    name: Android ARM64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Generate Android platform
+        run: |
+          cd flutter_ui
+          flutter create --platforms=android --org com.glyph --project-name glyph .
+
+      - name: Configure Android build
+        run: |
+          cd flutter_ui/android
+          # Set compileSdk / targetSdk / minSdk
+          sed -i 's/compileSdk = .*/compileSdk = 36/' app/build.gradle.kts
+          sed -i 's/targetSdk = .*/targetSdk = 36/' app/build.gradle.kts
+          sed -i 's/minSdk = .*/minSdk = 24/' app/build.gradle.kts
+          # Set app label
+          sed -i 's/android:label="[^"]*"/android:label="Glyph"/' app/src/main/AndroidManifest.xml
+
+      - name: Install dependencies
+        run: |
+          cd dart_engine && dart pub get
+          cd ../flutter_ui && flutter pub get
+
+      - name: Build Android ARM64 APK
+        run: |
+          cd flutter_ui
+          flutter build apk --release --target-platform android-arm64 \
+            --build-name="${{ github.ref_name }}" \
+            --build-number="${{ github.run_number }}"
+
+      - name: Rename APK
+        run: |
+          cd flutter_ui
+          cp build/app/outputs/flutter-apk/app-release.apk \
+             "${{ env.APP_NAME }}-${{ github.ref_name }}-android-arm64.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-arm64-apk
+          path: flutter_ui/${{ env.APP_NAME }}-*.apk
+
+  build-linux:
+    name: Linux x64
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            clang cmake ninja-build pkg-config \
+            libgtk-3-dev liblzma-dev libstdc++-12-dev
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: |
+          cd dart_engine && dart pub get
+          cd ../flutter_ui && flutter pub get
+
+      - name: Build Linux x64
+        run: |
+          cd flutter_ui
+          flutter build linux --release \
+            --build-name="${{ github.ref_name }}" \
+            --build-number="${{ github.run_number }}"
+
+      - name: Package Linux bundle
+        run: |
+          cd flutter_ui/build/linux/x64/release/bundle
+          tar -czvf "${{ github.workspace }}/${{ env.APP_NAME }}-${{ github.ref_name }}-linux-x64.tar.gz" .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x64-bundle
+          path: ${{ env.APP_NAME }}-*.tar.gz
+
+  release:
+    name: Create Release
+    needs: [build-android, build-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Prepare release files
+        run: |
+          mkdir -p release
+          find artifacts -type f \( -name "*.apk" -o -name "*.tar.gz" \) -exec cp {} release/ \;
+          ls -la release/
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name || inputs.tag }}
+          name: "Glyph ${{ github.ref_name || inputs.tag }}"
+          body: |
+            ## Glyph ${{ github.ref_name || inputs.tag }}
+
+            ### Downloads
+            - **Android ARM64**: `glyph-*-android-arm64.apk` — install on any Android 7.0+ device
+            - **Linux x64**: `glyph-*-linux-x64.tar.gz` — extract and run `./flutter_ui`
+
+            ### Linux run instructions
+            ```bash
+            tar -xzf glyph-*-linux-x64.tar.gz
+            ./flutter_ui
+            ```
+          files: release/*
+          draft: false
+          prerelease: false
