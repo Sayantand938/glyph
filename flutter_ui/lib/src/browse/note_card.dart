@@ -45,6 +45,7 @@ class BrowseNoteCard extends StatelessWidget {
         children: [
           // Top row: tags + state badge + kebab menu
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Wrap(

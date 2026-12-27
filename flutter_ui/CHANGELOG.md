@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.7
+
+- **Browse card**: state badge + kebab menu align to top of card (CrossAxisAlignment.start)
+
 ## 1.0.6
 
 - **Retention rate stat card**: added as 6th card in deck preview (3+3 grid on mobile, 6-in-a-row on desktop)

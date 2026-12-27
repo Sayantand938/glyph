@@ -5,6 +5,11 @@ All notable changes to Glyph will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.7] - 2026-12-27
+
+### Fixed
+- **Browse card badge alignment** — NEW/LEARNING/MATURE badge and kebab menu now align to the top of the card (with the first line of tags) instead of being vertically centered when tags wrap to multiple lines
+
 ## [1.0.6] - 2026-12-27
 
 ### Added
