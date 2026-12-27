@@ -9,7 +9,7 @@ import '../widgets/tag_pill.dart';
 import 'state_badge.dart';
 
 /// A single note card in the browse list.
-/// Shows tags, state badge, kebab menu, question, options (correct highlighted), explanation.
+/// Shows tags, state badge, kebab menu, question, options (correct highlighted).
 class BrowseNoteCard extends StatelessWidget {
   final Note note;
   final VoidCallback onPreview;
@@ -192,43 +192,6 @@ class BrowseNoteCard extends StatelessWidget {
               ),
             );
           }),
-          // Explanation
-          if (note.explanation != null && note.explanation!.isNotEmpty)
-            Container(
-              margin: const EdgeInsets.only(top: 8),
-              padding: const EdgeInsets.only(top: 8),
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(
-                    color: colors.borderColor,
-                    width: colors.borderWidth,
-                  ),
-                ),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'EXPLANATION',
-                    style: context.textBodyFaint.copyWith(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w500,
-                      letterSpacing: 0.6,
-                      color: colors.textMuted,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  MarkdownText(
-                    data: note.explanation!,
-                    style: context.textBody.copyWith(
-                      fontSize: 14,
-                      color: colors.textPrimary,
-                      height: 1.6,
-                    ),
-                  ),
-                ],
-              ),
-            ),
         ],
       ),
     );

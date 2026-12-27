@@ -10,7 +10,7 @@ import { api } from '../api'
 
 /// Browse page — lists all notes in a deck with search, edit, and delete.
 /// Each note card shows tags, question, options (correct highlighted),
-/// explanation, and FSRS state. Navigated from DeckPreview via Browse button.
+/// and FSRS state. Navigated from DeckPreview via Browse button.
 export function BrowsePage({ deck, onBack, onAddNote, onEditNote, onDeleteNote, onPreviewNote }) {
   const [notes, setNotes] = useState([])
   const [loading, setLoading] = useState(true)
@@ -267,18 +267,6 @@ function NoteCard({ note, onEdit, onDelete, onPreview }) {
           )
         })}
       </div>
-
-      {/* Explanation */}
-      {note.explanation && (
-        <div className="mt-2 pt-2 border-t border-term-faint">
-          <p className="text-xs text-term-dim font-medium uppercase tracking-wider mb-1">
-            Explanation
-          </p>
-          <div className="text-sm text-term-green leading-relaxed">
-            <MarkdownText>{note.explanation}</MarkdownText>
-          </div>
-        </div>
-      )}
     </div>
   )
 }
