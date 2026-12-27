@@ -18,8 +18,8 @@
     0deg,
     transparent,
     transparent 1px,
-    rgba(0, 0, 0, 0.25) 1px,
-    rgba(0, 0, 0, 0.25) 3px
+    rgba(0, 0, 0, 0.1) 1px,
+    rgba(0, 0, 0, 0.1) 3px
   );
 }
 
@@ -43,7 +43,7 @@
    colors themselves come from semantic utilities in JSX. */
 [data-theme="terminal"] {
   color: var(--color-term-green);
-  text-shadow: 0 0 5px rgba(0, 255, 65, 0.6);
+  text-shadow: 0 0 2px rgba(0, 255, 65, 0.6);
 }
 
 /* Charts/SVG text does not glow */
@@ -52,7 +52,7 @@
 }
 
 .text-term-dim {
-  text-shadow: 0 0 3px rgba(0, 204, 51, 0.4);
+  text-shadow: 0 0 1.5px rgba(0, 204, 51, 0.4);
 }
 
 .text-term-faint {
@@ -60,7 +60,7 @@
 }
 
 .text-term-red {
-  text-shadow: 0 0 5px rgba(255, 51, 51, 0.6);
+  text-shadow: 0 0 2px rgba(255, 51, 51, 0.6);
 }
 
 /* Black text on filled green/red badges — no glow */

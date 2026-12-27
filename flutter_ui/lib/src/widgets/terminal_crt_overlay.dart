@@ -39,7 +39,7 @@ class TerminalCRTOverlay extends StatelessWidget {
 }
 
 /// Draws horizontal CRT scanlines matching React's
-/// `repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(0,0,0,0.25) 1px, rgba(0,0,0,0.25) 3px)`.
+/// `repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(0,0,0,0.1) 1px, rgba(0,0,0,0.1) 3px)`.
 ///
 /// React anchors the gradient from the bottom edge (0deg points up).
 /// From the top, the pattern is: 2px black, 1px gap, repeating every 3px.
@@ -49,7 +49,10 @@ class _ScanlinesPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = const Color(0x40000000); // rgba(0,0,0,0.25)
+    // 10% black (was 25% — 0x40). Lower opacity keeps the CRT vibe
+    // without dimming every third pixel row of small text, which read
+    // as blurry/striped at 12-14px font sizes.
+    final paint = Paint()..color = const Color(0x1A000000); // rgba(0,0,0,0.10)
     const lineHeight = 2.0;
     const period = 3.0; // 2px line + 1px gap
 
