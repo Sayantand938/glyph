@@ -1,0 +1,46 @@
+# Changelog
+
+All notable changes to Glyph will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.2] - 2026-12-27
+
+### Fixed
+- **Android: database path crash** — `FileSystemException: path = '/home' (Read-only file system)`
+  - `DatabaseProvider` used `Platform.script` + hardcoded `/home/...` path, which is the read-only APK install location on Android
+  - Now uses `path_provider`'s `getApplicationDocumentsDirectory()` on Android/iOS
+  - Desktop (Linux/macOS/Windows) still uses the monorepo `data/` directory shared with `dart_server`
+  - `MediaHelper` and `NoteImage` updated for async data directory resolution
+- **Android: JetBrains Mono font not loading**
+  - `google_fonts` downloaded fonts at runtime from Google servers, failing silently on Android
+  - Font files are now bundled as assets (`assets/fonts/`), works offline
+  - Removed `google_fonts` dependency
+
+## [1.0.1] - 2026-12-27
+
+### Added
+- CI/CD release workflow (`.github/workflows/release.yml`)
+  - Triggered on `v*` tags
+  - Builds Android ARM64 APK and Linux x64 bundle
+  - Creates GitHub release with both artifacts
+
+### Fixed
+- CI: switched from Flutter stable 3.35.7 (Dart 3.9.2) to master channel for Dart `^3.14.3` support
+- CI: fixed `flutter create` command (removed `--project-name` that was recreating the project)
+
+## [1.0.0] - 2026-12-27
+
+### Added
+- Initial release
+- Spaced-repetition flashcard app with MCQ-style notes
+- FSRS-6 scheduling algorithm
+- Multiple frontends: Flutter desktop/mobile + React web
+- Shared Dart core engine (`dart_engine`) with Drift/SQLite
+- REST API server (`dart_server`) for React frontend
+- Terminal CRT theme (green phosphor, scanlines)
+- Markdown + LaTeX math rendering
+- Note image/media support
+- Deck import/export (JSON)
+- Tag management
