@@ -132,7 +132,7 @@ class BrowseNoteCard extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                 decoration: BoxDecoration(
                   color: isCorrect
-                      ? const Color(0x0F00FF41) // React: bg-term-green/6 (6%)
+                      ? colors.correctBg
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(colors.borderRadius * 0.75),
                   border: Border.all(

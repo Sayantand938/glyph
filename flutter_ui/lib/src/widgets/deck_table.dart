@@ -28,8 +28,8 @@ class DeckTable extends StatelessWidget {
     // React container: transparent bg (header/rows paint their own surface),
     // faint border, .glow outer shadow (inset shadow unsupported in Flutter).
     return Container(
-      decoration: const BoxDecoration(
-        boxShadow: [BoxShadow(color: Color(0x1A00FF41), blurRadius: 8)],
+      decoration: BoxDecoration(
+        boxShadow: colors.cardShadow,
       ),
       child: Material(
         color: Colors.transparent,
@@ -114,22 +114,19 @@ class _DeckRowState extends State<_DeckRow> {
       letterSpacing: 1.6,
     );
 
-    // React .btn row: resting 1px faint border all around; hover = 8% green
-    // bg + bright green border + 12px/30% glow (theme.css .btn:hover).
-    final hoverBg = _hovered ? const Color(0x1400FF41) : null; // rgba(0,255,65,0.08)
+    // Hover styles come from the theme's interaction-state tokens
+    // (terminal_theme.dart) — same fill as buttons and icon buttons.
     final rowBorder = _hovered
-        ? Border.all(color: const Color(0xFF00FF41), width: 1.0)
-        : Border.all(color: colors.borderColor, width: 1.0);
-    final rowShadow = _hovered
-        ? [const BoxShadow(color: Color(0x4D00FF41), blurRadius: 12)]
-        : null;
+        ? Border.all(color: colors.hoverBorder, width: colors.borderWidth)
+        : Border.all(color: colors.borderColor, width: colors.borderWidth);
+    final rowShadow = _hovered ? colors.hoverShadow : null;
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: Container(
         decoration: BoxDecoration(
-          color: hoverBg ?? rowBg,
+          color: _hovered ? colors.hoverFill : rowBg,
           border: rowBorder,
           boxShadow: rowShadow,
         ),
@@ -138,7 +135,7 @@ class _DeckRowState extends State<_DeckRow> {
           child: InkWell(
             onTap: widget.onTap,
             hoverColor: Colors.transparent,
-            highlightColor: colors.cardBgHover.withValues(alpha: 0.5),
+            highlightColor: colors.pressedFill.withValues(alpha: 0.5),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(

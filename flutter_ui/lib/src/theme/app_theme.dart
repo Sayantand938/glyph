@@ -71,7 +71,9 @@ ThemeData buildAppTheme(AppThemeColors colors) {
     // All content buttons render as React's .btn: dark surface bg, thin
     // dark-green border, bright green bold wide-spaced text (labels are
     // uppercased at the call sites — Flutter has no text-transform).
-    // Hover: 8% green tint + bright border (React .btn:hover).
+    // Hover/pressed fills come from the theme's interaction-state tokens
+    // (terminal_theme.dart) via _buttonOverlay — one definition shared by
+    // all three button themes below.
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         backgroundColor: colors.surfaceBg,
@@ -91,17 +93,13 @@ ThemeData buildAppTheme(AppThemeColors colors) {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         minimumSize: const Size(0, 48),
       ).copyWith(
-        overlayColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.pressed)) return const Color(0x2600FF41);
-          if (states.contains(WidgetState.hovered)) return const Color(0x1400FF41);
-          return Colors.transparent;
-        }),
+        overlayColor: _buttonOverlay(colors),
         shape: WidgetStateProperty.resolveWith((states) {
           return RoundedRectangleBorder(
             borderRadius: radius,
             side: BorderSide(
               color: states.contains(WidgetState.hovered)
-                  ? colors.textPrimary
+                  ? colors.hoverBorder
                   : colors.borderColor,
               width: colors.borderWidth,
             ),
@@ -128,17 +126,13 @@ ThemeData buildAppTheme(AppThemeColors colors) {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         minimumSize: const Size(0, 48),
       ).copyWith(
-        overlayColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.pressed)) return const Color(0x2600FF41);
-          if (states.contains(WidgetState.hovered)) return const Color(0x1400FF41);
-          return Colors.transparent;
-        }),
+        overlayColor: _buttonOverlay(colors),
         shape: WidgetStateProperty.resolveWith((states) {
           return RoundedRectangleBorder(
             borderRadius: radius,
             side: BorderSide(
               color: states.contains(WidgetState.hovered)
-                  ? colors.textPrimary
+                  ? colors.hoverBorder
                   : colors.borderColor,
               width: colors.borderWidth,
             ),
@@ -160,15 +154,11 @@ ThemeData buildAppTheme(AppThemeColors colors) {
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         minimumSize: const Size(0, 48),
       ).copyWith(
-        overlayColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.pressed)) return const Color(0x2600FF41);
-          if (states.contains(WidgetState.hovered)) return const Color(0x1400FF41);
-          return Colors.transparent;
-        }),
+        overlayColor: _buttonOverlay(colors),
         side: WidgetStateProperty.resolveWith((states) {
           return BorderSide(
             color: states.contains(WidgetState.hovered)
-                ? colors.textPrimary
+                ? colors.hoverBorder
                 : colors.borderColor,
             width: colors.borderWidth,
           );
@@ -178,8 +168,8 @@ ThemeData buildAppTheme(AppThemeColors colors) {
     iconButtonTheme: IconButtonThemeData(
       style: IconButton.styleFrom(
         foregroundColor: colors.textSecondary,
-        highlightColor: colors.cardBgHover,
-        hoverColor: colors.cardBgHover,
+        highlightColor: colors.pressedFill,
+        hoverColor: colors.hoverFill,
         shape: RoundedRectangleBorder(borderRadius: radius),
       ),
     ),
@@ -226,6 +216,16 @@ ThemeData buildAppTheme(AppThemeColors colors) {
     ),
   );
 }
+
+/// Shared M3 state-layer overlay for all content button themes — one
+/// definition sourced from the theme's interaction-state tokens, so
+/// hover/pressed fills are only ever tuned in terminal_theme.dart.
+WidgetStateProperty<Color?> _buttonOverlay(AppThemeColors colors) =>
+    WidgetStateProperty.resolveWith((states) {
+      if (states.contains(WidgetState.pressed)) return colors.pressedOverlay;
+      if (states.contains(WidgetState.hovered)) return colors.hoverOverlay;
+      return Colors.transparent;
+    });
 
 OutlineInputBorder _outlineBorder(Color color, double width, double radius) {
   return OutlineInputBorder(

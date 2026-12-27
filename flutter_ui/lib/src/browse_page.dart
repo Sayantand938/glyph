@@ -202,8 +202,8 @@ class _BrowsePageState extends State<BrowsePage> {
             style: IconButton.styleFrom(
               foregroundColor: colors.textPrimary,
               backgroundColor: colors.surfaceBg,
-              hoverColor: colors.cardBgHover,
-              highlightColor: colors.cardBgHover,
+              hoverColor: colors.hoverFill,
+              highlightColor: colors.pressedFill,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(colors.borderRadius),
                 side: BorderSide(color: colors.borderColor, width: colors.borderWidth),

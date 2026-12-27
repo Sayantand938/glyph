@@ -49,6 +49,20 @@ class AppThemeColors {
   final Color correctBg;
   final Color wrongBg;
 
+  // ---- Interaction states ----
+  // One tuned hover level (terminal_theme.dart) drives every interactive
+  // fill — buttons, deck rows, icon buttons — so hovers cannot drift apart.
+  // Solid tokens are rendered colors; *Overlay tokens are the translucent
+  // equivalents for M3 state layers (they composite over surfaceBg to the
+  // same rendered color).
+  final Color hoverFill;
+  final Color pressedFill;
+  final Color hoverBorder;
+  final List<BoxShadow> hoverShadow;
+  final Color hoverOverlay;
+  final Color pressedOverlay;
+  final Color selectedFill;
+
   // ---- Shadows ----
   final List<BoxShadow> cardShadow;
 
@@ -77,6 +91,13 @@ class AppThemeColors {
     required this.accentErrorHover,
     required this.correctBg,
     required this.wrongBg,
+    required this.hoverFill,
+    required this.pressedFill,
+    required this.hoverBorder,
+    required this.hoverShadow,
+    required this.hoverOverlay,
+    required this.pressedOverlay,
+    required this.selectedFill,
     required this.cardShadow,
   });
 }

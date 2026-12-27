@@ -17,18 +17,18 @@ class AddButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.themeColors;
 
-    // Terminal: dark surface bg, subtle dark green border, bright green icon
+    // All colors from the theme tokens — nothing hardcoded here.
     return IconButton(
       onPressed: onPressed,
-      icon: AppIcon(AppIconName.plus, size: 20, color: const Color(0xFF00FF41)),
+      icon: AppIcon(AppIconName.plus, size: 20, color: colors.textPrimary),
       style: IconButton.styleFrom(
-        backgroundColor: const Color(0xFF001A00), // --term-surface
-        foregroundColor: const Color(0xFF00FF41),
-        hoverColor: const Color(0x1A00FF41), // rgba(0,255,65,0.1) on hover
-        highlightColor: const Color(0x1A00FF41),
+        backgroundColor: colors.surfaceBg,
+        foregroundColor: colors.textPrimary,
+        hoverColor: colors.hoverFill,
+        highlightColor: colors.pressedFill,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(colors.borderRadius),
-          side: const BorderSide(color: Color(0xFF003B00), width: 1.0), // --term-dark
+          side: BorderSide(color: colors.borderColor, width: colors.borderWidth),
         ),
         fixedSize: const Size(44, 44),
         minimumSize: const Size(44, 44),

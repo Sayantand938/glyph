@@ -53,8 +53,8 @@ class DeckPreviewHeader extends StatelessWidget {
               ),
               style: IconButton.styleFrom(
                 foregroundColor: colors.textPrimary,
-                hoverColor: colors.cardBgHover,
-                highlightColor: colors.cardBgHover,
+                hoverColor: colors.hoverFill,
+                highlightColor: colors.pressedFill,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(colors.borderRadius),
                 ),

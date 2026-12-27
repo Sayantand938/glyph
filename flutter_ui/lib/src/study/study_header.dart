@@ -43,8 +43,8 @@ class StudyHeader extends StatelessWidget {
               icon: AppIcon(AppIconName.arrowLeft, size: 20, color: colors.textPrimary),
               style: IconButton.styleFrom(
                 foregroundColor: colors.textPrimary,
-                hoverColor: colors.cardBgHover,
-                highlightColor: colors.cardBgHover,
+                hoverColor: colors.hoverFill,
+                highlightColor: colors.pressedFill,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(colors.borderRadius),
                 ),

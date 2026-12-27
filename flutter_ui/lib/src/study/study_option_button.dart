@@ -45,7 +45,7 @@ class StudyOptionButton extends StatelessWidget {
     if (showFeedback) {
       if (isCorrect) {
         // Correct answer: very subtle green tint, green border, filled green badge
-        bgColor = const Color(0x0F00FF41); // rgba(0,255,65,0.06)
+        bgColor = colors.correctBg;
         borderColor = colors.textPrimary; // --term-green
         badgeBg = colors.textPrimary; // filled green
         badgeBorder = colors.textPrimary;
@@ -55,7 +55,7 @@ class StudyOptionButton extends StatelessWidget {
         feedbackIconColor = colors.textPrimary;
       } else if (isSelected && !isCorrect) {
         // Wrong answer: very subtle red tint, red border, filled red badge
-        bgColor = const Color(0x0AFF3333); // rgba(255,51,51,0.04)
+        bgColor = colors.wrongBg;
         borderColor = colors.accentError; // --term-red
         badgeBg = colors.accentError; // filled red
         badgeBorder = colors.accentError;

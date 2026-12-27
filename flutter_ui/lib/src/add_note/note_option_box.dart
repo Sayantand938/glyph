@@ -53,7 +53,7 @@ class NoteOptionBox extends StatelessWidget {
             ? null
             : isFocused
                 ? [BoxShadow(color: colors.textPrimary.withValues(alpha: 0.3), blurRadius: 4)]
-                : [const BoxShadow(color: Color(0x1A00FF41), blurRadius: 8)],
+                : colors.cardShadow,
       ),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       child: Row(
@@ -67,7 +67,7 @@ class NoteOptionBox extends StatelessWidget {
               decoration: BoxDecoration(
                 // React: selected = bg-term-green/10 + border-term-green;
                 // normal = bg-term-surface, no border. Text always bright.
-                color: isSelected ? const Color(0x1A00FF41) : colors.surfaceBg,
+                color: isSelected ? colors.selectedFill : colors.surfaceBg,
                 borderRadius: BorderRadius.circular(colors.borderRadius * 0.75),
                 border: isSelected
                     ? Border.all(color: colors.textPrimary, width: 1)

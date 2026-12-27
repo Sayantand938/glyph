@@ -13,12 +13,39 @@ import '../app_theme_colors.dart';
 ///   --term-bg: #000000
 ///   --term-surface: #001A00
 ///   --term-red: #FF3333
+///
+/// NOTE: terminalThemeColors is a top-level final, so edits to this file —
+/// including _hoverGreen/_pressedGreen retunes — need a hot RESTART (R),
+/// not a hot reload (r), to take effect.
+
+// ---- Interaction states -------------------------------------------------
+// ONE tuned level drives every hover/pressed fill in the app. _hoverGreen
+// and _pressedGreen are the green channel of the *rendered* fill; the solid
+// tokens (deck rows, icon buttons) and the translucent M3 overlay tokens
+// (content buttons) all derive from them, so the two can never drift apart.
+// To retune the hover look, change these two numbers — nowhere else.
+const _hoverGreen = 0x60; // 96 -> rendered ~rgb(0,96,20)
+const _pressedGreen = 0x6E; // 110 -> rendered ~rgb(0,110,24)
+
+const _surface = Color(0xFF001A00); // --term-surface
+
+/// Translucent #00FF41 that composites to green channel [green] over [base].
+Color _greenOverlay(int green, Color base) {
+  final baseGreen = (base.g * 255.0).round();
+  final alpha =
+      ((green - baseGreen) / (255 - baseGreen)).clamp(0.0, 1.0).toDouble();
+  return Color.fromRGBO(0, 255, 65, alpha);
+}
+
+final _hoverOverlay = _greenOverlay(_hoverGreen, _surface);
+final _pressedOverlay = _greenOverlay(_pressedGreen, _surface);
+
 final terminalThemeColors = AppThemeColors(
   // Backgrounds
   scaffoldBg: const Color(0xFF000000), // --term-bg
   cardBg: const Color(0xFF001A00), // --term-surface
   cardBgHover: const Color(0xFF003300), // slightly brighter green surface
-  surfaceBg: const Color(0xFF001A00), // --term-surface
+  surfaceBg: _surface, // --term-surface
   inputBg: const Color(0xFF001A00), // --term-surface
 
   // Borders
@@ -49,6 +76,15 @@ final terminalThemeColors = AppThemeColors(
   // Feedback
   correctBg: const Color(0x1F00FF41), // green at ~12% alpha
   wrongBg: const Color(0x14FF3333), // red at ~8% alpha
+
+  // Interaction states — all derived from _hoverGreen/_pressedGreen above
+  hoverFill: Color.alphaBlend(_hoverOverlay, _surface),
+  pressedFill: Color.alphaBlend(_pressedOverlay, _surface),
+  hoverBorder: const Color(0xFF00FF41), // --term-green
+  hoverShadow: const [BoxShadow(color: Color(0x4D00FF41), blurRadius: 12)],
+  hoverOverlay: _hoverOverlay,
+  pressedOverlay: _pressedOverlay,
+  selectedFill: const Color(0x1A00FF41), // green at ~10% alpha
 
   // Shadows — subtle green glow
   cardShadow: const [
